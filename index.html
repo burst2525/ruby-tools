@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RubyTools｜買い切り・維持費ゼロの時短ツール専門店</title>
+  <meta name="description" content="確定申告・経理・制作・配信の面倒な手作業を、完全ローカル＆買い切りで自動化。月額課金なし・外部サーバー送信なしで安心して使える時短ツール専門店 RubyTools 公式カタログ。">
+  <meta property="og:title" content="RubyTools｜買い切り・維持費ゼロの時短ツール専門店">
+  <meta property="og:description" content="確定申告3点セット（海外SaaS請求書PDF・EC経費CSV・インボイスT番号照合）や制作・配信向け時短ツールを買い切り・完全ローカルで提供。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://burst2525.github.io/ruby-tools/">
+  <meta name="theme-color" content="#be123c">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --brand: #be123c;
+      --brand-hover: #9f1239;
+      --brand-soft: #fff1f2;
+      --brand-border: #fecdd3;
+      --navy: #1e293b;
+      --navy-hover: #0f172a;
+      --emerald-bg: #ecfdf5;
+      --emerald-text: #065f46;
+      --emerald-border: #a7f3d0;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --max-w: 1080px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 16px;
+      overflow-x: clip;
+    }
+
+    a {
+      color: var(--brand);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 64px;
+      padding: 10px 0;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+    }
+
+    .brand-link:hover {
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #e11d48, #9f1239);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(190, 18, 60, 0.28);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: block;
+      line-height: 1.25;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .site-nav a {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .site-nav a:hover {
+      color: var(--brand);
+      text-decoration: none;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 56px 0 48px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      color: var(--brand);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(1.7rem, 3.6vw, 2.55rem);
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .hero-lead {
+      margin: 0 0 28px;
+      max-width: 740px;
+      color: var(--text-muted);
+      font-size: 1.02rem;
+    }
+
+    .hero-points {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .hero-point {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-point strong {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .hero-point span {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.3;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #ffffff;
+      border: 1px solid var(--brand);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      color: #ffffff;
+      border: 1px solid var(--navy);
+    }
+
+    .btn-navy:hover {
+      background: var(--navy-hover);
+      border-color: var(--navy-hover);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 0.84rem;
+    }
+
+    /* Sections */
+    .section {
+      padding: 56px 0;
+    }
+
+    .section-alt {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head {
+      margin-bottom: 28px;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--brand);
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+    }
+
+    .section-desc {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 760px;
+    }
+
+    /* Featured Tool Card (with GIF) */
+    .featured-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .tool-featured {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 26px;
+      align-items: center;
+    }
+
+    .tool-featured.no-media {
+      grid-template-columns: 1fr;
+    }
+
+    .tool-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .badge-brand {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid var(--brand-border);
+    }
+
+    .badge-neutral {
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .badge-free {
+      background: var(--emerald-bg);
+      color: var(--emerald-text);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .tool-title {
+      margin: 0 0 8px;
+      font-size: 1.3rem;
+      line-height: 1.35;
+    }
+
+    .tool-summary {
+      margin: 0 0 14px;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .feature-list {
+      margin: 0 0 18px;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feature-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .feature-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--brand);
+      font-weight: 800;
+    }
+
+    .link-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sub-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .sub-links a {
+      color: var(--text-muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .sub-links a:hover {
+      color: var(--brand);
+    }
+
+    .tool-featured > *,
+    .consult-grid > *,
+    .card-grid > *,
+    .hero-points > * {
+      min-width: 0;
+    }
+
+    .media-frame {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 8px;
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .media-frame img {
+      width: 100%;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+
+    .media-caption {
+      margin: 8px 4px 2px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    /* Card Grid for Creator/Stream Tools */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .tool-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .tool-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      line-height: 1.4;
+    }
+
+    .tool-card p {
+      margin: 0 0 12px;
+      font-size: 0.89rem;
+      color: var(--text-muted);
+    }
+
+    /* FAQ */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .faq-item summary {
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--brand);
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] summary::after {
+      content: "−";
+    }
+
+    .faq-item p {
+      margin: 12px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* Contact & Custom Section */
+    .consult-box {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .consult-box .section-kicker {
+      color: #fda4af;
+    }
+
+    .consult-box h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+      color: #ffffff;
+    }
+
+    .consult-box p {
+      margin: 0 0 18px;
+      color: #cbd5e1;
+      font-size: 0.94rem;
+    }
+
+    .consult-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .consult-list {
+      margin: 0 0 16px;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+    }
+
+    .consult-list li {
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .consult-list li::before {
+      content: "•";
+      position: absolute;
+      left: 4px;
+      color: #fda4af;
+      font-weight: 800;
+    }
+
+    .consult-note {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+
+    .contact-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .contact-card {
+      display: block;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      text-decoration: none;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    .contact-card:hover {
+      background: #ffffff;
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .contact-card strong {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .contact-card span {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 32px 0 40px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+    }
+
+    .footer-links a:hover {
+      color: var(--brand);
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .tool-featured,
+      .consult-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-points {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .site-nav {
+        gap: 12px;
+      }
+
+      .hero {
+        padding: 36px 0 32px;
+      }
+
+      .section {
+        padding: 40px 0;
+      }
+
+      .tool-featured,
+      .consult-box {
+        padding: 20px;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .link-group .btn-sm {
+        width: auto;
+        flex: 1 1 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-link">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span>
+          RubyTools
+          <span class="brand-sub">買い切り・維持費ゼロの時短ツール専門店</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="ページ内ナビゲーション">
+        <a href="#tax-tools">確定申告3点セット</a>
+        <a href="#creator-tools">制作・配信ツール</a>
+        <a href="#faq">よくある質問</a>
+        <a href="#consult">要望・個別相談</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-badge">月額課金ゼロ・完全ローカル動作・買い切りツール</div>
+        <h1>毎月の経理・制作の「手作業」を、<br>手元で安全に自動化する時短ツール。</h1>
+        <p class="hero-lead">
+          RubyToolsは、個人事業主・フリーランス・制作者向けの「買い切り・維持費ゼロ」時短ツール専門店です。請求書PDFや注文履歴などの機密データを外部サーバーへ送信せず、お使いのPCブラウザやGoogleスプレッドシート内で完結させます。
+        </p>
+        <div class="hero-points">
+          <div class="hero-point">
+            <strong>1. 買い切り・月額コスト0円</strong>
+            <span>サブスク疲れなし。一度導入すれば確定申告や毎月の実務で継続利用できます。</span>
+          </div>
+          <div class="hero-point">
+            <strong>2. 完全ローカル処理で安心</strong>
+            <span>請求書PDF・購買履歴・取引先データを外部サーバーへ送信しない設計です。</span>
+          </div>
+          <div class="hero-point">
+            <strong>3. 無料お試し・導入解説つき</strong>
+            <span>無料Web版や解説記事で動作を確かめてから、納得して完全版を導入できます。</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <a href="#tax-tools" class="btn btn-primary">確定申告・経理3点セットを見る</a>
+          <a href="#creator-tools" class="btn btn-outline">制作・配信ツールを見る</a>
+          <a href="https://ruby-tools.booth.pm/" target="_blank" rel="noopener noreferrer" class="btn btn-navy">BOOTHショップを開く</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tax 3-piece Set (Top Priority) -->
+    <section id="tax-tools" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Priority Lineup</span>
+          <h2 class="section-title">確定申告・経理時短 3点セット</h2>
+          <p class="section-desc">
+            海外SaaSの英語PDF、Amazon/楽天の注文履歴、インボイスT番号の確認。毎年時間を奪われる3つの経理作業を、そのまま会計ソフトへ取り込める形へ一括変換します。
+          </p>
+        </div>
+
+        <div class="featured-stack">
+          <!-- #14 tax-local-tools -->
+          <article class="tool-featured" id="tax-local-tools">
+            <div>
+              <div class="tool-meta">
+                <span class="badge badge-brand">人気主力 #14</span>
+                <span class="badge badge-free">無料お試しWeb版あり</span>
+                <span class="badge badge-neutral">先着 980円・買い切り</span>
+              </div>
+              <h3 class="tool-title">海外SaaS請求書PDF・ETC・スマートEX 一括CSV変換ツール</h3>
+              <p class="tool-summary">
+                OpenAI・Adobe・GitHubなどの海外SaaS請求書PDFや、ETC利用照会・スマートEXの明細をまとめてドラッグ＆ドロップするだけで、freee・マネーフォワード・弥生会計向けのCSVへ一括整形します。
+              </p>
+              <ul class="feature-list">
+                <li><strong>完全ローカルHTML版</strong>：ブラウザ単体で動作し、請求書PDFを外部サーバーへ一切アップロードしません。</li>
+                <li><strong>海外SaaS＋交通費を一括処理</strong>：ドル建て請求書の円換算メモやETC/新幹線明細を会計ソフト形式へ自動整形。</li>
+                <li><strong>無料Web版で事前検証OK</strong>：手元のサンプルデータで変換結果を試してから完全版を導入できます。</li>
+              </ul>
+              <div class="link-group">
+                <a href="https://tax-local-tools.pages.dev/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">無料お試しWeb版を使う</a>
+                <a href="https://note.com/bright_tulip5814/n/n627e6f4ce7f0" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">noteで完全版を見る</a>
+                <a href="https://ruby-tools.booth.pm/items/9380146" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">BOOTHで購入</a>
+              </div>
+              <div class="sub-links">
+                <a href="https://note.com/bright_tulip5814/n/n90ff0ae623e4" target="_blank" rel="noopener noreferrer">無料解説①：海外SaaS請求書PDF編</a>
+                <a href="https://note.com/bright_tulip5814/n/n6d6e7e30d663" target="_blank" rel="noopener noreferrer">無料解説②：ETC・スマートEX編</a>
+              </div>
+            </div>
+            <div class="media-frame">
+              <img src="assets/tax_local_tools_demo_15s.gif" alt="tax-local-tools 海外SaaS請求書PDF・ETC・スマートEX一括変換の動作デモ" width="640" height="360">
+              <p class="media-caption">実機動作デモ（15秒）：ドロップするだけで会計CSVを即生成</p>
+            </div>
+          </article>
+
+          <!-- #3 EC経費CSV -->
+          <article class="tool-featured" id="ec-csv">
+            <div>
+              <div class="tool-meta">
+                <span class="badge badge-brand">Chrome拡張 #3</span>
+                <span class="badge badge-free">無料枠あり</span>
+                <span class="badge badge-neutral">Chromeウェブストア公開中</span>
+              </div>
+              <h3 class="tool-title">EC経費CSV変換（Amazon・楽天 → freee / マネフォ / 弥生）</h3>
+              <p class="tool-summary">
+                Amazon・楽天市場の注文履歴ページから「日付・商品名・金額・注文番号」を自動抽出し、主要3大会計ソフトへそのままインポートできるCSVを生成するChrome拡張機能です。
+              </p>
+              <ul class="feature-list">
+                <li><strong>コピペ作業ゼロ</strong>：注文履歴一覧を開いてクリックするだけで、明細データを構造化CSVへ書き出し。</li>
+                <li><strong>3大会計ソフト対応</strong>：freee・マネーフォワードクラウド・弥生会計の取込フォーマットに標準対応。</li>
+                <li><strong>ブラウザ内で完結</strong>：アカウントパスワードの外部預託不要。ログイン済みブラウザ上で安全に動作します。</li>
+              </ul>
+              <div class="link-group">
+                <a href="https://chromewebstore.google.com/detail/ocnlmdpgnkjkocfhblebcenipaognbhb" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Chromeウェブストアで見る</a>
+                <a href="https://note.com/bright_tulip5814/n/n36e68319ba34" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">使い方ガイド（note）</a>
+                <a href="https://zenn.dev/burst2525/articles/9f46386e234aa2" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">技術解説（Zenn）</a>
+              </div>
+            </div>
+            <div class="media-frame">
+              <img src="assets/ec_csv_demo_15s.gif" alt="EC経費CSV変換 Chrome拡張機能の動作デモ" width="640" height="360">
+              <p class="media-caption">実機動作デモ（15秒）：Amazon/楽天の注文履歴を会計CSV化</p>
+            </div>
+          </article>
+
+          <!-- #10 T番ガード -->
+          <article class="tool-featured no-media" id="t-guard">
+            <div>
+              <div class="tool-meta">
+                <span class="badge badge-brand">スプレッドシートGAS #10</span>
+                <span class="badge badge-free">API申請の無料ガイド付</span>
+                <span class="badge badge-neutral">買い切り</span>
+              </div>
+              <h3 class="tool-title">T番ガード（国税庁API インボイス登録番号一括照合GAS）</h3>
+              <p class="tool-summary">
+                取引先のインボイス登録番号（T＋13桁）をGoogleスプレッドシートに貼るだけで、国税庁公式APIへ一括照合。有効・失効・取消・法人名を自動判定し、仕入税額控除ミスを防ぎます。
+              </p>
+              <ul class="feature-list">
+                <li><strong>国税庁公式Web-API直結</strong>：最新の登録状況・失効日・取引先名称をスプレッドシート上へ一括取得。</li>
+                <li><strong>1件ずつの手検索から解放</strong>：数十〜数百件の取引先リストも数クリックでチェック完了。</li>
+                <li><strong>初心者向けAPI申請マニュアル完備</strong>：つまずきやすい国税庁アプリケーションID取得手順も無料記事で解説。</li>
+              </ul>
+              <div class="link-group">
+                <a href="https://note.com/bright_tulip5814/n/ndaa49f8cc02b" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">無料解説：国税庁API申請ガイド</a>
+                <a href="https://note.com/bright_tulip5814/n/nd86a4a73fa0c" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">noteで詳細を見る</a>
+                <a href="https://ruby-tools.booth.pm/items/9325645" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">BOOTHで購入</a>
+                <a href="https://zenn.dev/burst2525/articles/da88e1a0aa114a" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">技術解説（Zenn）</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Creator / Blog / Streaming Tools -->
+    <section id="creator-tools" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Creator &amp; Workflow Tools</span>
+          <h2 class="section-title">制作・ブログ・配信向け 主力ツール</h2>
+          <p class="section-desc">
+            Web制作・ブログ収益化・動画編集・作業配信・案件探しの日々のボトルネックを解消する買い切りツール群です。
+          </p>
+        </div>
+
+        <!-- #16 Highlight -->
+        <article class="tool-featured no-media" id="embed-builder">
+          <div>
+            <div class="tool-meta">
+              <span class="badge badge-brand">Web制作・ブログ主力 #16</span>
+              <span class="badge badge-free">無料お試しWeb版あり</span>
+              <span class="badge badge-neutral">各 980円・買い切り</span>
+            </div>
+            <h3 class="tool-title">埋め込みHTMLビルダー（汎用パーツ版 ＋ ジム・PFC計算特化版）</h3>
+            <p class="tool-summary">
+              WordPress・STUDIO・Wix・LPへ貼るだけで動くインタラクティブな診断・見積り・PFC計算ウィジェットをノーコード生成。Shadow DOM設計により、既存サイトのCSSと衝突せず崩れません。
+            </p>
+            <ul class="feature-list">
+              <li><strong>CSS干渉ゼロ（Shadow DOM採用）</strong>：既存テーマのデザインを壊さず、コピペ1回で綺麗に埋め込み可能。</li>
+              <li><strong>外部サーバー＆月額費不要</strong>：生成したHTMLコードをそのまま貼るだけ。維持費ゼロで半永久稼働します。</li>
+              <li><strong>2つのラインナップ</strong>：料金見積り・FAQ向け「汎用版」と、パーソナルジム・栄養ブログ向け「ジムPFC特化版」を用意。</li>
+            </ul>
+            <div class="link-group">
+              <a href="https://embed-html-builder.pages.dev/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">無料お試しWeb版を使う</a>
+              <a href="https://note.com/bright_tulip5814/n/n3822137bb071" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">note（汎用版）</a>
+              <a href="https://note.com/bright_tulip5814/n/nbbe972a3d89c" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">note（ジムPFC特化）</a>
+              <a href="https://ruby-tools.booth.pm/items/9401822" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">BOOTH（汎用）</a>
+              <a href="https://ruby-tools.booth.pm/items/9401857" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">BOOTH（ジムPFC）</a>
+            </div>
+            <div class="sub-links">
+              <a href="https://zenn.dev/burst2525/articles/7825b480b5bb12" target="_blank" rel="noopener noreferrer">技術解説（Zenn）：Shadow DOMによるCSS衝突回避設計</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3 Cards: #15, #11, #7 -->
+        <div class="card-grid">
+          <!-- #15 OBS -->
+          <article class="tool-card">
+            <div>
+              <div class="tool-meta">
+                <span class="badge badge-free">0円お試しあり</span>
+                <span class="badge badge-neutral">フルセット 880円</span>
+              </div>
+              <h3>#15 OBS作業配信ウィジェット（3種セット）</h3>
+              <p>
+                OBSのブラウザソースにローカルHTMLを読むだけで使える、透過背景対応のポモドーロタイマー・作業タスクリスト・現在時刻ウィジェット。外部サービス障害の心配ゼロ。
+              </p>
+            </div>
+            <div>
+              <div class="link-group">
+                <a href="https://ruby-tools.booth.pm/items/9392569" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">無料版（0円）</a>
+                <a href="https://ruby-tools.booth.pm/items/9392592" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">フルセット（880円）</a>
+              </div>
+              <div class="sub-links">
+                <a href="https://note.com/bright_tulip5814/n/n209403da286e" target="_blank" rel="noopener noreferrer">無料紹介記事（note）</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- #11 Retake Marker -->
+          <article class="tool-card">
+            <div>
+              <div class="tool-meta">
+                <span class="badge badge-brand">動画編集時短</span>
+                <span class="badge badge-neutral">980円・買い切り</span>
+              </div>
+              <h3>#11 リテイクマーカー（動画修正マーカー変換）</h3>
+              <p>
+                クライアントからチャットで届く修正指示テキスト（タイムコード付き）を、Premiere Pro・DaVinci Resolve等へ取り込めるマーカー形式へ一括変換。見落としと手打ちを削減します。
+              </p>
+            </div>
+            <div>
+              <div class="link-group">
+                <a href="https://ruby-tools.booth.pm/items/9415746" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">BOOTHで見る</a>
+                <a href="https://note.com/bright_tulip5814/n/n8ad430be9235" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">noteで見る</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- #7 CrowdFilter -->
+          <article class="tool-card">
+            <div>
+              <div class="tool-meta">
+                <span class="badge badge-free">無料枠あり</span>
+                <span class="badge badge-neutral">Chrome拡張</span>
+              </div>
+              <h3>#7 案件フィルタ（CrowdFilter）</h3>
+              <p>
+                クラウドワークス・ランサーズの検索画面で、条件に合わない案件をグレーアウト・1クリック非表示化し、狙い目の高単価案件だけをハイライト表示するChrome拡張機能。
+              </p>
+            </div>
+            <div>
+              <div class="link-group">
+                <a href="https://chromewebstore.google.com/detail/ejekokpnmhbkpnjgkloejmgldkcfbcje" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Chromeストア</a>
+                <a href="https://note.com/bright_tulip5814/n/n2cf5642ad178" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">紹介note</a>
+              </div>
+              <div class="sub-links">
+                <a href="https://note.com/bright_tulip5814/n/n9b1e97f93167" target="_blank" rel="noopener noreferrer">悩み解説note</a>
+                <a href="https://zenn.dev/burst2525/articles/da7db87b6629b7" target="_blank" rel="noopener noreferrer">技術解説Zenn</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">FAQ</span>
+          <h2 class="section-title">よくある質問</h2>
+          <p class="section-desc">購入前によくいただく疑問点をまとめました。</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>本当に買い切りですか？月額料金や更新料はかかりませんか？</summary>
+            <p>はい、すべて買い切り型（月額・年額なし）です。一度ご購入いただければ、維持費ゼロで継続してご利用いただけます。</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>請求書PDFや注文履歴などのデータが外部サーバーに送信されませんか？</summary>
+            <p>ローカルHTMLツールおよびChrome拡張機能は、お使いのPCブラウザ内のみで処理が完結する設計です。PDFファイルや明細データを開発者の外部サーバーへ送信・保存することはありません（※T番ガードのみ、照合のために国税庁公式Web-APIへ直接通信します）。</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>動作環境を教えてください（Mac・Windowsどちらも使えますか？）</summary>
+            <p>Windows・Macのどちらにも対応しています。Google Chrome（最新版）またはGoogleスプレッドシートが動作するPC環境であればご利用いただけます。購入前に無料お試しWeb版や無料解説記事で動作をご確認いただくことをおすすめしています。</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>アップデートや不具合修正はどのように受け取れますか？</summary>
+            <p>軽微なバグ修正やサイト仕様変更への対応アップデートは、ご購入いただいた媒体（BOOTHのダウンロード一覧／note記事内の最新ZIPリンク／Chromeウェブストアの自動更新）を通じて順次反映いたします。</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>経費計上用の領収書は発行されますか？</summary>
+            <p>BOOTH・noteそれぞれの公式購入履歴画面から領収書（または購入明細）を発行いただけます。業務効率化ツールとして経費計上される方も多くご利用いただいています。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feedback & Custom Consult -->
+    <section id="consult" class="section section-alt">
+      <div class="container">
+        <div class="consult-box">
+          <div class="consult-grid">
+            <div>
+              <span class="section-kicker">Support &amp; Customization</span>
+              <h2>要望・不具合報告 ＆ 個別カスタマイズ・設置相談（5,000円〜）</h2>
+              <p>
+                「この請求書フォーマットにも対応してほしい」「自社用の会計CSV列に合わせたい」「GASの初期設置だけ手伝ってほしい」といったご相談を受け付けています。不具合報告や機能改善リクエストもお気軽にお寄せください。
+              </p>
+              <ul class="consult-list">
+                <li>既存ツールの自社フォーマット向け出力列・変換ルール調整</li>
+                <li>GASツール（T番ガード等）のスプレッドシート初期設置・疎通サポート</li>
+                <li>埋め込みHTMLビルダーの独自デザイン・計算ロジック追加</li>
+              </ul>
+              <div class="consult-note">
+                <strong>ご相談ポリシー：</strong>丸投げでの一括開発はお受けしておりません。まずは相談ベースで「現状の課題・使いたいファイル形式・ご希望時期」をお伺いし、対応可否とお見積り（5,000円〜）を事前に明確にご案内します。
+              </div>
+            </div>
+
+            <div class="contact-cards">
+              <a href="https://note.com/bright_tulip5814/n/n463b983fb2d1" target="_blank" rel="noopener noreferrer" class="contact-card">
+                <strong>1. note コメント欄（開発ログ・要望窓口）</strong>
+                <span>Build in Public 検証ログ記事のコメント欄から気軽に投稿できます</span>
+              </a>
+              <a href="https://ruby-tools.booth.pm/" target="_blank" rel="noopener noreferrer" class="contact-card">
+                <strong>2. BOOTH ショップメッセージ</strong>
+                <span>購入前後の質問・不具合報告・個別相談はこちら（ruby-tools.booth.pm）</span>
+              </a>
+              <a href="mailto:burst2525@gmail.com?subject=RubyTools%20%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B%E3%83%BB%E5%80%8B%E5%88%A5%E7%9B%B8%E8%AB%87" class="contact-card">
+                <strong>3. メールで直接相談する</strong>
+                <span>burst2525@gmail.com</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>RubyTools</strong> — 買い切り・維持費ゼロの時短ツール専門店<br>
+        <span>&copy; 2026 RubyTools. All rights reserved.</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://burst2525.github.io/privacy-policy/" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>
+        <a href="https://ruby-tools.booth.pm/" target="_blank" rel="noopener noreferrer">BOOTHショップ</a>
+        <a href="https://zenn.dev/burst2525" target="_blank" rel="noopener noreferrer">Zenn技術記事</a>
+        <a href="https://note.com/bright_tulip5814/n/n463b983fb2d1" target="_blank" rel="noopener noreferrer">note（Build in Public検証ログ）</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
