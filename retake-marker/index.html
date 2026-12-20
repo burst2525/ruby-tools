@@ -5,6 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>リテイクマーカー 無料お試しWeb版 | 修正指示テキスト → CapCut / DaVinci / Premiere 一発変換</title>
 <meta name="description" content="LINE・Chatwork・Slackの修正指示テキストをCapCut(SRT)・DaVinci Resolve(EDL)・Premiere Pro(XML)へ一発変換。完全ブラウザ完結・先頭3件まで無料でお試しできます。">
+<script>
+  if (location.protocol === 'https:') {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function(){ dataLayer.push(arguments); };
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=G-JGW872XRDG';
+    document.head.appendChild(s);
+    gtag('js', new Date());
+    gtag('config', 'G-JGW872XRDG', { page_title: 'リテイクマーカー 無料Web版' });
+    document.addEventListener('click', function(e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (a && /booth\.pm|note\.com/.test(a.href)) {
+        gtag('event', 'retake_pro_click', { link_url: a.href });
+      }
+      var btn = e.target && e.target.closest ? e.target.closest('button[id]') : null;
+      if (btn && /^(dlSrt|dlEdl|dlXml|dlFcpxml|dlCsv|btnCopyReport)$/.test(btn.id)) {
+        gtag('event', 'retake_export', { format: btn.id });
+      }
+    }, true);
+  }
+</script>
 <style>
   :root {
     --bg: #0f1117;
