@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>リテイクマーカー 無料お試しWeb版 | 修正指示テキスト → CapCut / DaVinci / Premiere 一発変換</title>
+<meta name="description" content="LINE・Chatwork・Slackの修正指示テキストをCapCut(SRT)・DaVinci Resolve(EDL)・Premiere Pro(XML)へ一発変換。完全ブラウザ完結・先頭3件まで無料でお試しできます。">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #171a23;
+    --surface-2: #1f2430;
+    --surface-3: #272d3d;
+    --border: #2e3648;
+    --border-focus: #4f8cff;
+    --text: #eef1f7;
+    --text-muted: #98a2b3;
+    --text-dim: #667085;
+    --accent: #4f8cff;
+    --accent-hover: #3b78f0;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #eab308;
+    --blue: #3b82f6;
+    --cyan: #06b6d4;
+    --purple: #a855f7;
+    --radius: 10px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #4f8cff, #06b6d4);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    color: #fff;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .brand p {
+    margin: 0;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .privacy-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #86efac;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Main Layout */
+  .container {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 16px 20px 40px;
+    display: grid;
+    grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1020px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 12px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-body {
+    padding: 14px 16px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-3);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #31384c; border-color: #44506a; }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-success {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #fff;
+  }
+  .btn-success:hover { background: #15803d; border-color: #15803d; }
+  .btn-sm { padding: 5px 9px; font-size: 11px; }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
+  .btn-ghost:hover { background: var(--surface-3); color: var(--text); }
+
+  /* Input Area */
+  .drop-wrap {
+    position: relative;
+  }
+  .drop-wrap.dragover::after {
+    content: "ここに .txt / .srt ファイルをドロップして読込";
+    position: absolute;
+    inset: 0;
+    background: rgba(79, 140, 255, 0.18);
+    border: 2px dashed var(--accent);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    color: #fff;
+    pointer-events: none;
+  }
+  textarea#rawInput {
+    width: 100%;
+    min-height: 290px;
+    resize: vertical;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.6;
+    outline: none;
+  }
+  textarea#rawInput:focus {
+    border-color: var(--border-focus);
+  }
+  .hint-box {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+  }
+  .hint-box code {
+    font-family: var(--mono);
+    background: var(--surface-3);
+    padding: 1px 4px;
+    border-radius: 4px;
+    color: #93c5fd;
+  }
+
+  /* Settings Grid */
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .field label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .field select, .field input[type="text"], .field input[type="number"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-family: inherit;
+    outline: none;
+  }
+  .field select:focus, .field input:focus { border-color: var(--border-focus); }
+
+  .toggles {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-row input { accent-color: var(--accent); cursor: pointer; }
+
+  /* Right Column: Stats & Exports */
+  .right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .export-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px;
+  }
+  .export-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .export-card:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--surface-3);
+  }
+  .export-card:disabled { opacity: 0.45; cursor: not-allowed; }
+  .export-card.featured {
+    background: linear-gradient(135deg, rgba(79,140,255,0.2), rgba(6,182,212,0.14));
+    border-color: rgba(79,140,255,0.55);
+  }
+  .export-card.featured:hover:not(:disabled) {
+    border-color: #7eb0ff;
+    background: linear-gradient(135deg, rgba(79,140,255,0.3), rgba(6,182,212,0.22));
+  }
+  .export-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .ext-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--bg);
+    color: #93c5fd;
+    border: 1px solid var(--border);
+  }
+  .export-card-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* Mini Timeline */
+  .timeline-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .timeline-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    font-family: var(--mono);
+  }
+  .timeline-track {
+    position: relative;
+    height: 28px;
+    background: var(--surface-2);
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .tl-pin {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    min-width: 5px;
+    border-radius: 3px;
+    cursor: pointer;
+    opacity: 0.9;
+    transition: transform 0.1s, opacity 0.1s;
+  }
+  .tl-pin:hover { transform: scaleY(1.15); opacity: 1; z-index: 5; }
+
+  /* Preview Table */
+  .table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .stats-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .chip {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .chip strong { color: var(--text); }
+
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 520px;
+    overflow-y: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:hover { background: rgba(255,255,255,0.025); }
+  tbody tr.disabled-row { opacity: 0.42; }
+  tbody tr.highlight-row {
+    background: rgba(79, 140, 255, 0.18) !important;
+    transition: background 0.4s;
+  }
+
+  .cell-input {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    padding: 4px 6px;
+    border-radius: 5px;
+    width: 100%;
+    outline: none;
+  }
+  .cell-input:hover { border-color: var(--border); background: var(--bg); }
+  .cell-input:focus { border-color: var(--border-focus); background: var(--bg); }
+  .cell-mono { font-family: var(--mono); font-size: 12px; }
+
+  .color-select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 5px;
+    padding: 4px 6px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  .empty-state {
+    padding: 42px 20px;
+    text-align: center;
+    color: var(--text-muted);
+  }
+  .empty-state p { margin: 6px 0; }
+
+  /* Accordion Guide */
+  details.guide {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0;
+  }
+  details.guide summary {
+    padding: 12px 16px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+    background: var(--surface-2);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.guide summary::-webkit-details-marker { display: none; }
+  .guide-body {
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .guide-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .guide-card h4 {
+    margin: 0 0 6px;
+    color: var(--text);
+    font-size: 12.5px;
+  }
+  .guide-card ol {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .guide-card li { margin-bottom: 3px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: #1e293b;
+    color: #fff;
+    border: 1px solid var(--accent);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Preview Modal */
+  dialog {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    max-width: 760px;
+    width: calc(100% - 32px);
+    padding: 0;
+  }
+  dialog::backdrop { background: rgba(0,0,0,0.65); }
+  .modal-head {
+    padding: 12px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+  }
+  .modal-body {
+    padding: 14px 16px;
+  }
+  .modal-body pre {
+    margin: 0;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    max-height: 400px;
+    overflow: auto;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .free-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(234, 179, 8, 0.16); color: #fde047;
+    border: 1px solid rgba(234, 179, 8, 0.45);
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  }
+  .pro-cta-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, #4f8cff, #2563eb); color: #fff;
+    text-decoration: none; padding: 6px 12px; border-radius: 8px;
+    font-size: 12px; font-weight: 700; white-space: nowrap;
+    box-shadow: 0 2px 10px rgba(79,140,255,0.35);
+  }
+  .pro-cta-btn:hover { filter: brightness(1.08); }
+  .free-limit-banner {
+    margin-bottom: 12px; padding: 12px 14px; border-radius: 10px;
+    background: rgba(79, 140, 255, 0.10); border: 1px solid rgba(79, 140, 255, 0.35);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 12.5px; line-height: 1.5;
+  }
+  .free-limit-banner.over {
+    background: rgba(234, 179, 8, 0.12); border-color: rgba(234, 179, 8, 0.5);
+  }
+  .free-limit-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .free-link-btn {
+    display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 7px;
+    font-size: 12px; font-weight: 700; text-decoration: none;
+  }
+  .free-link-booth { background: #fc4d50; color: #fff; }
+  .free-link-note { background: #2cb696; color: #fff; }
+  .free-link-lp { background: var(--surface-3); color: var(--text); border: 1px solid var(--border); }
+  .free-footer {
+    max-width: 1400px; margin: 18px auto 24px; padding: 12px 18px;
+    border-top: 1px solid var(--border); display: flex; flex-wrap: wrap;
+    justify-content: space-between; align-items: center; gap: 10px;
+    font-size: 12px; color: var(--text-muted);
+  }
+  .free-footer a { color: #7dd3fc; text-decoration: none; }
+  .free-footer a:hover { text-decoration: underline; }
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">RM</div>
+    <div>
+      <h1>リテイクマーカー（RetakeMarker）</h1>
+      <p>修正指示テキスト → CapCut字幕(.srt) / DaVinci(.edl) / Premiere(.xml) / FCPXML 一発変換</p>
+    </div>
+  </div>
+  <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+    <div class="free-badge">無料お試しWeb版（出力は先頭3件まで）</div>
+    <div class="privacy-pill" title="外部サーバーへの送信は一切ありません">● ブラウザ完結・外部送信ゼロ</div>
+    <a class="pro-cta-btn" href="https://ruby-tools.booth.pm/items/9415746" target="_blank" rel="noopener noreferrer">無制限・完全版（980円）→</a>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Left Column: Input & Settings -->
+  <section class="panel">
+    <div class="panel-header">
+      <div class="panel-title">1. 修正指示テキストを貼り付け</div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-sm" id="btnSample">サンプル読込</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="btnClear">クリア</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="drop-wrap" id="dropZone">
+        <textarea id="rawInput" placeholder="LINE・Chatwork・メール・Slackの修正指示をそのまま貼り付けてください。&#10;&#10;例：&#10;1:23 テロップ誤字「売上アプ」→「売上アップ」&#10;03分15秒〜03分22秒 BGM少し小さく&#10;① 1h02m10s カットしてください&#10;&#10;※ .txt / .srt ファイルのドラッグ＆ドロップにも対応"></textarea>
+      </div>
+      <div class="hint-box">
+        対応表記：<code>1:23</code> <code>01:23:45</code> <code>03分15秒</code> <code>1分半</code> <code>1h02m10s</code> <code>１：２３</code> <code>0:15〜0:22</code> / 次行への続きコメントも自動結合
+      </div>
+
+      <div class="settings-grid">
+        <div class="field">
+          <label for="fpsSelect">フレームレート（EDL / XML用）</label>
+          <select id="fpsSelect">
+            <option value="29.97">29.97 fps (NDF)</option>
+            <option value="29.97_DF">29.97 fps (Drop Frame)</option>
+            <option value="30" selected>30 fps</option>
+            <option value="60">60 fps</option>
+            <option value="59.94">59.94 fps (NDF)</option>
+            <option value="24">24 fps</option>
+            <option value="23.976">23.976 fps (24TC)</option>
+            <option value="25">25 fps (PAL)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="outputStartTc">出力開始TC（DaVinci EDL等）</label>
+          <select id="outputStartTc">
+            <option value="01:00:00:00" selected>01:00:00:00（DaVinci初期値）</option>
+            <option value="00:00:00:00">00:00:00:00（0始まり）</option>
+            <option value="custom">カスタム指定...</option>
+          </select>
+        </div>
+
+        <div class="field" id="customTcWrap" style="display:none; grid-column: 1 / -1;">
+          <label for="customStartTcInput">カスタム開始タイムコード（HH:MM:SS:FF）</label>
+          <input type="text" id="customStartTcInput" value="01:00:00:00" placeholder="01:00:00:00">
+        </div>
+
+        <div class="field">
+          <label for="defaultDuration">SRTデフォルト表示秒数</label>
+          <input type="number" id="defaultDuration" min="0.5" max="60" step="0.5" value="4">
+        </div>
+
+        <div class="field">
+          <label for="inputOffsetSelect">入力テキストの基準TC</label>
+          <select id="inputOffsetSelect">
+            <option value="0" selected>00:00 始まり（YouTube/標準）</option>
+            <option value="-3600">01:00:00 始まり（-1時間補正）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="toggles">
+        <label class="toggle-row">
+          <input type="checkbox" id="optMultiline" checked>
+          <span>タイムスタンプ次の行の補足文も自動結合する</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="optSort" checked>
+          <span>タイムライン時系列順（昇順）に自動並び替え</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="optAvoidOverlap" checked>
+          <span>CapCut用SRTの重複時間を自動回避＆同一時刻を統合</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="optCategoryPrefix" checked>
+          <span>SRT字幕に種別タグを付ける（例: [テロップ] 本文）</span>
+        </label>
+      </div>
+
+      <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:11px; color:var(--text-dim);">設定はブラウザ内に自動保存されます</span>
+        <button type="button" class="btn btn-sm btn-ghost" id="btnResetSettings">設定初期化</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right Column: Export, Timeline, Table, Guide -->
+  <div class="right-stack">
+    <!-- Export Actions -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">2. 変換ファイルを1クリック出力</div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-sm" id="btnCopyReport" disabled>✅ 完了報告用テキストコピー</button>
+          <button type="button" class="btn btn-sm" id="btnPreviewCode" disabled>中身プレビュー</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="free-limit-banner" id="freeLimitBanner">
+          <div id="freeLimitMsg">
+            <strong>無料お試しWeb版</strong>：解析・タイムライン確認は無制限、ファイル出力＆完了報告コピーは<strong>先頭3件まで</strong>お試しいただけます。
+          </div>
+          <div class="free-limit-links">
+            <a class="free-link-btn free-link-booth" href="https://ruby-tools.booth.pm/items/9415746" target="_blank" rel="noopener noreferrer">BOOTHで完全版（980円）</a>
+            <a class="free-link-btn free-link-note" href="https://note.com/bright_tulip5814/n/n8ad430be9235" target="_blank" rel="noopener noreferrer">noteで詳細を見る</a>
+          </div>
+        </div>
+        <div class="export-bar">
+          <button type="button" class="export-card featured" id="dlSrt" disabled>
+            <div class="export-card-top">
+              <span>CapCut / 確認用字幕</span>
+              <span class="ext-badge">.srt</span>
+            </div>
+            <div class="export-card-sub">CapCut PC版・Premiere字幕トラック用</div>
+          </button>
+
+          <button type="button" class="export-card" id="dlEdl" disabled>
+            <div class="export-card-top">
+              <span>DaVinci Resolve マーカー</span>
+              <span class="ext-badge">.edl</span>
+            </div>
+            <div class="export-card-sub">色分け対応・開始TC補正済み</div>
+          </button>
+
+          <button type="button" class="export-card" id="dlXml" disabled>
+            <div class="export-card-top">
+              <span>Premiere Pro シーケンス</span>
+              <span class="ext-badge">.xml</span>
+            </div>
+            <div class="export-card-sub">FCP7 XML (xmeml) マーカー読込用</div>
+          </button>
+
+          <button type="button" class="export-card" id="dlFcpxml" disabled>
+            <div class="export-card-top">
+              <span>Final Cut / Resolve</span>
+              <span class="ext-badge">.fcpxml</span>
+            </div>
+            <div class="export-card-sub">オフラインメディア警告なし版</div>
+          </button>
+
+          <button type="button" class="export-card" id="dlCsv" disabled>
+            <div class="export-card-top">
+              <span>チェックリスト表</span>
+              <span class="ext-badge">.csv</span>
+            </div>
+            <div class="export-card-sub">Excel文字化け防止 BOM付UTF-8</div>
+          </button>
+        </div>
+
+        <!-- Mini Timeline -->
+        <div class="timeline-box" style="margin-top:12px;">
+          <div class="timeline-meta">
+            <span>START 00:00:00</span>
+            <span id="tlLabel">タイムライン分布（0件）</span>
+            <span id="tlMaxLabel">END 00:00:00</span>
+          </div>
+          <div class="timeline-track" id="timelineTrack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Preview & Edit Table -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="table-toolbar" style="width:100%;">
+          <div class="panel-title">3. 抽出結果プレビュー（クリックで直接編集・除外OK）</div>
+          <div class="stats-chips">
+            <span class="chip">有効 <strong id="statActive">0</strong> / <span id="statTotal">0</span> 件</span>
+            <span class="chip">非認識行 <strong id="statIgnored">0</strong></span>
+            <button type="button" class="btn btn-sm" id="btnAddRow">＋ 手動追加</button>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="markerTable">
+          <thead>
+            <tr>
+              <th style="width:36px;"><input type="checkbox" id="checkAll" checked title="全選択/解除"></th>
+              <th style="width:42px;">#</th>
+              <th style="width:105px;">開始時刻</th>
+              <th style="width:68px;">長さ(秒)</th>
+              <th style="width:130px;">種別 / 色</th>
+              <th>修正指示テキスト（そのまま出力）</th>
+              <th style="width:48px;">削除</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">
+                  <p>左側の入力欄に修正指示テキストを貼り付けると、ここに自動抽出結果が表示されます。</p>
+                  <p style="font-size:12px;">初めての方は左上の <strong>「サンプル読込」</strong> を押して動作を体験してみてください。</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Built-in Quick Guide -->
+    <details class="guide">
+      <summary>
+        <span>各ソフトへの読み込み手順クイックガイド（クリックで開く）</span>
+        <span style="font-size:11px; color:var(--text-muted);">CapCut / DaVinci / Premiere / FCP</span>
+      </summary>
+      <div class="guide-body">
+        <div class="guide-card">
+          <h4>CapCut デスクトップ版 (.srt)</h4>
+          <ol>
+            <li>上部メニューの <strong>「テキスト」→「ローカルキャプション」→「インポート」</strong> をクリック（またはタイムライン上へドラッグ＆ドロップ）。</li>
+            <li>ダウンロードした <code>.srt</code> を選択すると、全修正箇所が指定秒数位置に並びます。</li>
+            <li>修正が終わったら確認用字幕トラックごと削除して書き出し！</li>
+          </ol>
+        </div>
+        <div class="guide-card">
+          <h4>DaVinci Resolve (.edl)</h4>
+          <ol>
+            <li>「出力開始TC」をタイムライン開始TC（通常 <code>01:00:00:00</code>）に合わせます。</li>
+            <li>メディアプールで対象タイムラインを <strong>右クリック →「タイムライン」→「インポート」→「EDLからタイムラインマーカー」</strong>。</li>
+            <li><code>.edl</code> を選ぶと色分けされたマーカーが一括配置されます。</li>
+          </ol>
+        </div>
+        <div class="guide-card">
+          <h4>Adobe Premiere Pro (.xml / .srt)</h4>
+          <ol>
+            <li><strong>マーカーとして使う場合：</strong><code>ファイル → 読み込み</code> で <code>.xml</code> を選択。生成されたシーケンスを開くとマーカーが配置されています。</li>
+            <li><strong>文字で一覧確認する場合：</strong><code>.srt</code> をプロジェクトへ読み込み、キャプション設定で「タイムコードを使用」にしてタイムラインへ配置。</li>
+          </ol>
+        </div>
+        <div class="guide-card">
+          <h4>Final Cut Pro (.fcpxml)</h4>
+          <ol>
+            <li><code>ファイル → 読み込み → XML</code> から <code>.fcpxml</code> を選択します。</li>
+            <li>ギャップクリップ上にマーカーが配置された状態で読み込まれるため、メディア未接続エラーが出ずに位置確認できます。</li>
+          </ol>
+        </div>
+      </div>
+    </details>
+  </div>
+</main>
+
+<dialog id="previewDialog">
+  <div class="modal-head">
+    <span id="modalTitle">出力データプレビュー</span>
+    <div style="display:flex; gap:8px;">
+      <select id="previewFormatSelect" class="color-select">
+        <option value="srt">CapCut 字幕 (.srt)</option>
+        <option value="edl">DaVinci マーカー (.edl)</option>
+        <option value="xml">Premiere XML (.xml)</option>
+        <option value="fcpxml">FCPXML (.fcpxml)</option>
+        <option value="csv">チェックリスト (.csv)</option>
+      </select>
+      <button type="button" class="btn btn-sm" id="btnCopyModal">コピー</button>
+      <button type="button" class="btn btn-sm" id="btnCloseModal">閉じる</button>
+    </div>
+  </div>
+  <div class="modal-body">
+    <pre id="modalContent"></pre>
+  </div>
+</dialog>
+
+<footer class="free-footer">
+  <div>リテイクマーカー 無料お試しWeb版（完全ブラウザ内処理・入力テキストの外部送信なし）</div>
+  <div style="display:flex; gap:14px; flex-wrap:wrap;">
+    <a href="https://ruby-tools.booth.pm/items/9415746" target="_blank" rel="noopener noreferrer">完全版（BOOTH / 980円）</a>
+    <a href="https://note.com/bright_tulip5814/n/n8ad430be9235" target="_blank" rel="noopener noreferrer">使い方・詳細（note）</a>
+    <a href="https://burst2525.github.io/ruby-tools/" target="_blank" rel="noopener noreferrer">RubyTools 全ツール一覧</a>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  // =========================================================================
+  // Constants & Color / FPS Config
+  // =========================================================================
+  const STORAGE_KEY = "retake_marker_settings_v1";
+
+  const FPS_PRESETS = {
+    "29.97":    { label: "29.97 fps (NDF)", timebase: 30, df: false, ntsc: true,  actualFps: 30000 / 1001 },
+    "29.97_DF": { label: "29.97 fps (DF)",  timebase: 30, df: true,  ntsc: true,  actualFps: 30000 / 1001 },
+    "30":       { label: "30 fps",          timebase: 30, df: false, ntsc: false, actualFps: 30 },
+    "60":       { label: "60 fps",          timebase: 60, df: false, ntsc: false, actualFps: 60 },
+    "59.94":    { label: "59.94 fps (NDF)", timebase: 60, df: false, ntsc: true,  actualFps: 60000 / 1001 },
+    "24":       { label: "24 fps",          timebase: 24, df: false, ntsc: false, actualFps: 24 },
+    "23.976":   { label: "23.976 fps",      timebase: 24, df: false, ntsc: true,  actualFps: 24000 / 1001 },
+    "25":       { label: "25 fps",          timebase: 25, df: false, ntsc: false, actualFps: 25 }
+  };
+
+  const CATEGORIES = [
+    { id: "ResolveColorBlue",   tag: "テロップ", label: "青：テロップ・文字", hex: "#3b82f6" },
+    { id: "ResolveColorRed",    tag: "カット",   label: "赤：カット・尺調整", hex: "#ef4444" },
+    { id: "ResolveColorGreen",  tag: "音声",     label: "緑：BGM・SE・音量",  hex: "#22c55e" },
+    { id: "ResolveColorYellow", tag: "映像",     label: "黄：映像・画像・色", hex: "#eab308" },
+    { id: "ResolveColorCyan",   tag: "確認",     label: "水：その他・確認",   hex: "#06b6d4" }
+  ];
+
+  const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+  const SAMPLE_TEXT = `お疲れ様です！全体すごくテンポ良くて見やすかったです！
+以下の点だけ修正お願いいたします🙇‍♂️
+
+① 0:15 テロップ誤字修正
+「売上アプの方法」→「売上アップの方法」
+
+・０：４２　ここの無音の間を少し詰めてください
+② 01分15秒〜01分23秒 BGMが大きくて声が聞こえづらいので音量を下げてください
+[1:48] ここに効果音（シャキーン）追加
+1分半あたりも確認お願いします（※01:48の件と合わせて）
+③ 2:05-2:12
+話している内容と違う画像が出ているので、差し替えをお願いします。
+モザイクも少し強めで！
+
+あ、冒頭 5秒 あたりのフェードインももう少しゆっくりにできますか？
+1h02m10s（※長尺案件例）エンドカード差し替え
+
+12/3 15:30までに再提出いただけると助かります！よろしくお願いいたします！`;
+
+  // =========================================================================
+  // State
+  // =========================================================================
+  let items = [];
+  let ignoredCount = 0;
+  let nextManualId = 1;
+
+  // =========================================================================
+  // DOM Elements
+  // =========================================================================
+  const el = {
+    rawInput: document.getElementById("rawInput"),
+    dropZone: document.getElementById("dropZone"),
+    fpsSelect: document.getElementById("fpsSelect"),
+    outputStartTc: document.getElementById("outputStartTc"),
+    customTcWrap: document.getElementById("customTcWrap"),
+    customStartTcInput: document.getElementById("customStartTcInput"),
+    defaultDuration: document.getElementById("defaultDuration"),
+    inputOffsetSelect: document.getElementById("inputOffsetSelect"),
+    optMultiline: document.getElementById("optMultiline"),
+    optSort: document.getElementById("optSort"),
+    optAvoidOverlap: document.getElementById("optAvoidOverlap"),
+    optCategoryPrefix: document.getElementById("optCategoryPrefix"),
+    btnSample: document.getElementById("btnSample"),
+    btnClear: document.getElementById("btnClear"),
+    btnResetSettings: document.getElementById("btnResetSettings"),
+    btnAddRow: document.getElementById("btnAddRow"),
+    btnCopyReport: document.getElementById("btnCopyReport"),
+    btnPreviewCode: document.getElementById("btnPreviewCode"),
+    dlSrt: document.getElementById("dlSrt"),
+    dlEdl: document.getElementById("dlEdl"),
+    dlXml: document.getElementById("dlXml"),
+    dlFcpxml: document.getElementById("dlFcpxml"),
+    dlCsv: document.getElementById("dlCsv"),
+    tableBody: document.getElementById("tableBody"),
+    checkAll: document.getElementById("checkAll"),
+    statActive: document.getElementById("statActive"),
+    statTotal: document.getElementById("statTotal"),
+    statIgnored: document.getElementById("statIgnored"),
+    timelineTrack: document.getElementById("timelineTrack"),
+    tlLabel: document.getElementById("tlLabel"),
+    tlMaxLabel: document.getElementById("tlMaxLabel"),
+    previewDialog: document.getElementById("previewDialog"),
+    previewFormatSelect: document.getElementById("previewFormatSelect"),
+    modalContent: document.getElementById("modalContent"),
+    btnCopyModal: document.getElementById("btnCopyModal"),
+    btnCloseModal: document.getElementById("btnCloseModal"),
+    toast: document.getElementById("toast")
+  };
+
+  // =========================================================================
+  // Utilities: Normalization, Time & Timecode Math
+  // =========================================================================
+  function normalizeAscii(str) {
+    return str
+      .replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+      .replace(/\u3000/g, " ");
+  }
+
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => el.toast.classList.remove("show"), 2600);
+  }
+
+  function getSettings() {
+    const fpsObj = FPS_PRESETS[el.fpsSelect.value] || FPS_PRESETS["30"];
+    const startTcStr = el.outputStartTc.value === "custom"
+      ? el.customStartTcInput.value.trim()
+      : el.outputStartTc.value;
+    const defaultDur = Math.max(0.5, parseFloat(el.defaultDuration.value) || 4);
+    const inputOffset = parseFloat(el.inputOffsetSelect.value) || 0;
+    return {
+      fpsKey: el.fpsSelect.value,
+      fpsObj,
+      outputStartTcStr: startTcStr,
+      defaultSrtDur: defaultDur,
+      inputOffset,
+      multiline: el.optMultiline.checked,
+      sortAsc: el.optSort.checked,
+      avoidOverlap: el.optAvoidOverlap.checked,
+      categoryPrefix: el.optCategoryPrefix.checked
+    };
+  }
+
+  function saveSettings() {
+    try {
+      const payload = {
+        fpsKey: el.fpsSelect.value,
+        outputStartTc: el.outputStartTc.value,
+        customStartTcInput: el.customStartTcInput.value,
+        defaultDuration: el.defaultDuration.value,
+        inputOffsetSelect: el.inputOffsetSelect.value,
+        optMultiline: el.optMultiline.checked,
+        optSort: el.optSort.checked,
+        optAvoidOverlap: el.optAvoidOverlap.checked,
+        optCategoryPrefix: el.optCategoryPrefix.checked
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      if (s.fpsKey && FPS_PRESETS[s.fpsKey]) el.fpsSelect.value = s.fpsKey;
+      if (s.outputStartTc) el.outputStartTc.value = s.outputStartTc;
+      if (s.customStartTcInput) el.customStartTcInput.value = s.customStartTcInput;
+      if (s.defaultDuration) el.defaultDuration.value = s.defaultDuration;
+      if (s.inputOffsetSelect !== undefined) el.inputOffsetSelect.value = String(s.inputOffsetSelect);
+      if (typeof s.optMultiline === "boolean") el.optMultiline.checked = s.optMultiline;
+      if (typeof s.optSort === "boolean") el.optSort.checked = s.optSort;
+      if (typeof s.optAvoidOverlap === "boolean") el.optAvoidOverlap.checked = s.optAvoidOverlap;
+      if (typeof s.optCategoryPrefix === "boolean") el.optCategoryPrefix.checked = s.optCategoryPrefix;
+    } catch (_) {}
+    el.customTcWrap.style.display = el.outputStartTc.value === "custom" ? "flex" : "none";
+  }
+
+  function pad2(n) { return String(Math.floor(Math.max(0, n))).padStart(2, "0"); }
+  function pad3(n) { return String(Math.floor(Math.max(0, n))).padStart(3, "0"); }
+
+  function formatSrtTime(totalSec) {
+    const clamped = Math.max(0, totalSec);
+    const totalMs = Math.round(clamped * 1000);
+    const ms = totalMs % 1000;
+    const totalS = Math.floor(totalMs / 1000);
+    const s = totalS % 60;
+    const m = Math.floor(totalS / 60) % 60;
+    const h = Math.floor(totalS / 3600);
+    return `${pad2(h)}:${pad2(m)}:${pad2(s)},${pad3(ms)}`;
+  }
+
+  function formatDisplayTime(totalSec) {
+    const clamped = Math.max(0, totalSec);
+    const rounded = Math.round(clamped * 10) / 10;
+    const whole = Math.floor(rounded);
+    const frac = Math.round((rounded - whole) * 10);
+    const s = whole % 60;
+    const m = Math.floor(whole / 60) % 60;
+    const h = Math.floor(whole / 3600);
+    const base = h > 0 ? `${pad2(h)}:${pad2(m)}:${pad2(s)}` : `${pad2(m)}:${pad2(s)}`;
+    return frac > 0 ? `${base}.${frac}` : base;
+  }
+
+  function tcStringToFrames(tcStr, fpsObj) {
+    const m = normalizeAscii(tcStr || "").trim().match(/^(\d{1,2}):(\d{2}):(\d{2})[:;](\d{2})$/);
+    if (!m) return 0;
+    const h = parseInt(m[1], 10);
+    const min = parseInt(m[2], 10);
+    const s = parseInt(m[3], 10);
+    const f = parseInt(m[4], 10);
+    const tb = fpsObj.timebase;
+    if (!fpsObj.df) {
+      return ((h * 3600) + (min * 60) + s) * tb + f;
+    }
+    // SMPTE Drop-Frame (29.97 DF: drop 2 frames at start of every minute except every 10th)
+    const dropFrames = 2;
+    const totalMinutes = h * 60 + min;
+    const rawFrames = ((h * 3600) + (min * 60) + s) * tb + f;
+    const dropped = dropFrames * (totalMinutes - Math.floor(totalMinutes / 10));
+    return Math.max(0, rawFrames - dropped);
+  }
+
+  function framesToTimecode(totalFrames, fpsObj) {
+    const tb = fpsObj.timebase;
+    const safeFrames = Math.max(0, Math.round(totalFrames));
+    if (!fpsObj.df) {
+      const f = safeFrames % tb;
+      const totalSec = Math.floor(safeFrames / tb);
+      const s = totalSec % 60;
+      const m = Math.floor(totalSec / 60) % 60;
+      const h = Math.floor(totalSec / 3600);
+      return `${pad2(h)}:${pad2(m)}:${pad2(s)}:${pad2(f)}`;
+    }
+    // SMPTE 29.97 Drop-Frame conversion
+    const dropFrames = 2;
+    const framesPer10Min = tb * 60 * 10 - dropFrames * 9; // 17982
+    const framesPerMin = tb * 60 - dropFrames;           // 1798
+    const d = Math.floor(safeFrames / framesPer10Min);
+    const mod = safeFrames % framesPer10Min;
+    let adjusted = safeFrames + dropFrames * 9 * d;
+    if (mod >= dropFrames) {
+      adjusted += dropFrames * Math.floor((mod - dropFrames) / framesPerMin);
+    }
+    const f = adjusted % tb;
+    const totalSec = Math.floor(adjusted / tb);
+    const s = totalSec % 60;
+    const m = Math.floor(totalSec / 60) % 60;
+    const h = Math.floor(totalSec / 3600);
+    return `${pad2(h)}:${pad2(m)}:${pad2(s)};${pad2(f)}`;
+  }
+
+  function secondsToFrames(sec, fpsObj) {
+    return Math.max(0, Math.round(Math.max(0, sec) * fpsObj.actualFps));
+  }
+
+  // =========================================================================
+  // Category / Color Auto Classifier
+  // =========================================================================
+  function classifyCategory(text) {
+    const t = normalizeAscii(text).toLowerCase();
+    if (/テロップ|字幕|誤字|脱字|文字|フォント|表記|ルビ|漢字|カタカナ|名前|肩書/.test(t)) {
+      return "ResolveColorBlue";
+    }
+    if (/カット|削除|削る|詰める|短く|間|無音|切る|トリミング|長すぎ|テンポ/.test(t)) {
+      return "ResolveColorRed";
+    }
+    if (/bgm|se|効果音|音楽|音量|音割れ|声|ノイズ|ナレーション|デカ|大き|小さ|フェードアウト|フェードイン|無音/.test(t)) {
+      return "ResolveColorGreen";
+    }
+    if (/画質|色|カラー|モザイク|ぼかし|ズーム|拡大|縮小|エフェクト|画像|写真|イラスト|差し替え|暗|明る|位置|トリミング|エンドカード/.test(t)) {
+      return "ResolveColorYellow";
+    }
+    return "ResolveColorCyan";
+  }
+
+  // =========================================================================
+  // Japanese Timestamp & Revision Text Parser
+  // =========================================================================
+  const GREETING_RE = /^(?:お疲れ様|おつかれさま|いつもありがとう|よろしくお願い|よろしくおねがい|以上です|以上となり|ご確認|ありがとうございま|失礼いたしま|お世話になって|引き続き)/;
+
+  // Match a single timestamp token at the beginning of a string
+  // Returns { seconds, endIndex } or null
+  function matchTimestampAtStart(str, fpsObj) {
+    // Guard: reject date patterns like 12/3 or 2026年12月3日
+    if (/^\d{1,4}\s*[\/年]\s*\d{1,2}/.test(str)) return null;
+
+    // 1. 4-part timecode: HH:MM:SS:FF or HH:MM:SS;FF
+    let m = str.match(/^(\d{1,2}):(\d{2}):(\d{2})[:;](\d{2})(?![\d:])/);
+    if (m) {
+      const h = +m[1], min = +m[2], s = +m[3], ff = +m[4];
+      if (min < 60 && s < 60 && ff < fpsObj.timebase) {
+        const sec = h * 3600 + min * 60 + s + ff / fpsObj.actualFps;
+        return { seconds: sec, endIndex: m[0].length };
+      }
+    }
+
+    // 2. 3-part H:MM:SS(.ms)
+    m = str.match(/^(\d{1,2}):(\d{2}):(\d{2})(?:[.,](\d{1,3}))?(?![\d:])/);
+    if (m) {
+      const h = +m[1], min = +m[2], s = +m[3];
+      const ms = m[4] ? parseInt(m[4].padEnd(3, "0"), 10) / 1000 : 0;
+      if (min < 60 && s < 60) {
+        return { seconds: h * 3600 + min * 60 + s + ms, endIndex: m[0].length };
+      }
+    }
+
+    // 3. 2-part M:SS(.ms) — reject deadlines like "15:30までに"
+    m = str.match(/^(\d{1,3}):(\d{2})(?:[.,](\d{1,3}))?(?![\d:])/);
+    if (m) {
+      const rest = str.slice(m[0].length);
+      if (!/^\s*までに/.test(rest)) {
+        const min = +m[1], s = +m[2];
+        const ms = m[3] ? parseInt(m[3].padEnd(3, "0"), 10) / 1000 : 0;
+        if (s < 60) {
+          return { seconds: min * 60 + s + ms, endIndex: m[0].length };
+        }
+      }
+    }
+
+    // 4a. Japanese minute + omitted-second shorthand: e.g. 03分15 テロップ, 1分30〜1分45
+    m = str.match(/^(?:(\d+)時間\s*)?(\d+)分([0-5]\d)(?![0-9.秒個回枚本人件行文字倍%フレームfF])/);
+    if (m) {
+      const h = m[1] ? +m[1] : 0;
+      const min = +m[2];
+      const sec = +m[3];
+      return { seconds: h * 3600 + min * 60 + sec, endIndex: m[0].length };
+    }
+
+    // 4b. Japanese explicit units: e.g. 1時間2分10秒, 03分15秒, 1分半, 3分, 45秒
+    m = str.match(/^(?:(\d+)時間\s*)?(?:(\d+)分\s*)?(?:(\d+(?:\.\d+)?)秒)?(半)?/);
+    if (m && m[0].length > 0 && (str.includes("時間") || str.includes("分") || str.includes("秒"))) {
+      const hasHour = /\d+時間/.test(m[0]);
+      const hasMin = /\d+分/.test(m[0]);
+      const hasSec = /\d+(?:\.\d+)?秒/.test(m[0]);
+      if (hasHour || hasMin || hasSec) {
+        const rest = str.slice(m[0].length);
+        // Guard against relative durations ("3秒くらい", "5分間", "2分後")
+        const isRelative = /^(?:くらい|ぐらい|ほど|間|前後|以上|以下|以内|程度|ずつ|後|前|だけ|延長|短縮|ほど前|ほど後)/.test(rest.trim());
+        if (!isRelative) {
+          const h = m[1] ? +m[1] : 0;
+          const min = m[2] ? +m[2] : 0;
+          let sec = m[3] ? parseFloat(m[3]) : 0;
+          if (m[4] === "半") {
+            if (hasMin && !hasSec) sec += 30;
+            else if (hasHour && !hasMin && !hasSec) sec += 1800;
+          }
+          return { seconds: h * 3600 + min * 60 + sec, endIndex: m[0].length };
+        }
+      }
+    }
+
+    // 5. Compact English units: 1h02m10s, 2m30s, 45s
+    m = str.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+(?:\.\d+)?)s)?(?![a-zA-Z0-9_])/i);
+    if (m && m[0].length > 0 && (m[1] || m[2] || m[3])) {
+      const h = m[1] ? +m[1] : 0;
+      const min = m[2] ? +m[2] : 0;
+      const sec = m[3] ? parseFloat(m[3]) : 0;
+      return { seconds: h * 3600 + min * 60 + sec, endIndex: m[0].length };
+    }
+
+    return null;
+  }
+
+  function stripLeadingListPrefixWithOffset(normLine) {
+    let idx = 0;
+    const len = normLine.length;
+    while (idx < len) {
+      const sub = normLine.slice(idx);
+      let m = sub.match(/^\s+/);
+      if (m) { idx += m[0].length; continue; }
+      m = sub.match(/^(?:[・･\-*■□◆◇▶▷►●○★☆※✓✔✅]+)\s*/);
+      if (m) { idx += m[0].length; continue; }
+      m = sub.match(/^[①-⑳㉑-㉟㊱-㊿]\s*/);
+      if (m) { idx += m[0].length; continue; }
+      m = sub.match(/^\(\d{1,3}\)\s*/);
+      if (m) { idx += m[0].length; continue; }
+      m = sub.match(/^(?:【|\[)(?:修正|リテイク|No\.?|#)\s*(?:\d{1,3}|[①-⑳])?(?:】|\])\s*/i);
+      if (m) { idx += m[0].length; continue; }
+      m = sub.match(/^\d{1,3}[.)、]\s+/);
+      if (m) { idx += m[0].length; continue; }
+      // Optional conversational/section lead-ins before timestamp
+      m = sub.match(/^(?:あ、|あと、?|ちなみに、?)?\s*(?:冒頭|最初|序盤|中盤|終盤|ラスト|エンディング|修正\d*[:：]?)\s*(?=[\d【\[(\「])/);
+      if (m) { idx += m[0].length; continue; }
+      break;
+    }
+    return idx;
+  }
+
+  function matchBracketedTimestamp(str, fpsObj) {
+    const b = str.match(/^([【\[(\「])([^】\])\」]{1,24})([】\])\」])\s*/);
+    if (b) {
+      const inner = b[2].trim();
+      const parsed = matchTimestampAtStart(inner, fpsObj);
+      if (parsed && parsed.endIndex === inner.length) {
+        return { seconds: parsed.seconds, endIndex: b[0].length };
+      }
+    }
+    const direct = matchTimestampAtStart(str, fpsObj);
+    if (direct) return direct;
+    return null;
+  }
+
+  function parseLineForTimestamp(rawLine, settings) {
+    const norm = normalizeAscii(rawLine);
+    if (!norm.trim()) return null;
+
+    const leadIdx = stripLeadingListPrefixWithOffset(norm);
+    const strippedNorm = norm.slice(leadIdx);
+    const first = matchBracketedTimestamp(strippedNorm, settings.fpsObj);
+    if (!first) return null;
+
+    let startSec = first.seconds;
+    let bodyStartIdx = leadIdx + first.endIndex;
+    let durationSec = 0;
+
+    // Optional range connector: 〜 ～ ~ - − ー → から
+    const afterFirstNorm = norm.slice(bodyStartIdx);
+    const connMatch = afterFirstNorm.match(/^\s*(?:〜|～|~|−|ー|-|→|から)\s*/);
+    if (connMatch) {
+      const afterConnIdx = bodyStartIdx + connMatch[0].length;
+      const afterConnNorm = norm.slice(afterConnIdx);
+      const second = matchBracketedTimestamp(afterConnNorm, settings.fpsObj);
+      if (second && second.seconds > startSec) {
+        durationSec = Math.round((second.seconds - startSec) * 100) / 100;
+        const postEndIdx = afterConnIdx + second.endIndex;
+        const postEndNorm = norm.slice(postEndIdx);
+        const madeMatch = postEndNorm.match(/^\s*まで(?:に)?\s*/);
+        bodyStartIdx = postEndIdx + (madeMatch ? madeMatch[0].length : 0);
+      }
+    }
+
+    // Apply input TC offset (e.g. -3600 if source notes used 01:00:00 start)
+    startSec = Math.max(0, startSec + settings.inputOffset);
+
+    // Slice original rawLine (1-to-1 index match with normalizeAscii) to preserve full-width Japanese punctuation
+    let rawBody = rawLine.slice(bodyStartIdx);
+    rawBody = rawBody.replace(/^[\s:：|｜/、,\-ー〜\u3000]*(?:(?:あたり|付近|頃|ごろ)(?:[のはをも、,\s\u3000])*)?[\s:：|｜/、,\-ー〜\u3000]*/, "").trim();
+
+    return { startSec, durationSec, body: rawBody };
+  }
+
+  // Also handle inline timestamp parser when user edits "開始時刻" cell manually
+  function parseManualTimeInput(str, fpsObj) {
+    const norm = normalizeAscii(str || "").trim();
+    if (!norm) return null;
+    const m = matchTimestampAtStart(norm, fpsObj);
+    if (m && m.endIndex === norm.length) return m.seconds;
+    if (/^\d+(?:\.\d+)?$/.test(norm)) return parseFloat(norm);
+    return null;
+  }
+
+  function parseRawInput(text, settings) {
+    const lines = text.replace(/\r\n?/g, "\n").split("\n");
+    const parsed = [];
+    let ignored = 0;
+    let currentItem = null;
+    let awaitingBody = false;
+
+    for (let i = 0; i < lines.length; i++) {
+      const rawLine = lines[i];
+      const trimmed = rawLine.trim();
+
+      if (!trimmed) {
+        // Blank line closes continuation unless the item has zero text yet
+        if (currentItem && currentItem.text) {
+          currentItem = null;
+          awaitingBody = false;
+        }
+        continue;
+      }
+
+      const hit = parseLineForTimestamp(rawLine, settings);
+      if (hit) {
+        const item = {
+          uid: `p_${i}_${Math.random().toString(36).slice(2, 7)}`,
+          order: parsed.length,
+          enabled: true,
+          startSec: hit.startSec,
+          durationSec: hit.durationSec,
+          text: hit.body,
+          color: hit.body ? classifyCategory(hit.body) : "ResolveColorCyan"
+        };
+        parsed.push(item);
+        currentItem = item;
+        awaitingBody = !hit.body;
+        continue;
+      }
+
+      // Non-timestamp line
+      const normTrim = normalizeAscii(trimmed);
+      const isDateOrClosing = /^\d{1,4}\s*[\/年]\s*\d{1,2}/.test(normTrim) ||
+        /(?:よろしくお願いいたします|よろしくお願いします|よろしくおねがいします|以上となります|以上です)[！!。.\s]*$/.test(normTrim);
+      if (GREETING_RE.test(normTrim) || (!awaitingBody && isDateOrClosing)) {
+        ignored++;
+        currentItem = null;
+        awaitingBody = false;
+        continue;
+      }
+
+      if (currentItem && (settings.multiline || awaitingBody)) {
+        currentItem.text = currentItem.text ? `${currentItem.text} / ${trimmed}` : trimmed;
+        currentItem.color = classifyCategory(currentItem.text);
+        awaitingBody = false;
+      } else {
+        ignored++;
+      }
+    }
+
+    // Remove empty items if user only wrote a lone timestamp with nothing after
+    const finalItems = parsed.map(it => ({
+      ...it,
+      text: it.text || "（修正指示テキストを入力）"
+    }));
+
+    if (settings.sortAsc) {
+      finalItems.sort((a, b) => (a.startSec - b.startSec) || (a.order - b.order));
+    }
+
+    return { parsedItems: finalItems, ignoredCount: ignored };
+  }
+
+  // =========================================================================
+  // Exporters
+  // =========================================================================
+  const FREE_EXPORT_LIMIT = 3;
+
+  function getActiveItems(settings) {
+    const active = items.filter(it => it.enabled);
+    const ordered = settings.sortAsc
+      ? [...active].sort((a, b) => (a.startSec - b.startSec) || (a.order - b.order))
+      : active;
+    return ordered.slice(0, FREE_EXPORT_LIMIT);
+  }
+
+  function generateSRT(settings) {
+    let active = getActiveItems(settings);
+    if (!active.length) return "";
+
+    // Always sort SRT chronologically to stay valid for CapCut/Premiere
+    active = [...active].sort((a, b) => a.startSec - b.startSec);
+
+    const cues = [];
+    for (const it of active) {
+      const cat = CATEGORY_MAP[it.color] || CATEGORIES[4];
+      const prefix = settings.categoryPrefix ? `[${cat.tag}] ` : "";
+      const label = `${prefix}${it.text}`.trim();
+      const dur = it.durationSec > 0 ? it.durationSec : settings.defaultSrtDur;
+
+      // Merge identical timestamps when overlap avoidance is enabled
+      const prev = cues[cues.length - 1];
+      if (settings.avoidOverlap && prev && Math.abs(prev.startSec - it.startSec) < 0.05) {
+        prev.lines.push(label);
+        prev.endSec = Math.max(prev.endSec, it.startSec + dur);
+      } else {
+        cues.push({
+          startSec: it.startSec,
+          endSec: it.startSec + dur,
+          lines: [label]
+        });
+      }
+    }
+
+    if (settings.avoidOverlap) {
+      for (let i = 0; i < cues.length - 1; i++) {
+        const cur = cues[i];
+        const next = cues[i + 1];
+        if (cur.endSec > next.startSec - 0.01) {
+          cur.endSec = Math.max(cur.startSec + 0.4, next.startSec - 0.01);
+        }
+      }
+    }
+
+    return cues.map((c, idx) => {
+      return `${idx + 1}\r\n${formatSrtTime(c.startSec)} --> ${formatSrtTime(c.endSec)}\r\n${c.lines.join("\r\n")}\r\n`;
+    }).join("\r\n");
+  }
+
+  function generateEDL(settings) {
+    const active = getActiveItems(settings);
+    if (!active.length) return "";
+    const fpsObj = settings.fpsObj;
+    const baseFrames = tcStringToFrames(settings.outputStartTcStr, fpsObj);
+    const lines = [
+      "TITLE: RETAKE_MARKERS",
+      `FCM: ${fpsObj.df ? "DROP FRAME" : "NON-DROP FRAME"}`,
+      ""
+    ];
+
+    active.forEach((it, idx) => {
+      const eventNum = String(idx + 1).padStart(3, "0");
+      const startFrames = baseFrames + secondsToFrames(it.startSec, fpsObj);
+      const durFrames = Math.max(1, it.durationSec > 0 ? secondsToFrames(it.durationSec, fpsObj) : 1);
+      const tcIn = framesToTimecode(startFrames, fpsObj);
+      const tcOut = framesToTimecode(startFrames + 1, fpsObj);
+      const cleanMsg = it.text.replace(/\|/g, "｜").replace(/\r?\n+/g, " / ").trim();
+      lines.push(`${eventNum}  001      V     C        ${tcIn} ${tcOut} ${tcIn} ${tcOut}`);
+      lines.push(` |C:${it.color} |M:${cleanMsg} |D:${durFrames}`);
+      lines.push("");
+    });
+
+    return lines.join("\n");
+  }
+
+  function escapeXml(str) {
+    return String(str)
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  function generatePremiereXML(settings) {
+    const active = getActiveItems(settings);
+    if (!active.length) return "";
+    const fpsObj = settings.fpsObj;
+    const tb = fpsObj.timebase;
+    const ntsc = fpsObj.ntsc ? "TRUE" : "FALSE";
+    const startTcFrames = tcStringToFrames(settings.outputStartTcStr, fpsObj);
+    const startTcFormatted = framesToTimecode(startTcFrames, fpsObj);
+
+    let maxFrame = tb * 60;
+    const markerXml = active.map((it, idx) => {
+      const inFrame = secondsToFrames(it.startSec, fpsObj);
+      const durFrames = it.durationSec > 0 ? secondsToFrames(it.durationSec, fpsObj) : 0;
+      const outFrame = durFrames > 0 ? inFrame + durFrames : inFrame;
+      if (outFrame + tb * 10 > maxFrame) maxFrame = outFrame + tb * 10;
+      const cat = CATEGORY_MAP[it.color] || CATEGORIES[4];
+      const title = `[${cat.tag}] #${idx + 1}`;
+      return [
+        "    <marker>",
+        `      <name>${escapeXml(title)}</name>`,
+        `      <comment>${escapeXml(it.text)}</comment>`,
+        `      <in>${inFrame}</in>`,
+        `      <out>${outFrame}</out>`,
+        "    </marker>"
+      ].join("\n");
+    }).join("\n");
+
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xmeml>
+<xmeml version="4">
+  <sequence id="retake-markers-seq">
+    <name>修正指示マーカー</name>
+    <duration>${maxFrame}</duration>
+    <rate>
+      <timebase>${tb}</timebase>
+      <ntsc>${ntsc}</ntsc>
+    </rate>
+    <timecode>
+      <rate>
+        <timebase>${tb}</timebase>
+        <ntsc>${ntsc}</ntsc>
+      </rate>
+      <string>${startTcFormatted}</string>
+      <frame>${startTcFrames}</frame>
+      <displayformat>${fpsObj.df ? "DF" : "NDF"}</displayformat>
+    </timecode>
+    <media>
+      <video>
+        <format>
+          <samplecharacteristics>
+            <width>1920</width>
+            <height>1080</height>
+          </samplecharacteristics>
+        </format>
+        <track>
+          <clipitem id="placeholder-video-1">
+            <name>修正位置ガイド</name>
+            <duration>${maxFrame}</duration>
+            <rate>
+              <timebase>${tb}</timebase>
+              <ntsc>${ntsc}</ntsc>
+            </rate>
+            <in>0</in>
+            <out>${maxFrame}</out>
+            <start>0</start>
+            <end>${maxFrame}</end>
+          </clipitem>
+        </track>
+      </video>
+      <audio>
+        <track/>
+      </audio>
+    </media>
+${markerXml}
+  </sequence>
+</xmeml>
+`;
+  }
+
+  function rationalTime(frames, fpsObj) {
+    if (frames <= 0) return "0s";
+    if (!fpsObj.ntsc) {
+      return `${frames}/${fpsObj.timebase}s`;
+    }
+    // NTSC fractional frame duration: 1001 / (timebase * 1000)
+    return `${frames * 1001}/${fpsObj.timebase * 1000}s`;
+  }
+
+  function generateFCPXML(settings) {
+    const active = getActiveItems(settings);
+    if (!active.length) return "";
+    const fpsObj = settings.fpsObj;
+    const frameDur = fpsObj.ntsc ? `1001/${fpsObj.timebase * 1000}s` : `1/${fpsObj.timebase}s`;
+    const tcStartFrames = tcStringToFrames(settings.outputStartTcStr, fpsObj);
+    const tcStartRat = rationalTime(tcStartFrames, fpsObj);
+
+    let maxFrames = fpsObj.timebase * 60;
+    const markerNodes = active.map(it => {
+      const startRelFrames = secondsToFrames(it.startSec, fpsObj);
+      const durFrames = Math.max(1, it.durationSec > 0 ? secondsToFrames(it.durationSec, fpsObj) : 1);
+      if (startRelFrames + durFrames + fpsObj.timebase * 10 > maxFrames) {
+        maxFrames = startRelFrames + durFrames + fpsObj.timebase * 10;
+      }
+      const cat = CATEGORY_MAP[it.color] || CATEGORIES[4];
+      const val = `[${cat.tag}] ${it.text}`;
+      return `            <marker start="${rationalTime(tcStartFrames + startRelFrames, fpsObj)}" duration="${rationalTime(durFrames, fpsObj)}" value="${escapeXml(val)}"/>`;
+    }).join("\n");
+
+    const seqDurRat = rationalTime(maxFrames, fpsObj);
+
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE fcpxml>
+<fcpxml version="1.9">
+  <resources>
+    <format id="r1" name="FFVideoFormat1080p" frameDuration="${frameDur}" width="1920" height="1080"/>
+  </resources>
+  <library>
+    <event name="修正指示">
+      <project name="修正マーカー">
+        <sequence format="r1" duration="${seqDurRat}" tcStart="${tcStartRat}" tcFormat="${fpsObj.df ? "DF" : "NDF"}">
+          <spine>
+            <gap name="修正マーカーガイド" offset="${tcStartRat}" start="${tcStartRat}" duration="${seqDurRat}">
+${markerNodes}
+            </gap>
+          </spine>
+        </sequence>
+      </project>
+    </event>
+  </library>
+</fcpxml>
+`;
+  }
+
+  function csvEscape(v) {
+    const s = String(v ?? "");
+    if (/[",\r\n]/.test(s)) {
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+    return s;
+  }
+
+  function generateCSV(settings) {
+    const active = getActiveItems(settings);
+    if (!active.length) return "";
+    const fpsObj = settings.fpsObj;
+    const baseFrames = tcStringToFrames(settings.outputStartTcStr, fpsObj);
+
+    const rows = [
+      ["No", "開始時刻", "タイムコード(TC)", "終了時刻", "長さ(秒)", "種別", "DaVinciカラー", "修正指示内容", "完了"]
+    ];
+
+    active.forEach((it, idx) => {
+      const cat = CATEGORY_MAP[it.color] || CATEGORIES[4];
+      const tc = framesToTimecode(baseFrames + secondsToFrames(it.startSec, fpsObj), fpsObj);
+      const endDisp = it.durationSec > 0 ? formatDisplayTime(it.startSec + it.durationSec) : "-";
+      rows.push([
+        idx + 1,
+        formatDisplayTime(it.startSec),
+        tc,
+        endDisp,
+        it.durationSec > 0 ? it.durationSec : "-",
+        cat.tag,
+        cat.label,
+        it.text,
+        "□"
+      ]);
+    });
+
+    return "\uFEFF" + rows.map(r => r.map(csvEscape).join(",")).join("\r\n") + "\r\n";
+  }
+
+  function generateReportText(settings) {
+    const active = getActiveItems(settings);
+    if (!active.length) return "";
+    return active.map(it => {
+      const cat = CATEGORY_MAP[it.color] || CATEGORIES[4];
+      const t = formatDisplayTime(it.startSec);
+      const end = it.durationSec > 0 ? `〜${formatDisplayTime(it.startSec + it.durationSec)}` : "";
+      return `✅ ${t}${end} 【${cat.tag}】${it.text}`;
+    }).join("\n");
+  }
+
+  // =========================================================================
+  // File Download Helper
+  // =========================================================================
+  function downloadFile(content, ext, mimeType) {
+    if (!content) {
+      showToast("有効な修正指示が0件です");
+      return;
+    }
+    const now = new Date();
+    const stamp = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}_${pad2(now.getHours())}${pad2(now.getMinutes())}`;
+    const filename = `修正マーカー_${stamp}.${ext}`;
+    const blob = new Blob([content], { type: `${mimeType};charset=utf-8` });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    const activeCount = items.filter(it => it.enabled).length;
+    if (activeCount > FREE_EXPORT_LIMIT) {
+      showToast(`${filename}（無料版のため先頭${FREE_EXPORT_LIMIT}件のみ）を出力しました`);
+    } else {
+      showToast(`${filename} をダウンロードしました`);
+    }
+  }
+
+  // =========================================================================
+  // Rendering
+  // =========================================================================
+  function render() {
+    const settings = getSettings();
+    const active = items.filter(it => it.enabled);
+
+    el.statActive.textContent = active.length;
+    el.statTotal.textContent = items.length;
+    el.statIgnored.textContent = ignoredCount;
+
+    const hasActive = active.length > 0;
+    [el.dlSrt, el.dlEdl, el.dlXml, el.dlFcpxml, el.dlCsv, el.btnCopyReport, el.btnPreviewCode]
+      .forEach(btn => { btn.disabled = !hasActive; });
+
+    el.checkAll.checked = items.length > 0 && active.length === items.length;
+
+    const banner = document.getElementById("freeLimitBanner");
+    const msg = document.getElementById("freeLimitMsg");
+    if (banner && msg) {
+      if (active.length > FREE_EXPORT_LIMIT) {
+        banner.classList.add("over");
+        msg.innerHTML = `<strong>全${active.length}件を解析済み</strong>（無料お試し版は<strong>先頭${FREE_EXPORT_LIMIT}件まで</strong>出力）。残り${active.length - FREE_EXPORT_LIMIT}件を含む無制限出力＆オフライン版は完全版（買い切り980円）でご利用いただけます。`;
+      } else {
+        banner.classList.remove("over");
+        msg.innerHTML = `<strong>無料お試しWeb版</strong>：解析・タイムライン確認は無制限、ファイル出力＆完了報告コピーは<strong>先頭${FREE_EXPORT_LIMIT}件まで</strong>お試しいただけます。`;
+      }
+    }
+
+    renderTimeline(active);
+    renderTable(settings);
+  }
+
+  function renderTimeline(active) {
+    el.timelineTrack.innerHTML = "";
+    if (!active.length) {
+      el.tlLabel.textContent = "タイムライン分布（0件）";
+      el.tlMaxLabel.textContent = "END 00:00:00";
+      return;
+    }
+    const maxSec = Math.max(10, ...active.map(it => it.startSec + Math.max(2, it.durationSec)));
+    el.tlLabel.textContent = `タイムライン分布（${active.length}箇所）`;
+    el.tlMaxLabel.textContent = `MAX ${formatDisplayTime(maxSec)}`;
+
+    active.forEach(it => {
+      const cat = CATEGORY_MAP[it.color] || CATEGORIES[4];
+      const leftPct = Math.min(98.5, (it.startSec / maxSec) * 100);
+      const widthPct = it.durationSec > 0 ? Math.max(0.8, (it.durationSec / maxSec) * 100) : 0.7;
+      const pin = document.createElement("div");
+      pin.className = "tl-pin";
+      pin.style.left = `${leftPct}%`;
+      pin.style.width = `${Math.min(100 - leftPct, widthPct)}%`;
+      pin.style.background = cat.hex;
+      pin.title = `${formatDisplayTime(it.startSec)} [${cat.tag}] ${it.text}`;
+      pin.addEventListener("click", () => {
+        const row = document.querySelector(`tr[data-uid="${it.uid}"]`);
+        if (row) {
+          row.scrollIntoView({ behavior: "smooth", block: "center" });
+          row.classList.add("highlight-row");
+          setTimeout(() => row.classList.remove("highlight-row"), 1100);
+        }
+      });
+      el.timelineTrack.appendChild(pin);
+    });
+  }
+
+  function renderTable(settings) {
+    if (!items.length) {
+      el.tableBody.innerHTML = `
+        <tr>
+          <td colspan="7">
+            <div class="empty-state">
+              <p>左側の入力欄に修正指示テキストを貼り付けると、ここに自動抽出結果が表示されます。</p>
+              <p style="font-size:12px;">初めての方は左上の <strong>「サンプル読込」</strong> を押して動作を体験してみてください。</p>
+            </div>
+          </td>
+        </tr>`;
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    items.forEach((it, idx) => {
+      const tr = document.createElement("tr");
+      tr.dataset.uid = it.uid;
+      if (!it.enabled) tr.classList.add("disabled-row");
+
+      // Checkbox
+      const tdCheck = document.createElement("td");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = it.enabled;
+      cb.addEventListener("change", () => {
+        it.enabled = cb.checked;
+        render();
+      });
+      tdCheck.appendChild(cb);
+
+      // Index
+      const tdNo = document.createElement("td");
+      tdNo.textContent = idx + 1;
+      tdNo.style.color = "var(--text-muted)";
+
+      // Start time
+      const tdTime = document.createElement("td");
+      const timeInput = document.createElement("input");
+      timeInput.type = "text";
+      timeInput.className = "cell-input cell-mono";
+      timeInput.value = formatDisplayTime(it.startSec);
+      timeInput.title = "例: 1:23 / 03分15秒 / 01:02:10";
+      timeInput.addEventListener("change", () => {
+        const sec = parseManualTimeInput(timeInput.value, settings.fpsObj);
+        if (sec === null) {
+          timeInput.value = formatDisplayTime(it.startSec);
+          showToast("時刻形式が不正です（例: 1:23 や 90）");
+          return;
+        }
+        it.startSec = Math.max(0, sec);
+        if (el.optSort.checked) {
+          items.sort((a, b) => (a.startSec - b.startSec) || (a.order - b.order));
+        }
+        render();
+      });
+      tdTime.appendChild(timeInput);
+
+      // Duration
+      const tdDur = document.createElement("td");
+      const durInput = document.createElement("input");
+      durInput.type = "number";
+      durInput.min = "0";
+      durInput.step = "0.5";
+      durInput.className = "cell-input cell-mono";
+      durInput.value = it.durationSec > 0 ? it.durationSec : "";
+      durInput.placeholder = "点";
+      durInput.title = "空欄または0＝標準秒数(SRT) / 1フレーム(マーカー)";
+      durInput.addEventListener("change", () => {
+        const val = parseFloat(durInput.value);
+        it.durationSec = Number.isFinite(val) && val > 0 ? val : 0;
+        render();
+      });
+      tdDur.appendChild(durInput);
+
+      // Color / Category
+      const tdColor = document.createElement("td");
+      const sel = document.createElement("select");
+      sel.className = "color-select";
+      CATEGORIES.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = c.label;
+        if (c.id === it.color) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", () => {
+        it.color = sel.value;
+        render();
+      });
+      tdColor.appendChild(sel);
+
+      // Text
+      const tdText = document.createElement("td");
+      const txtInput = document.createElement("input");
+      txtInput.type = "text";
+      txtInput.className = "cell-input";
+      txtInput.value = it.text;
+      txtInput.addEventListener("input", () => {
+        it.text = txtInput.value;
+      });
+      tdText.appendChild(txtInput);
+
+      // Delete
+      const tdDel = document.createElement("td");
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-sm btn-ghost";
+      delBtn.textContent = "✕";
+      delBtn.title = "この行を削除";
+      delBtn.addEventListener("click", () => {
+        items = items.filter(x => x.uid !== it.uid);
+        render();
+      });
+      tdDel.appendChild(delBtn);
+
+      tr.append(tdCheck, tdNo, tdTime, tdDur, tdColor, tdText, tdDel);
+      frag.appendChild(tr);
+    });
+
+    el.tableBody.innerHTML = "";
+    el.tableBody.appendChild(frag);
+  }
+
+  // =========================================================================
+  // Actions & Event Listeners
+  // =========================================================================
+  function runParse() {
+    const settings = getSettings();
+    const res = parseRawInput(el.rawInput.value, settings);
+    items = res.parsedItems;
+    ignoredCount = res.ignoredCount;
+    render();
+  }
+
+  function updatePreviewModal() {
+    const settings = getSettings();
+    const fmt = el.previewFormatSelect.value;
+    let content = "";
+    if (fmt === "srt") content = generateSRT(settings);
+    else if (fmt === "edl") content = generateEDL(settings);
+    else if (fmt === "xml") content = generatePremiereXML(settings);
+    else if (fmt === "fcpxml") content = generateFCPXML(settings);
+    else if (fmt === "csv") content = generateCSV(settings).replace(/^\uFEFF/, "");
+    el.modalContent.textContent = content || "（出力対象がありません）";
+  }
+
+  // Input listeners
+  el.rawInput.addEventListener("input", runParse);
+
+  [
+    el.fpsSelect, el.outputStartTc, el.customStartTcInput,
+    el.defaultDuration, el.inputOffsetSelect,
+    el.optMultiline, el.optSort, el.optAvoidOverlap, el.optCategoryPrefix
+  ].forEach(ctrl => {
+    ctrl.addEventListener("change", () => {
+      el.customTcWrap.style.display = el.outputStartTc.value === "custom" ? "flex" : "none";
+      saveSettings();
+      if (ctrl === el.inputOffsetSelect || ctrl === el.optMultiline || ctrl === el.fpsSelect) {
+        runParse();
+      } else {
+        if (el.optSort.checked) {
+          items.sort((a, b) => (a.startSec - b.startSec) || (a.order - b.order));
+        } else {
+          items.sort((a, b) => a.order - b.order);
+        }
+        render();
+      }
+    });
+  });
+
+  // File drag & drop into textarea
+  el.dropZone.addEventListener("dragover", e => {
+    e.preventDefault();
+    el.dropZone.classList.add("dragover");
+  });
+  el.dropZone.addEventListener("dragleave", () => {
+    el.dropZone.classList.remove("dragover");
+  });
+  el.dropZone.addEventListener("drop", e => {
+    e.preventDefault();
+    el.dropZone.classList.remove("dragover");
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      el.rawInput.value = String(ev.target.result || "");
+      runParse();
+      showToast(`${file.name} を読み込みました`);
+    };
+    reader.readAsText(file, "UTF-8");
+  });
+
+  el.btnSample.addEventListener("click", () => {
+    el.rawInput.value = SAMPLE_TEXT;
+    runParse();
+    showToast("リアルな修正指示サンプルを読み込みました");
+  });
+
+  el.btnClear.addEventListener("click", () => {
+    el.rawInput.value = "";
+    runParse();
+  });
+
+  el.btnResetSettings.addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEY);
+    el.fpsSelect.value = "30";
+    el.outputStartTc.value = "01:00:00:00";
+    el.customStartTcInput.value = "01:00:00:00";
+    el.customTcWrap.style.display = "none";
+    el.defaultDuration.value = "4";
+    el.inputOffsetSelect.value = "0";
+    el.optMultiline.checked = true;
+    el.optSort.checked = true;
+    el.optAvoidOverlap.checked = true;
+    el.optCategoryPrefix.checked = true;
+    runParse();
+    showToast("設定を初期化しました");
+  });
+
+  el.checkAll.addEventListener("change", () => {
+    const val = el.checkAll.checked;
+    items.forEach(it => { it.enabled = val; });
+    render();
+  });
+
+  el.btnAddRow.addEventListener("click", () => {
+    const lastSec = items.length ? items[items.length - 1].startSec + 5 : 0;
+    items.push({
+      uid: `m_${nextManualId++}`,
+      order: items.length + 1000,
+      enabled: true,
+      startSec: lastSec,
+      durationSec: 0,
+      text: "新しい修正指示",
+      color: "ResolveColorCyan"
+    });
+    render();
+  });
+
+  // Export buttons
+  el.dlSrt.addEventListener("click", () => downloadFile(generateSRT(getSettings()), "srt", "application/x-subrip"));
+  el.dlEdl.addEventListener("click", () => downloadFile(generateEDL(getSettings()), "edl", "text/plain"));
+  el.dlXml.addEventListener("click", () => downloadFile(generatePremiereXML(getSettings()), "xml", "application/xml"));
+  el.dlFcpxml.addEventListener("click", () => downloadFile(generateFCPXML(getSettings()), "fcpxml", "application/xml"));
+  el.dlCsv.addEventListener("click", () => downloadFile(generateCSV(getSettings()), "csv", "text/csv"));
+
+  el.btnCopyReport.addEventListener("click", async () => {
+    const txt = generateReportText(getSettings());
+    if (!txt) return;
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast("修正完了報告テキストをコピーしました");
+    } catch (_) {
+      showToast("コピーに失敗しました（ブラウザ権限を確認してください）");
+    }
+  });
+
+  el.btnPreviewCode.addEventListener("click", () => {
+    updatePreviewModal();
+    el.previewDialog.showModal();
+  });
+  el.previewFormatSelect.addEventListener("change", updatePreviewModal);
+  el.btnCloseModal.addEventListener("click", () => el.previewDialog.close());
+  el.btnCopyModal.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(el.modalContent.textContent);
+      showToast("プレビュー内容をコピーしました");
+    } catch (_) {}
+  });
+
+  // Initialize
+  loadSettings();
+  render();
+})();
+</script>
+</body>
+</html>
