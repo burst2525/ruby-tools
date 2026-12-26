@@ -106,10 +106,12 @@
     .btn-ghost:hover { border-color: #64748b; }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
     .btn-full { width: 100%; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
-    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 10px; }
+    label.field, div.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 10px; min-width: 0; }
     input[type="text"], select, textarea {
+      width: 100%;
+      min-width: 0;
       font: inherit;
       font-weight: 500;
       color: var(--text);
@@ -249,7 +251,8 @@
           <label class="field">下部フッター表記
             <input type="text" id="in-footer" placeholder="秘匿ハンドアウト｜KP以外への共有厳禁" />
           </label>
-          <label class="field">立ち絵 / 証拠品画像（任意・ローカル処理）
+          <div class="field">
+            <span>立ち絵 / 証拠品画像（任意・ローカル処理）</span>
             <div style="display:flex;gap:6px;">
               <label class="btn btn-ghost btn-sm" style="flex:1;cursor:pointer;">
                 🖼 画像を選択
@@ -257,14 +260,16 @@
               </label>
               <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-img">解除</button>
             </div>
-          </label>
+          </div>
         </div>
 
         <div class="grid2">
-          <label class="field">画像の拡大率 (<span id="lbl-scale">100%</span>)
+          <label class="field">
+            <span>画像の拡大率 (<span id="lbl-scale">100%</span>)</span>
             <input type="range" id="in-scale" min="0.5" max="2.5" step="0.05" value="1" />
           </label>
-          <label class="field">画像の縦位置調整 (<span id="lbl-offset">0px</span>)
+          <label class="field">
+            <span>画像の縦位置調整 (<span id="lbl-offset">0px</span>)</span>
             <input type="range" id="in-offset" min="-200" max="200" step="5" value="0" />
           </label>
         </div>
