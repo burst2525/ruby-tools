@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ココカード工房｜TRPG秘匿HO・NPC・手がかりカード一括作成＆ココフォリア駒JSONメーカー</title>
+  <meta name="description" content="TRPG・ココフォリアの秘匿HOカード・NPC紹介・手がかり証拠品カードを高解像度PNG一括生成＆Ctrl+Vで貼れる駒JSON出力。完全ローカル単体HTML・5テーマ対応。" />
+  <script>
+    if (location.protocol === 'https:') {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function(){ dataLayer.push(arguments); };
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-JGW872XRDG';
+      document.head.appendChild(s);
+      gtag('js', new Date());
+      gtag('config', 'G-JGW872XRDG', { page_title: 'ココカード工房 無料Webデモ版' });
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1120;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 18px 16px 48px; }
+    header {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4c1d95 100%);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .badge { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.14); }
+    .badge-green { background: #10b981; color: #022c22; }
+    .badge-amber { background: #fde68a; color: #78350f; }
+    h1 { margin: 0 0 4px; font-size: clamp(20px, 2.8vw, 26px); }
+    .sub { margin: 0; font-size: 13px; color: #cbd5e1; }
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr) 390px;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1020px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .deck-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; max-height: 420px; overflow-y: auto; }
+    .deck-item {
+      border: 1.5px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+    .deck-item.active { border-color: var(--accent); background: rgba(139, 92, 246, 0.16); }
+    .deck-item strong { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .deck-item span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-green { background: var(--green); color: #022c22; }
+    .btn-green:hover { background: #059669; color: #fff; }
+    .btn-amber { background: var(--amber); color: #1c1917; }
+    .btn-ghost { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover { border-color: #64748b; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-full { width: 100%; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 10px; }
+    input[type="text"], select, textarea {
+      font: inherit;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 6px; margin-bottom: 12px; }
+    .theme-btn {
+      border: 1.5px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .theme-btn.active { border-color: #a78bfa; background: rgba(139, 92, 246, 0.25); }
+    .theme-btn.locked { opacity: 0.65; }
+    .preview-stage {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    canvas#preview-canvas {
+      max-width: 100%;
+      max-height: 500px;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .actions-stack { display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #6ee7b7;
+      min-height: 18px;
+      font-weight: 700;
+    }
+    .cta-box {
+      margin-top: 14px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(139, 92, 246, 0.16));
+      border: 1.5px solid #f59e0b;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+    }
+    .cta-box strong { display: block; color: #fde68a; font-size: 14px; margin-bottom: 4px; }
+    .hidden { display: none !important; }
+    footer { margin-top: 20px; font-size: 11.5px; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badges">
+        <span class="badge badge-green">🔒 完全ローカル・立ち絵も外部送信ゼロ</span>
+        <span class="badge">Mac / Win / iPad ブラウザ完結</span>
+        <span class="badge badge-amber">無料Webデモ版（全5テーマプレビュー＆モダンPNG保存OK）</span>
+      </div>
+      <h1>ココカード工房｜TRPG 秘匿HO・NPC・手がかりカード＆駒JSONメーカー</h1>
+      <p class="sub">テキストと立ち絵を入れるだけで、5テーマの高解像度カード画像を一括ZIP生成＆ココフォリアにCtrl+Vできる駒JSONを自動作成</p>
+    </header>
+
+    <div class="layout">
+      <!-- 左：カード一覧（デッキ） -->
+      <aside class="card">
+        <h2>カード一覧 <span id="deck-count" style="font-size:12px;color:var(--muted);">4枚</span></h2>
+        <div class="deck-list" id="deck-list"></div>
+        <div class="actions-stack">
+          <button type="button" class="btn btn-primary btn-sm btn-full" id="btn-add-card">＋ 新しいカードを追加</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-full" id="btn-dup-card">選択中カードを複製</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-full" id="btn-del-card">選択中カードを削除</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-full" id="btn-load-sample" data-testid="btn-load-sample">サンプル4枚セットを読込</button>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+        <div class="actions-stack">
+          <button type="button" class="btn btn-ghost btn-sm btn-full" id="btn-save-proj">💾 プロジェクトJSON保存</button>
+          <label class="btn btn-ghost btn-sm btn-full" style="cursor:pointer;">
+            📂 プロジェクトJSON読込
+            <input type="file" id="file-load-proj" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
+      </aside>
+
+      <!-- 中央：編集フォーム -->
+      <main class="card">
+        <h2>カード内容・デザイン編集</h2>
+
+        <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px;">デザインテーマ（5種）</div>
+        <div class="theme-grid" id="theme-grid"></div>
+
+        <div class="grid2">
+          <label class="field">カード種別
+            <select id="in-type">
+              <option value="ho">秘匿HO（ハンドアウト）</option>
+              <option value="npc">NPC紹介カード</option>
+              <option value="clue">手がかり・証拠品</option>
+              <option value="pc">探索者プロフィール</option>
+            </select>
+          </label>
+          <label class="field">出力サイズ
+            <select id="in-size">
+              <option value="portrait">縦長HO/NPC (900×1260)</option>
+              <option value="landscape">横長トレーラー/情報 (1280×720)</option>
+              <option value="square">正方形マーカー/駒 (1000×1000)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid2">
+          <label class="field">上部バッジ（HO番号・種別ラベル）
+            <input type="text" id="in-badge" placeholder="HO 1｜捜査一課の刑事" />
+          </label>
+          <label class="field">サブ見出し（推奨技能・肩書・発見場所）
+            <input type="text" id="in-subtitle" placeholder="推奨技能：目星 / 聞き耳 / 拳銃" />
+          </label>
+        </div>
+
+        <label class="field">タイトル / キャラクター名
+          <input type="text" id="in-title" placeholder="タイトルまたはキャラクター名" />
+        </label>
+
+        <label class="field">本文（改行そのまま反映）
+          <textarea id="in-body" placeholder="ハンドアウト本文やNPC紹介文を入力"></textarea>
+        </label>
+
+        <div class="grid2">
+          <label class="field">下部フッター表記
+            <input type="text" id="in-footer" placeholder="秘匿ハンドアウト｜KP以外への共有厳禁" />
+          </label>
+          <label class="field">立ち絵 / 証拠品画像（任意・ローカル処理）
+            <div style="display:flex;gap:6px;">
+              <label class="btn btn-ghost btn-sm" style="flex:1;cursor:pointer;">
+                🖼 画像を選択
+                <input type="file" id="in-image" accept="image/*" style="display:none;" />
+              </label>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-img">解除</button>
+            </div>
+          </label>
+        </div>
+
+        <div class="grid2">
+          <label class="field">画像の拡大率 (<span id="lbl-scale">100%</span>)
+            <input type="range" id="in-scale" min="0.5" max="2.5" step="0.05" value="1" />
+          </label>
+          <label class="field">画像の縦位置調整 (<span id="lbl-offset">0px</span>)
+            <input type="range" id="in-offset" min="-200" max="200" step="5" value="0" />
+          </label>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:10px 0 12px;" />
+        <div style="font-size:12.5px;font-weight:800;color:#a78bfa;margin-bottom:8px;">🎲 ココフォリア駒JSON 連動項目（任意）</div>
+        <div class="grid2">
+          <label class="field">ステータス（例：HP:12 / MP:14 / SAN:65）
+            <input type="text" id="in-stats" placeholder="HP:12 / MP:14 / SAN:65" />
+          </label>
+          <label class="field">チャットパレット（1行1コマンド）
+            <textarea id="in-commands" style="min-height:66px;" placeholder="CCB<=75 【目星】"></textarea>
+          </label>
+        </div>
+      </main>
+
+      <!-- 右：リアルタイムプレビュー＆出力 -->
+      <aside class="card">
+        <h2>リアルタイムプレビュー</h2>
+        <div class="preview-stage">
+          <canvas id="preview-canvas" width="900" height="1260"></canvas>
+        </div>
+        <div class="actions-stack">
+          <button type="button" class="btn btn-green btn-full" id="btn-dl-png" data-testid="btn-dl-png">⬇ このカードを高解像度PNG保存</button>
+          <button type="button" class="btn btn-primary btn-full" id="btn-dl-zip" data-testid="btn-dl-zip">📦 全カードをまとめて一括ZIP保存</button>
+          <button type="button" class="btn btn-ghost btn-full" id="btn-copy-ccfolia" data-testid="btn-copy-ccfolia">📋 ココフォリア駒JSONをコピー（部屋でCtrl+V）</button>
+        </div>
+        <div class="toast" id="toast"></div>
+
+        <div class="cta-box " id="free-cta-box">
+          <strong>🔓 完全版（先着3名モニター ¥500）で全機能解放</strong>
+          <p style="margin:0 0 10px;color:#fef3c7;">無料お試し版は「モダン捜査資料テーマ・単体PNG保存（クレジット入）」まで体験可能。完全版では<strong>全5テーマ（ホラー/和風/サイバー/洋書）・クレジット削除・複数枚一括ZIP保存・プロジェクトJSON保存</strong>がすべて無制限になります。</p>
+          <a class="btn btn-amber btn-full" href="https://ruby-tools.booth.pm/" target="_blank" rel="noopener noreferrer" id="btn-booth-pro">BOOTHで完全版を見る（¥500）→</a>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      ココカード工房（非公式TRPG支援ツール）｜画像・テキストはすべてお使いのブラウザ内のみで処理され、外部サーバーへ送信されません。
+    </footer>
+  </div>
+
+  <script>
+/**
+ * ココカード工房 (CocoCard Studio) - コアロジック (Browser & Node 共通)
+ * 秘匿HO・NPC・手がかり・探索者カード一括生成 ＋ ココフォリア駒JSON出力 ＋ Pure-JS ZIP生成
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.CocoCardCore = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const THEMES = {
+    modern: {
+      id: 'modern',
+      name: 'モダン捜査資料',
+      free: true,
+      bgTop: '#f8fafc',
+      bgBottom: '#e2e8f0',
+      cardBg: '#ffffff',
+      accent: '#1d4ed8',
+      accent2: '#dc2626',
+      text: '#0f172a',
+      muted: '#475569',
+      border: '#94a3b8',
+      stamp: 'CONFIDENTIAL',
+      fontSerif: false,
+    },
+    horror: {
+      id: 'horror',
+      name: 'クトゥルフ・ホラー',
+      free: false,
+      bgTop: '#09090b',
+      bgBottom: '#1c1012',
+      cardBg: '#141115',
+      accent: '#dc2626',
+      accent2: '#991b1b',
+      text: '#f4f4f5',
+      muted: '#a1a1aa',
+      border: '#522229',
+      stamp: '秘匿・閲覧注意',
+      fontSerif: true,
+    },
+    wafu: {
+      id: 'wafu',
+      name: '和風・怪異奇譚',
+      free: false,
+      bgTop: '#faf5eb',
+      bgBottom: '#efe4cf',
+      cardBg: '#fffdf7',
+      accent: '#b91c1c',
+      accent2: '#b45309',
+      text: '#1c1917',
+      muted: '#57534e',
+      border: '#c29b61',
+      stamp: '極秘文書',
+      fontSerif: true,
+    },
+    cyber: {
+      id: 'cyber',
+      name: 'サイバー・ネオン',
+      free: false,
+      bgTop: '#020617',
+      bgBottom: '#0f172a',
+      cardBg: '#0b1224',
+      accent: '#06b6d4',
+      accent2: '#ec4899',
+      text: '#f8fafc',
+      muted: '#94a3b8',
+      border: '#0891b2',
+      stamp: 'CLASSIFIED // 01',
+      fontSerif: false,
+    },
+    antique: {
+      id: 'antique',
+      name: 'アンティーク洋書',
+      free: false,
+      bgTop: '#f5efe2',
+      bgBottom: '#e6d8bd',
+      cardBg: '#fbf7ee',
+      accent: '#78350f',
+      accent2: '#92400e',
+      text: '#292524',
+      muted: '#78716c',
+      border: '#b08d57',
+      stamp: 'ARCHIVES',
+      fontSerif: true,
+    },
+  };
+
+  const CARD_SIZES = {
+    portrait: { id: 'portrait', label: '縦長HO/NPCカード (900×1260)', width: 900, height: 1260 },
+    landscape: { id: 'landscape', label: '横長トレーラー/情報 (1280×720)', width: 1280, height: 720 },
+    square: { id: 'square', label: '正方形マーカー/駒 (1000×1000)', width: 1000, height: 1000 },
+  };
+
+  const SAMPLE_DECK = [
+    {
+      id: 'ho1',
+      cardType: 'ho',
+      badge: 'HO 1｜捜査一課の刑事',
+      title: 'あなたは「3年前の未解決事件」を追っている',
+      subtitle: '推奨技能：目星 / 聞き耳 / 拳銃',
+      body: '3年前、霧の夜に姿を消した相棒の行方を追い続けている。\n今回の連続失踪現場に残されていた銀の懐中時計は、間違いなくあの日相棒が持っていたものだ。\n\n【秘匿条件】\n他の探索者には、相棒と自分の関係を最終局面まで明かしてはならない。',
+      footerNote: '秘匿ハンドアウト｜KP以外への共有厳禁',
+      statsText: 'HP:12 / MP:14 / SAN:65',
+      commands: 'CCB<=75 【目星】\nCCB<=70 【聞き耳】\nCCB<=60 【拳銃】',
+      theme: 'modern',
+      size: 'portrait',
+      imageDataUrl: '',
+      imageOffsetY: 0,
+      imageScale: 1,
+    },
+    {
+      id: 'ho2',
+      cardType: 'ho',
+      badge: 'HO 2｜オカルト雑誌の記者',
+      title: 'あなたは「存在しないはずの駅」を見た',
+      subtitle: '推奨技能：図書館 / 写真術 / オカルト',
+      body: '取材帰りの終電で、路線図に載っていない『霧ヶ峰駅』に降り立った記憶がある。\nカメラのSDカードには、誰も写っていないはずのホームに立つ白い影が記録されていた。\n\n【秘匿条件】\nHO1が追っている失踪者の顔を、あなたは夢の中で何度も見ている。',
+      footerNote: '秘匿ハンドアウト｜KP以外への共有厳禁',
+      statsText: 'HP:10 / MP:16 / SAN:55',
+      commands: 'CCB<=80 【図書館】\nCCB<=65 【写真術】\nCCB<=75 【オカルト】',
+      theme: 'horror',
+      size: 'portrait',
+      imageDataUrl: '',
+      imageOffsetY: 0,
+      imageScale: 1,
+    },
+    {
+      id: 'npc1',
+      cardType: 'npc',
+      badge: 'NPC｜古書店の店主',
+      title: '黒崎 悠真（くろさき ゆうま）',
+      subtitle: '年齢：38歳 / 職業：古書『月影堂』店主',
+      body: '「古い本はね、読んだ人間の記憶まで吸い込んでしまうんですよ」\n\n商店街の奥で古書店を営む物静かな男性。地域の郷土史や古い新聞記事に異常なほど詳しく、探索者たちに重要な手がかりを提供する。',
+      footerNote: 'NPC紹介カード｜セッション中いつでも閲覧可',
+      statsText: 'HP:11 / MP:15 / SAN:60',
+      commands: 'CCB<=80 【図書館】\nCCB<=70 【歴史】',
+      theme: 'wafu',
+      size: 'portrait',
+      imageDataUrl: '',
+      imageOffsetY: 0,
+      imageScale: 1,
+    },
+    {
+      id: 'clue1',
+      cardType: 'clue',
+      badge: 'EVIDENCE #04｜証拠品',
+      title: '止まったままの銀製懐中時計',
+      subtitle: '発見場所：旧駅舎・待合室のベンチ下',
+      body: '針は「午前2時14分」で完全に止まっている。\n裏蓋を開けると、細い文字で『M.K. 2023.11.09』と刻印されており、内側に微かな潮の匂いが染み付いている。',
+      footerNote: '情報タブ共有OK｜探索で入手',
+      statsText: '',
+      commands: '',
+      theme: 'antique',
+      size: 'landscape',
+      imageDataUrl: '',
+      imageOffsetY: 0,
+      imageScale: 1,
+    },
+  ];
+
+  // ココフォリア公式 クリップボード貼り付け用キャラクター駒JSON生成
+  function buildCocofoliaJson(card) {
+    const status = [];
+    const rawStats = String(card.statsText || '').split(/[\/／,、\n]+/).map((s) => s.trim()).filter(Boolean);
+    for (const part of rawStats) {
+      const m = part.match(/^(.+?)[:：=＝\s]+(-?\d+)(?:\s*\/\s*(-?\d+))?$/);
+      if (m) {
+        const val = Number(m[2]);
+        const max = m[3] ? Number(m[3]) : val;
+        status.push({ label: m[1].trim(), value: val, max });
+      }
+    }
+    const memoLines = [
+      card.badge ? `【${card.badge}】` : '',
+      card.subtitle || '',
+      '',
+      card.body || '',
+    ].filter((l, i, arr) => !(l === '' && (i === 0 || arr[i - 1] === '')));
+
+    const payload = {
+      kind: 'character',
+      data: {
+        name: String(card.title || card.badge || '無題カード').slice(0, 60),
+        memo: memoLines.join('\n'),
+        initiative: 0,
+        externalUrl: '',
+        status,
+        params: [],
+        secret: card.cardType === 'ho',
+        invisible: false,
+        hideStatus: false,
+        commands: String(card.commands || '').trim(),
+      },
+    };
+    return JSON.stringify(payload, null, 2);
+  }
+
+  // 日本語対応テキスト折り返し（Canvas用）
+  function wrapTextLines(ctx, text, maxWidth) {
+    const paragraphs = String(text || '').split(/\r?\n/);
+    const lines = [];
+    for (const para of paragraphs) {
+      if (para === '') {
+        lines.push('');
+        continue;
+      }
+      let current = '';
+      for (const ch of Array.from(para)) {
+        const next = current + ch;
+        if (ctx.measureText(next).width > maxWidth && current.length > 0) {
+          lines.push(current);
+          current = ch;
+        } else {
+          current = next;
+        }
+      }
+      if (current) lines.push(current);
+    }
+    return lines;
+  }
+
+  // Pure-JS Store-mode ZIP builder (ゼロ依存・Mac/Win完全互換・UTF-8フラグ付)
+  const CRC_TABLE = (function () {
+    const tbl = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) {
+        c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      }
+      tbl[i] = c >>> 0;
+    }
+    return tbl;
+  })();
+
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) {
+      crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function buildZipBytes(files) {
+    // files: Array<{ name: string, data: Uint8Array }>
+    const encoder = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    for (const f of files) {
+      const nameBytes = encoder.encode(f.name);
+      const data = f.data instanceof Uint8Array ? f.data : new Uint8Array(f.data);
+      const crc = crc32(data);
+      const size = data.length;
+
+      // Local File Header (30 bytes + name)
+      const local = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);          // version needed
+      lv.setUint16(6, 0x0800, true);      // UTF-8 filename flag
+      lv.setUint16(8, 0, true);           // store (no compression)
+      lv.setUint16(10, 0, true);          // mod time
+      lv.setUint16(12, 0x5421, true);     // mod date
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      local.set(nameBytes, 30);
+
+      localParts.push(local, data);
+
+      // Central Directory Header (46 bytes + name)
+      const central = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(central.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0x5421, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      central.set(nameBytes, 46);
+
+      centralParts.push(central);
+      offset += local.length + data.length;
+    }
+
+    const centralSize = centralParts.reduce((s, b) => s + b.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    const totalLen = offset + centralSize + eocd.length;
+    const out = new Uint8Array(totalLen);
+    let pos = 0;
+    for (const p of localParts) { out.set(p, pos); pos += p.length; }
+    for (const p of centralParts) { out.set(p, pos); pos += p.length; }
+    out.set(eocd, pos);
+    return out;
+  }
+
+  function sanitizeFilename(name) {
+    return String(name || 'card').replace(/[\\\/:*?"<>|\s]+/g, '_').slice(0, 40) || 'card';
+  }
+
+  return {
+    THEMES,
+    CARD_SIZES,
+    SAMPLE_DECK,
+    buildCocofoliaJson,
+    wrapTextLines,
+    crc32,
+    buildZipBytes,
+    sanitizeFilename,
+  };
+});
+
+  </script>
+  <script>
+  (function () {
+    'use strict';
+    const Core = window.CocoCardCore;
+    const IS_FULL = false;
+    const $ = (id) => document.getElementById(id);
+
+    let deck = JSON.parse(JSON.stringify(Core.SAMPLE_DECK));
+    let activeIdx = 0;
+    const imageCache = new Map();
+
+    function track(name, params) {
+      if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+    }
+
+    function showToast(msg) {
+      $('toast').textContent = msg;
+      setTimeout(() => { if ($('toast').textContent === msg) $('toast').textContent = ''; }, 3500);
+    }
+
+    function getActive() { return deck[activeIdx]; }
+
+    function renderThemeButtons() {
+      const wrap = $('theme-grid');
+      wrap.innerHTML = '';
+      const active = getActive();
+      Object.values(Core.THEMES).forEach((t) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const locked = !IS_FULL && !t.free;
+        btn.className = 'theme-btn' + (active.theme === t.id ? ' active' : '') + (locked ? ' locked' : '');
+        btn.textContent = (locked ? '🔒 ' : '') + t.name;
+        btn.dataset.themeId = t.id;
+        btn.addEventListener('click', () => {
+          active.theme = t.id;
+          renderThemeButtons();
+          drawCard(active, $('preview-canvas'));
+          if (locked) showToast('プレビュー表示中（このテーマのPNG保存は完全版で解放されます）');
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderDeckList() {
+      $('deck-count').textContent = `${deck.length}枚`;
+      const wrap = $('deck-list');
+      wrap.innerHTML = '';
+      deck.forEach((c, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'deck-item' + (i === activeIdx ? ' active' : '');
+        btn.innerHTML = `<strong>${escapeHtml(c.badge || 'カード ' + (i + 1))}</strong><span>${escapeHtml(c.title || '無題')}</span>`;
+        btn.addEventListener('click', () => { activeIdx = i; syncFormFromActive(); });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function syncFormFromActive() {
+      const c = getActive();
+      $('in-type').value = c.cardType || 'ho';
+      $('in-size').value = c.size || 'portrait';
+      $('in-badge').value = c.badge || '';
+      $('in-subtitle').value = c.subtitle || '';
+      $('in-title').value = c.title || '';
+      $('in-body').value = c.body || '';
+      $('in-footer').value = c.footerNote || '';
+      $('in-stats').value = c.statsText || '';
+      $('in-commands').value = c.commands || '';
+      $('in-scale').value = c.imageScale || 1;
+      $('in-offset').value = c.imageOffsetY || 0;
+      $('lbl-scale').textContent = Math.round((c.imageScale || 1) * 100) + '%';
+      $('lbl-offset').textContent = (c.imageOffsetY || 0) + 'px';
+      renderDeckList();
+      renderThemeButtons();
+      drawCard(c, $('preview-canvas'));
+    }
+
+    function loadImage(dataUrl) {
+      if (!dataUrl) return Promise.resolve(null);
+      if (imageCache.has(dataUrl)) return Promise.resolve(imageCache.get(dataUrl));
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => { imageCache.set(dataUrl, img); resolve(img); };
+        img.onerror = () => resolve(null);
+        img.src = dataUrl;
+      });
+    }
+
+    async function drawCard(card, canvas) {
+      const sizeSpec = Core.CARD_SIZES[card.size] || Core.CARD_SIZES.portrait;
+      const theme = Core.THEMES[card.theme] || Core.THEMES.modern;
+      const W = sizeSpec.width;
+      const H = sizeSpec.height;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const fontMain = theme.fontSerif
+        ? '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif'
+        : '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif';
+
+      // Background gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, theme.bgTop);
+      bgGrad.addColorStop(1, theme.bgBottom);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Theme-specific subtle pattern
+      if (theme.id === 'cyber') {
+        ctx.strokeStyle = 'rgba(6, 182, 212, 0.10)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      } else if (theme.id === 'horror') {
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.08)';
+        ctx.beginPath(); ctx.arc(W * 0.85, H * 0.14, W * 0.28, 0, Math.PI * 2); ctx.fill();
+      } else if (theme.id === 'wafu') {
+        ctx.fillStyle = 'rgba(185, 28, 28, 0.08)';
+        ctx.fillRect(0, 0, 28, H);
+        ctx.fillRect(W - 28, 0, 28, H);
+      }
+
+      // Inner card panel
+      const pad = Math.round(Math.min(W, H) * 0.048);
+      const cw = W - pad * 2;
+      const ch = H - pad * 2;
+      ctx.fillStyle = theme.cardBg;
+      ctx.fillRect(pad, pad, cw, ch);
+
+      // Double ornamental border
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(pad, pad, cw, ch);
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(pad + 10, pad + 10, cw - 20, ch - 20);
+
+      // Top accent bar
+      ctx.fillStyle = theme.accent;
+      ctx.fillRect(pad + 10, pad + 10, cw - 20, 12);
+
+      // Stamp badge (top-right rotated)
+      ctx.save();
+      ctx.translate(W - pad - 115, pad + 78);
+      ctx.rotate(-0.14);
+      ctx.strokeStyle = theme.accent2;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(-90, -24, 180, 48);
+      ctx.fillStyle = theme.accent2;
+      ctx.font = `900 18px ${fontMain}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(theme.stamp, 0, 1);
+      ctx.restore();
+
+      const innerX = pad + 42;
+      let cursorY = pad + 64;
+      const innerW = cw - 84;
+      const isLandscape = card.size === 'landscape';
+
+      // Optional portrait/clue image
+      const img = await loadImage(card.imageDataUrl);
+      let textX = innerX;
+      let textW = innerW;
+
+      if (img) {
+        if (isLandscape) {
+          const imgW = Math.round(innerW * 0.36);
+          const imgH = ch - 130;
+          drawFramedImage(ctx, img, innerX, pad + 56, imgW, imgH, card.imageScale || 1, card.imageOffsetY || 0, theme);
+          textX = innerX + imgW + 32;
+          textW = innerW - imgW - 32;
+        } else {
+          const imgH = Math.round(ch * 0.34);
+          drawFramedImage(ctx, img, innerX, cursorY, innerW, imgH, card.imageScale || 1, card.imageOffsetY || 0, theme);
+          cursorY += imgH + 28;
+        }
+      }
+
+      // Badge pill
+      if (card.badge) {
+        ctx.font = `800 22px ${fontMain}`;
+        const bw = Math.min(textW - 140, ctx.measureText(card.badge).width + 36);
+        ctx.fillStyle = theme.accent;
+        ctx.fillRect(textX, cursorY, bw, 42);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(card.badge, textX + 18, cursorY + 21, bw - 32);
+        cursorY += 62;
+      }
+
+      // Title
+      ctx.fillStyle = theme.text;
+      ctx.font = `900 ${isLandscape ? 34 : 38}px ${fontMain}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      const titleLines = Core.wrapTextLines(ctx, card.title || '無題カード', textW);
+      titleLines.slice(0, 3).forEach((line) => {
+        ctx.fillText(line, textX, cursorY);
+        cursorY += isLandscape ? 44 : 50;
+      });
+      cursorY += 8;
+
+      // Subtitle
+      if (card.subtitle) {
+        ctx.fillStyle = theme.accent;
+        ctx.font = `700 22px ${fontMain}`;
+        const subLines = Core.wrapTextLines(ctx, card.subtitle, textW);
+        subLines.slice(0, 2).forEach((line) => {
+          ctx.fillText(line, textX, cursorY);
+          cursorY += 32;
+        });
+        cursorY += 10;
+      }
+
+      // Divider
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(textX, cursorY);
+      ctx.lineTo(textX + textW, cursorY);
+      ctx.stroke();
+      cursorY += 22;
+
+      // Body
+      ctx.fillStyle = theme.text;
+      ctx.font = `500 ${isLandscape ? 22 : 25}px ${fontMain}`;
+      const lineH = isLandscape ? 34 : 39;
+      const bodyLines = Core.wrapTextLines(ctx, card.body || '', textW);
+      const maxBodyY = H - pad - 108;
+      for (const line of bodyLines) {
+        if (cursorY + lineH > maxBodyY) break;
+        ctx.fillText(line, textX, cursorY);
+        cursorY += lineH;
+      }
+
+      // Stats strip (if any)
+      if (card.statsText) {
+        ctx.fillStyle = theme.muted;
+        ctx.font = `700 19px ${fontMain}`;
+        ctx.fillText(card.statsText, textX, H - pad - 88, textW);
+      }
+
+      // Footer
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad + 32, H - pad - 56);
+      ctx.lineTo(W - pad - 32, H - pad - 56);
+      ctx.stroke();
+      ctx.fillStyle = theme.muted;
+      ctx.font = `700 18px ${fontMain}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(card.footerNote || '', pad + 36, H - pad - 42);
+
+      // Free edition watermark
+      if (!IS_FULL) {
+        ctx.fillStyle = theme.muted;
+        ctx.font = `700 16px ${fontMain}`;
+        ctx.textAlign = 'right';
+        ctx.fillText('Made with CocoCard (Free)', W - pad - 36, H - pad - 40);
+      }
+    }
+
+    function drawFramedImage(ctx, img, x, y, w, h, scale, offsetY, theme) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+      ctx.fillRect(x, y, w, h);
+      const baseScale = Math.max(w / img.width, h / img.height);
+      const dw = img.width * baseScale * scale;
+      const dh = img.height * baseScale * scale;
+      const dx = x + (w - dw) / 2;
+      const dy = y + (h - dh) / 2 + Number(offsetY || 0);
+      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.restore();
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, w, h);
+    }
+
+    // Bind form inputs
+    const bindInput = (id, key, transform) => {
+      $(id).addEventListener('input', () => {
+        const c = getActive();
+        c[key] = transform ? transform($(id).value) : $(id).value;
+        if (id === 'in-scale') $('lbl-scale').textContent = Math.round(c[key] * 100) + '%';
+        if (id === 'in-offset') $('lbl-offset').textContent = c[key] + 'px';
+        renderDeckList();
+        drawCard(c, $('preview-canvas'));
+      });
+    };
+    bindInput('in-type', 'cardType');
+    bindInput('in-size', 'size');
+    bindInput('in-badge', 'badge');
+    bindInput('in-subtitle', 'subtitle');
+    bindInput('in-title', 'title');
+    bindInput('in-body', 'body');
+    bindInput('in-footer', 'footerNote');
+    bindInput('in-stats', 'statsText');
+    bindInput('in-commands', 'commands');
+    bindInput('in-scale', 'imageScale', Number);
+    bindInput('in-offset', 'imageOffsetY', Number);
+
+    $('in-image').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        getActive().imageDataUrl = String(reader.result);
+        drawCard(getActive(), $('preview-canvas'));
+      };
+      reader.readAsDataURL(f);
+      e.target.value = '';
+    });
+    $('btn-clear-img').addEventListener('click', () => {
+      getActive().imageDataUrl = '';
+      drawCard(getActive(), $('preview-canvas'));
+    });
+
+    // Deck buttons
+    $('btn-add-card').addEventListener('click', () => {
+      deck.push({
+        id: 'card_' + Date.now(),
+        cardType: 'ho',
+        badge: `HO ${deck.length + 1}｜新規カード`,
+        title: 'タイトルを入力してください',
+        subtitle: '推奨技能・サブ見出し',
+        body: 'ここに本文を入力します。',
+        footerNote: '秘匿ハンドアウト',
+        statsText: '',
+        commands: '',
+        theme: 'modern',
+        size: 'portrait',
+        imageDataUrl: '',
+        imageOffsetY: 0,
+        imageScale: 1,
+      });
+      activeIdx = deck.length - 1;
+      syncFormFromActive();
+    });
+    $('btn-dup-card').addEventListener('click', () => {
+      const copy = JSON.parse(JSON.stringify(getActive()));
+      copy.id = 'card_' + Date.now();
+      deck.splice(activeIdx + 1, 0, copy);
+      activeIdx++;
+      syncFormFromActive();
+    });
+    $('btn-del-card').addEventListener('click', () => {
+      if (deck.length <= 1) return showToast('最後の1枚は削除できません');
+      deck.splice(activeIdx, 1);
+      activeIdx = Math.max(0, activeIdx - 1);
+      syncFormFromActive();
+    });
+    $('btn-load-sample').addEventListener('click', () => {
+      track('cococard_sample_click');
+      deck = JSON.parse(JSON.stringify(Core.SAMPLE_DECK));
+      activeIdx = 0;
+      syncFormFromActive();
+      showToast('サンプル4枚セットを読み込みました！');
+    });
+
+    // PNG Download
+    $('btn-dl-png').addEventListener('click', async () => {
+      const c = getActive();
+      const theme = Core.THEMES[c.theme] || Core.THEMES.modern;
+      if (!IS_FULL && !theme.free) {
+        showToast('このテーマのPNG保存は完全版（¥500）で解放されます。「モダン捜査資料」でお試しください！');
+        return;
+      }
+      await drawCard(c, $('preview-canvas'));
+      track('cococard_png_export', { theme: c.theme, size: c.size });
+      const a = document.createElement('a');
+      a.href = $('preview-canvas').toDataURL('image/png');
+      a.download = `${Core.sanitizeFilename(c.badge || c.title)}.png`;
+      a.click();
+      showToast('PNG画像をダウンロードしました！');
+    });
+
+    // Batch ZIP Download
+    $('btn-dl-zip').addEventListener('click', async () => {
+      if (!IS_FULL) {
+        showToast('複数枚の一括ZIP書き出しは完全版（¥500）で解放されます！');
+        return;
+      }
+      const offscreen = document.createElement('canvas');
+      const files = [];
+      for (let i = 0; i < deck.length; i++) {
+        const c = deck[i];
+        await drawCard(c, offscreen);
+        const dataUrl = offscreen.toDataURL('image/png');
+        const bin = atob(dataUrl.split(',')[1]);
+        const bytes = new Uint8Array(bin.length);
+        for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+        const num = String(i + 1).padStart(2, '0');
+        files.push({ name: `${num}_${Core.sanitizeFilename(c.badge || c.title)}.png`, data: bytes });
+      }
+      const zipBytes = Core.buildZipBytes(files);
+      const blob = new Blob([zipBytes], { type: 'application/zip' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cococard_pack_${deck.length}cards.zip`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`全${deck.length}枚をZIPで一括書き出ししました！`);
+    });
+
+    // Cocofolia JSON Copy
+    $('btn-copy-ccfolia').addEventListener('click', async () => {
+      const jsonStr = Core.buildCocofoliaJson(getActive());
+      track('cococard_json_copy');
+      try {
+        await navigator.clipboard.writeText(jsonStr);
+        showToast('ココフォリア駒JSONをコピーしました！盤面上で Ctrl+V してください');
+      } catch (_e) {
+        const ta = document.createElement('textarea');
+        ta.value = jsonStr;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('ココフォリア駒JSONをコピーしました！');
+      }
+    });
+
+    // Project JSON Save / Load
+    $('btn-save-proj').addEventListener('click', () => {
+      if (!IS_FULL) {
+        showToast('プロジェクトJSON保存は完全版（¥500）で解放されます！');
+        return;
+      }
+      const blob = new Blob([JSON.stringify({ version: '1.0', deck }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'cococard_project.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('プロジェクトJSONを保存しました！');
+    });
+    $('file-load-proj').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (Array.isArray(parsed.deck) && parsed.deck.length) {
+            deck = parsed.deck;
+            activeIdx = 0;
+            syncFormFromActive();
+            showToast(`プロジェクトを読み込みました（${deck.length}枚）`);
+          }
+        } catch (_err) {
+          showToast('JSONファイルの読み込みに失敗しました');
+        }
+      };
+      reader.readAsText(f);
+      e.target.value = '';
+    });
+
+    if ($('btn-booth-pro')) {
+      $('btn-booth-pro').addEventListener('click', () => track('cococard_pro_click'));
+    }
+
+    syncFormFromActive();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>配信チャレンジゲージ（StreamQuest Gauge）｜OBS＆わんコメ対応・視聴者参加オーバーレイ</title>
+  <meta name="description" content="高評価・コメント・スパチャで動く可愛い目標ゲージ＆RPGボス討伐HPバー。わんコメ自動連動＆OBS単体操作のハイブリッド対応・背景透過・紙吹雪＆効果音付き。" />
+  <script>
+    if (location.protocol === 'https:') {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function(){ dataLayer.push(arguments); };
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-JGW872XRDG';
+      document.head.appendChild(s);
+      gtag('js', new Date());
+      gtag('config', 'G-JGW872XRDG', { page_title: '配信チャレンジゲージ 無料Webデモ版' });
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1120;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    body.obs-mode {
+      background: transparent !important;
+      overflow: hidden;
+    }
+    body.obs-mode .setup-shell { display: none !important; }
+    body.obs-mode .obs-only-stage {
+      display: flex !important;
+      width: 100vw;
+      height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .obs-only-stage { display: none; }
+
+    /* Setup Layout */
+    .setup-shell { max-width: 1120px; margin: 0 auto; padding: 18px 16px 48px; }
+    header {
+      background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 52%, #06b6d4 100%);
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(139, 92, 246, 0.25);
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .badge { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(15,23,42,0.35); color: #fff; }
+    .badge-green { background: #10b981; color: #022c22; }
+    .badge-amber { background: #fde68a; color: #78350f; }
+    header h1 { margin: 0 0 4px; font-size: clamp(20px, 2.8vw, 26px); }
+    header p { margin: 0; font-size: 13px; color: rgba(255,255,255,0.92); }
+
+    .grid-main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 16px; align-items: start; }
+    @media (max-width: 880px) { .grid-main { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .card h2 { margin: 0 0 12px; font-size: 15.5px; }
+
+    .stage-box {
+      position: relative;
+      min-height: 290px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+      overflow: hidden;
+      background-color: #111827;
+      background-image:
+        linear-gradient(45deg, #1f2937 25%, transparent 25%),
+        linear-gradient(-45deg, #1f2937 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1f2937 75%),
+        linear-gradient(-45deg, transparent 75%, #1f2937 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    }
+
+    .sim-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn-pink { background: #ec4899; color: #fff; }
+    .btn-amber { background: #f59e0b; color: #1c1917; }
+    .btn-green { background: #10b981; color: #022c22; }
+    .btn-purple { background: #8b5cf6; color: #fff; }
+    .btn-ghost { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+    .btn-full { width: 100%; }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .theme-btn {
+      border: 1.5px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .theme-btn.active { border-color: #f472b6; background: rgba(236, 72, 153, 0.2); }
+    .theme-btn.locked { opacity: 0.65; }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 10px; }
+    input[type="text"], input[type="number"], select {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .toast { margin-top: 8px; font-size: 12px; color: #6ee7b7; min-height: 18px; font-weight: 700; }
+    .cta-box {
+      margin-top: 14px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(236, 72, 153, 0.16));
+      border: 1.5px solid #f59e0b;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+    }
+    .cta-box strong { display: block; color: #fde68a; font-size: 14px; margin-bottom: 4px; }
+    .hidden { display: none !important; }
+
+    /* ========== WIDGET STYLES (4 PRO THEMES) ========== */
+    .sq-widget {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      border-radius: 22px;
+      padding: 18px 22px 20px;
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
+      user-select: none;
+    }
+    .sq-widget.hit-shake { animation: sqShake 0.28s ease; }
+    .sq-widget.clear-pop { animation: sqClearPop 0.55s ease; }
+    @keyframes sqShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px) rotate(-0.8deg); }
+      60% { transform: translateX(7px) rotate(0.8deg); }
+    }
+    @keyframes sqClearPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .sq-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .sq-title { font-size: 19px; font-weight: 900; letter-spacing: 0.01em; }
+    .sq-counter { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sq-track {
+      position: relative;
+      height: 30px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .sq-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+    .sq-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.42) 50%, rgba(255,255,255,0) 100%);
+      animation: sqShine 2.4s infinite;
+    }
+    @keyframes sqShine {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .sq-pct {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.45);
+      color: #fff;
+    }
+    .sq-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      min-height: 20px;
+    }
+    .sq-feed { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 72%; }
+    .sq-credit { font-size: 10.5px; opacity: 0.72; }
+    .sq-clear-banner {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      display: none;
+    }
+    .sq-widget.is-cleared .sq-clear-banner { display: block; animation: sqClearPop 0.4s ease; }
+
+    .sq-float {
+      position: absolute;
+      right: 26px;
+      top: 14px;
+      font-size: 20px;
+      font-weight: 900;
+      pointer-events: none;
+      animation: sqFloatUp 0.9s ease-out forwards;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+    @keyframes sqFloatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-42px) scale(1.25); }
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: sqConfetti 1.1s ease-out forwards;
+    }
+    @keyframes sqConfetti {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(540deg); }
+    }
+
+    /* Theme 1: Pastel Pop */
+    .sq-theme-pastel {
+      background: linear-gradient(135deg, #fff1f5 0%, #f0f9ff 100%);
+      border: 3px solid #f9a8d4;
+      box-shadow: 0 10px 26px rgba(244, 114, 182, 0.30);
+      color: #831843;
+    }
+    .sq-theme-pastel .sq-track { background: #fce7f3; border: 2px solid #fbcfe8; }
+    .sq-theme-pastel .sq-fill { background: linear-gradient(90deg, #f472b6 0%, #c084fc 55%, #38bdf8 100%); }
+    .sq-theme-pastel .sq-clear-banner { background: #fde047; color: #831843; }
+
+    /* Theme 2: RPG Boss HP */
+    .sq-theme-rpg {
+      background: linear-gradient(180deg, #18181b 0%, #09090b 100%);
+      border: 3px solid #eab308;
+      border-radius: 10px;
+      box-shadow: 0 0 0 2px #713f12, 0 12px 30px rgba(0,0,0,0.65);
+      color: #fef08a;
+    }
+    .sq-theme-rpg .sq-track { background: #27272a; border: 2px solid #a16207; border-radius: 6px; }
+    .sq-theme-rpg .sq-fill { background: linear-gradient(90deg, #dc2626 0%, #ef4444 65%, #f97316 100%); border-radius: 4px; }
+    .sq-theme-rpg .sq-clear-banner { background: linear-gradient(90deg, #eab308, #f59e0b); color: #18181b; border-radius: 6px; }
+
+    /* Theme 3: Neon Cyber */
+    .sq-theme-neon {
+      background: rgba(2, 6, 23, 0.92);
+      border: 2px solid #22d3ee;
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.35), inset 0 0 16px rgba(236, 72, 153, 0.14);
+      color: #e0f2fe;
+    }
+    .sq-theme-neon .sq-track { background: #0f172a; border: 1.5px solid #0891b2; }
+    .sq-theme-neon .sq-fill { background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 50%, #ec4899 100%); box-shadow: 0 0 14px #22d3ee; }
+    .sq-theme-neon .sq-clear-banner { background: linear-gradient(90deg, #06b6d4, #ec4899); color: #fff; }
+
+    /* Theme 4: Cafe Minimal */
+    .sq-theme-cafe {
+      background: #fffbeb;
+      border: 3px solid #d6b68a;
+      box-shadow: 0 8px 22px rgba(120, 53, 15, 0.18);
+      color: #451a03;
+    }
+    .sq-theme-cafe .sq-track { background: #fef3c7; border: 2px solid #e7cba0; }
+    .sq-theme-cafe .sq-fill { background: linear-gradient(90deg, #b45309 0%, #d97706 60%, #f59e0b 100%); }
+    .sq-theme-cafe .sq-clear-banner { background: #10b981; color: #fff; }
+
+    footer { margin-top: 20px; font-size: 11.5px; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <!-- OBSブラウザソース専用ステージ（?obs=1 時のみ表示・背景完全透過） -->
+  <div class="obs-only-stage" id="obs-stage"></div>
+
+  <!-- 設定＆ライブシミュレーション画面 -->
+  <div class="setup-shell">
+    <header>
+      <div class="badges">
+        <span class="badge badge-green">OBS背景透過＆わんコメ連動両対応</span>
+        <span class="badge">Mac / Win ブラウザ完結・紙吹雪＆SE内蔵</span>
+        <span class="badge badge-amber">無料Webデモ版（全4テーマプレビュー＆パステルOBS透過OK）</span>
+      </div>
+      <h1>配信チャレンジゲージ（StreamQuest Gauge）</h1>
+      <p>高評価・コメント・スパチャで動く目標達成ゲージ＆RPGボス討伐HPバー。わんコメ自動連動もOBS単体クリック操作もこれ1本で完結！</p>
+    </header>
+
+    <div class="grid-main">
+      <!-- 左：ライブプレビュー＆シミュレーター -->
+      <section class="card">
+        <h2>📺 配信画面プレビュー（背景透過イメージ）</h2>
+        <div class="stage-box" id="preview-stage"></div>
+
+        <div class="sim-bar">
+          <button type="button" class="btn btn-pink" id="sim-comment" data-testid="sim-comment">💬 コメント演出 (+1)</button>
+          <button type="button" class="btn btn-amber" id="sim-gift" data-testid="sim-gift">🔥 スパチャ演出 (+10)</button>
+          <button type="button" class="btn btn-green" id="sim-clear" data-testid="sim-clear">🎉 達成演出テスト</button>
+          <button type="button" class="btn btn-ghost" id="sim-reset">🔄 リセット</button>
+        </div>
+
+        <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn btn-purple" id="btn-copy-obs" data-testid="btn-copy-obs" style="flex:1;">📋 OBSブラウザソース用URLをコピー</button>
+          <button type="button" class="btn btn-ghost" id="btn-open-obs">別タブで透過確認</button>
+        </div>
+        <div class="toast" id="toast"></div>
+
+        <div class="cta-box " id="free-cta-box">
+          <strong>🔓 完全版（先着3名モニター ¥500）で全4テーマ＆詳細ギミック解放</strong>
+          <p style="margin:0 0 10px;color:#fef3c7;">無料お試し版は「パステルポップテーマ・基本カウント・達成演出」まで体験OK。完全版では<strong>RPGボスHP・ネオンサイバー・カフェ朝活の4テーマ全解放、クレジット削除、指定キーワード連動、スパチャ倍率設定、効果音3種切替</strong>が使えます。</p>
+          <a class="btn btn-amber btn-full" href="https://ruby-tools.booth.pm/" target="_blank" rel="noopener noreferrer" id="btn-booth-pro">BOOTHで完全版を見る（¥500）→</a>
+        </div>
+      </section>
+
+      <!-- 右：カスタマイズパネル -->
+      <section class="card">
+        <h2>🎨 デザイン＆ルール設定</h2>
+
+        <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px;">デザインテーマ（4種）</div>
+        <div class="theme-grid" id="theme-grid"></div>
+
+        <div class="grid2">
+          <label class="field">企画モード
+            <select id="in-mode">
+              <option value="goal">目標達成ゲージ（0 → 目標）</option>
+              <option value="boss">ボス討伐 / 耐久HPバー（最大 → 0）</option>
+            </select>
+          </label>
+          <label class="field">単位ラベル
+            <input type="text" id="in-unit" value="pt" placeholder="pt / HP / 回 / 人" />
+          </label>
+        </div>
+
+        <label class="field">ゲージタイトル
+          <input type="text" id="in-title" value="高評価＆コメントチャレンジ！" />
+        </label>
+
+        <div class="grid2">
+          <label class="field">目標値 / 最大HP
+            <input type="number" id="in-target" value="100" min="1" />
+          </label>
+          <label class="field">現在値
+            <input type="number" id="in-current" value="35" min="0" />
+          </label>
+        </div>
+
+        <label class="field">達成時のお祝いメッセージ
+          <input type="text" id="in-clear" value="🎉 MISSION CLEAR!! 達成ありがとう！" />
+        </label>
+
+        <div class="grid2">
+          <label class="field">コメント1件の増減量
+            <input type="number" id="in-cstep" value="1" min="1" />
+          </label>
+          <label class="field">スパチャ/ギフト増減量（完全版）
+            <input type="number" id="in-gstep" value="10" min="1" />
+          </label>
+        </div>
+
+        <div class="grid2">
+          <label class="field">反応キーワード（完全版・空欄＝全コメント）
+            <input type="text" id="in-keywords" placeholder="例: がんばれ,攻撃,応援" />
+          </label>
+          <label class="field">効果音（Web Audio）
+            <select id="in-sound">
+              <option value="pop">ポップ音（標準）</option>
+              <option value="rpg">RPGヒット＆ファンファーレ（完全版）</option>
+              <option value="chime">キラキラチャイム（完全版）</option>
+              <option value="off">効果音なし</option>
+            </select>
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      配信チャレンジゲージ（StreamQuest Gauge）｜わんコメ（OneComme）公式テンプレート仕様＆OBSブラウザソース単体動作に対応・完全ローカル動作
+    </footer>
+  </div>
+
+  <script>
+/**
+ * 配信チャレンジゲージ (StreamQuest Gauge) - コアロジック (Browser & Node 共通)
+ * 目標達成ゲージ ＆ ボス討伐HPバー（わんコメ OneSDK 連動 ＋ OBS単体操作両対応）
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.StreamQuestCore = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const THEMES = {
+    pastel: { id: 'pastel', name: 'パステルポップ', free: true },
+    rpg: { id: 'rpg', name: 'RPGボスHPバー', free: false },
+    neon: { id: 'neon', name: 'ネオンサイバー', free: false },
+    cafe: { id: 'cafe', name: 'カフェ・朝活', free: false },
+  };
+
+  const DEFAULT_CONFIG = {
+    mode: 'goal', // 'goal' | 'boss'
+    theme: 'pastel',
+    title: '高評価＆コメントチャレンジ！',
+    unit: 'pt',
+    target: 100,
+    current: 35,
+    clearText: '🎉 MISSION CLEAR!! 達成ありがとう！',
+    commentStep: 1,
+    giftStep: 10,
+    keywords: '', // カンマ区切り（空なら全コメント反応）
+    soundEnabled: true,
+    soundType: 'pop', // 'pop' | 'rpg' | 'chime'
+    transparentBg: false,
+    showCombo: true,
+  };
+
+  function createState(partial) {
+    const cfg = Object.assign({}, DEFAULT_CONFIG, partial || {});
+    cfg.target = Math.max(1, Math.round(Number(cfg.target) || 100));
+    cfg.current = Math.max(0, Math.round(Number(cfg.current) || 0));
+    cfg.commentStep = Math.max(1, Math.round(Number(cfg.commentStep) || 1));
+    cfg.giftStep = Math.max(1, Math.round(Number(cfg.giftStep) || 10));
+    return cfg;
+  }
+
+  function parseKeywords(raw) {
+    return String(raw || '')
+      .split(/[,、\s]+/)
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+  }
+
+  /**
+   * わんコメ OneSDK のコメントオブジェクトを判定して増減量・イベント情報を返す
+   */
+  function evaluateOneCommeComment(commentObj, config, isFullEdition) {
+    if (!commentObj) return { matched: false, delta: 0, isGift: false, author: '' };
+    const data = commentObj.data || commentObj;
+    const text = String(data.comment || data.text || '').replace(/<[^>]*>/g, '').trim();
+    const author = String(data.displayName || data.name || 'リスナー');
+    const isGift = Boolean(data.hasGift || data.paidText || (Number(data.price || 0) > 0));
+
+    if (isGift) {
+      const step = isFullEdition ? config.giftStep : config.commentStep;
+      return { matched: true, delta: step, isGift: true, author, text };
+    }
+
+    const keywords = isFullEdition ? parseKeywords(config.keywords) : [];
+    if (keywords.length > 0) {
+      const lower = text.toLowerCase();
+      const hit = keywords.some((kw) => lower.includes(kw));
+      if (!hit) return { matched: false, delta: 0, isGift: false, author, text };
+    }
+
+    return { matched: true, delta: config.commentStep, isGift: false, author, text };
+  }
+
+  function applyDelta(config, delta) {
+    const prev = config.current;
+    const next = Math.max(0, config.current + Math.round(delta));
+    const clamped = config.mode === 'boss' ? Math.min(config.target, next) : next;
+    const justCleared = config.mode === 'boss'
+      ? (prev > 0 && clamped === 0)
+      : (prev < config.target && clamped >= config.target);
+    return {
+      nextValue: clamped,
+      justCleared,
+      isCleared: config.mode === 'boss' ? clamped <= 0 : clamped >= config.target,
+      percent: Math.max(0, Math.min(100, Math.round((clamped / config.target) * 100))),
+    };
+  }
+
+  function encodeConfigHash(config) {
+    const json = JSON.stringify(config);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodeConfigHash(encoded) {
+    if (!encoded) return null;
+    try {
+      const norm = encoded.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = norm.length % 4 ? '='.repeat(4 - (norm.length % 4)) : '';
+      const bin = atob(norm + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return createState(JSON.parse(new TextDecoder().decode(bytes)));
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  return {
+    THEMES,
+    DEFAULT_CONFIG,
+    createState,
+    parseKeywords,
+    evaluateOneCommeComment,
+    applyDelta,
+    encodeConfigHash,
+    decodeConfigHash,
+  };
+});
+
+  </script>
+  <script>
+  (function () {
+    'use strict';
+    const Core = window.StreamQuestCore;
+    const IS_FULL = false;
+    const $ = (id) => document.getElementById(id);
+
+    const params = new URLSearchParams(location.search);
+    const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const isObsMode = params.get('obs') === '1' || hashParams.get('obs') === '1';
+
+    let config = Core.decodeConfigHash(hashParams.get('cfg')) || Core.createState();
+    let combo = 0;
+    let comboTimer = null;
+    let lastFeed = 'わんコメ待機中 / 下のボタンでテストOK';
+    const STORAGE_KEY = 'streamquest_gauge_live_v1';
+
+    function track(name, p) {
+      if (typeof window.gtag === 'function') window.gtag('event', name, p || {});
+    }
+
+    function playTone(kind, isClear) {
+      if (!config.soundEnabled || config.soundType === 'off') return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const notes = isClear ? [523.25, 659.25, 783.99, 1046.5] : (kind === 'gift' ? [659.25, 880] : [587.33]);
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = config.soundType === 'rpg' && IS_FULL ? 'square' : 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.08, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.2);
+        });
+      } catch (_e) {}
+    }
+
+    function buildWidgetEl() {
+      const el = document.createElement('div');
+      el.className = 'sq-widget';
+      el.id = 'sq-widget';
+      el.innerHTML = `
+        <div class="sq-head">
+          <div class="sq-title" id="sq-title"></div>
+          <div class="sq-counter" id="sq-counter"></div>
+        </div>
+        <div class="sq-track">
+          <div class="sq-fill" id="sq-fill"></div>
+          <div class="sq-pct" id="sq-pct"></div>
+        </div>
+        <div class="sq-foot">
+          <span class="sq-feed" id="sq-feed"></span>
+          <span class="sq-credit" id="sq-credit">${IS_FULL ? '' : 'StreamQuest Free'}</span>
+        </div>
+        <div class="sq-clear-banner" id="sq-clear-banner"></div>
+      `;
+      return el;
+    }
+
+    const mount = isObsMode ? $('obs-stage') : $('preview-stage');
+    if (isObsMode) document.body.classList.add('obs-mode');
+    const widgetEl = buildWidgetEl();
+    mount.appendChild(widgetEl);
+
+    function renderWidget() {
+      const themeId = (!IS_FULL && isObsMode && !Core.THEMES[config.theme]?.free) ? 'pastel' : config.theme;
+      widgetEl.className = `sq-widget sq-theme-${themeId}`;
+      const pct = Math.max(0, Math.min(100, Math.round((config.current / config.target) * 100)));
+      const cleared = config.mode === 'boss' ? config.current <= 0 : config.current >= config.target;
+      if (cleared) widgetEl.classList.add('is-cleared');
+
+      $('sq-title').textContent = config.title;
+      $('sq-counter').textContent = `${config.current.toLocaleString()} / ${config.target.toLocaleString()} ${config.unit}`;
+      $('sq-fill').style.width = pct + '%';
+      $('sq-pct').textContent = config.mode === 'boss' ? `HP ${pct}%` : `${pct}%`;
+      $('sq-feed').textContent = combo >= 2 ? `🔥 ${combo} COMBO! ${lastFeed}` : lastFeed;
+      $('sq-clear-banner').textContent = config.clearText;
+    }
+
+    function spawnFloat(text, color) {
+      const f = document.createElement('div');
+      f.className = 'sq-float';
+      f.style.color = color || '#fde047';
+      f.textContent = text;
+      widgetEl.appendChild(f);
+      setTimeout(() => f.remove(), 950);
+    }
+
+    function spawnConfetti() {
+      const colors = ['#f472b6', '#fde047', '#38bdf8', '#34d399', '#c084fc', '#fb923c'];
+      for (let i = 0; i < 28; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.left = (20 + Math.random() * 60) + '%';
+        p.style.top = '45%';
+        p.style.background = colors[i % colors.length];
+        p.style.setProperty('--dx', ((Math.random() - 0.5) * 280) + 'px');
+        p.style.setProperty('--dy', (-60 - Math.random() * 140) + 'px');
+        widgetEl.appendChild(p);
+        setTimeout(() => p.remove(), 1150);
+      }
+    }
+
+    function triggerDelta(rawAmount, author, isGift) {
+      const signed = config.mode === 'boss' ? -Math.abs(rawAmount) : Math.abs(rawAmount);
+      const res = Core.applyDelta(config, signed);
+      config.current = res.nextValue;
+      combo++;
+      clearTimeout(comboTimer);
+      comboTimer = setTimeout(() => { combo = 0; renderWidget(); }, 4500);
+      lastFeed = isGift ? `✨ ${author} さんがスパチャ応援！` : `💬 ${author} さんが参加！`;
+      renderWidget();
+
+      widgetEl.classList.remove('hit-shake', 'clear-pop');
+      void widgetEl.offsetWidth;
+      widgetEl.classList.add(res.justCleared ? 'clear-pop' : 'hit-shake');
+      spawnFloat((signed > 0 ? '+' : '') + signed + ' ' + config.unit, isGift ? '#fde047' : '#f472b6');
+      if (res.justCleared) spawnConfetti();
+      playTone(isGift ? 'gift' : 'comment', res.justCleared);
+
+      if (!isObsMode && $('in-current')) $('in-current').value = String(config.current);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ config, ts: Date.now() })); } catch (_e) {}
+    }
+
+    // 同一ブラウザ・ローカルOBS間での即時同期
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === STORAGE_KEY && ev.newValue) {
+        try {
+          const parsed = JSON.parse(ev.newValue);
+          if (parsed && parsed.config) { config = Core.createState(parsed.config); renderWidget(); }
+        } catch (_e) {}
+      }
+    });
+
+    // わんコメ (OneComme) OneSDK 自動接続（導入環境下のみ）
+    if (window.OneSDK && typeof window.OneSDK.ready === 'function') {
+      window.OneSDK.ready().then(() => {
+        window.OneSDK.setup({ mode: 'diff' });
+        window.OneSDK.subscribe({
+          action: 'comments',
+          callback: (comments) => {
+            (comments || []).forEach((cm) => {
+              const ev = Core.evaluateOneCommeComment(cm, config, IS_FULL);
+              if (ev.matched) triggerDelta(ev.delta, ev.author, ev.isGift);
+            });
+          },
+        });
+      }).catch(() => {});
+    }
+
+    // Setup UI binding
+    if (!isObsMode) {
+      function showToast(m) { $('toast').textContent = m; setTimeout(() => { if ($('toast').textContent === m) $('toast').textContent = ''; }, 3200); }
+
+      function renderThemes() {
+        const wrap = $('theme-grid');
+        wrap.innerHTML = '';
+        Object.values(Core.THEMES).forEach((t) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          const locked = !IS_FULL && !t.free;
+          b.className = 'theme-btn' + (config.theme === t.id ? ' active' : '') + (locked ? ' locked' : '');
+          b.textContent = (locked ? '🔒 ' : '') + t.name;
+          b.dataset.themeId = t.id;
+          b.addEventListener('click', () => {
+            config.theme = t.id;
+            renderThemes();
+            renderWidget();
+            if (locked) showToast('プレビュー表示中（このテーマのOBS書き出しは完全版¥500で解放されます）');
+          });
+          wrap.appendChild(b);
+        });
+      }
+
+      const syncFromInputs = () => {
+        config.mode = $('in-mode').value;
+        config.unit = $('in-unit').value.trim() || 'pt';
+        config.title = $('in-title').value.trim() || 'チャレンジ！';
+        config.target = Math.max(1, Number($('in-target').value) || 100);
+        config.current = Math.max(0, Number($('in-current').value) || 0);
+        config.clearText = $('in-clear').value.trim() || 'CLEAR!';
+        config.commentStep = Math.max(1, Number($('in-cstep').value) || 1);
+        config.giftStep = Math.max(1, Number($('in-gstep').value) || 10);
+        config.keywords = $('in-keywords').value;
+        config.soundType = $('in-sound').value;
+        config.soundEnabled = config.soundType !== 'off';
+        renderWidget();
+      };
+
+      ['in-mode', 'in-unit', 'in-title', 'in-target', 'in-current', 'in-clear', 'in-cstep', 'in-gstep', 'in-keywords', 'in-sound'].forEach((id) => {
+        $(id).addEventListener('input', syncFromInputs);
+      });
+
+      $('in-mode').addEventListener('change', () => {
+        if ($('in-mode').value === 'boss') {
+          $('in-title').value = '🔥 リスナー協力 ボス討伐チャレンジ！';
+          $('in-unit').value = 'HP';
+          $('in-current').value = $('in-target').value;
+        } else {
+          $('in-title').value = '高評価＆コメントチャレンジ！';
+          $('in-unit').value = 'pt';
+          $('in-current').value = '35';
+        }
+        syncFromInputs();
+      });
+
+      $('sim-comment').addEventListener('click', () => { track('streamquest_sim', { kind: 'comment' }); triggerDelta(config.commentStep, 'リスナーA', false); });
+      $('sim-gift').addEventListener('click', () => { track('streamquest_sim', { kind: 'gift' }); triggerDelta(IS_FULL ? config.giftStep : config.commentStep * 5, '推しリスナー', true); });
+      $('sim-clear').addEventListener('click', () => {
+        track('streamquest_sim', { kind: 'clear' });
+        config.current = config.mode === 'boss' ? 1 : config.target - 1;
+        triggerDelta(1, 'みんな', true);
+      });
+      $('sim-reset').addEventListener('click', () => {
+        config.current = config.mode === 'boss' ? config.target : 0;
+        combo = 0;
+        lastFeed = 'リセットしました';
+        $('in-current').value = String(config.current);
+        renderWidget();
+      });
+
+      function buildObsUrl() {
+        const exportCfg = Object.assign({}, config);
+        if (!IS_FULL && !Core.THEMES[exportCfg.theme]?.free) exportCfg.theme = 'pastel';
+        const base = location.href.split('#')[0].split('?')[0];
+        return `${base}?obs=1#obs=1&cfg=${Core.encodeConfigHash(exportCfg)}`;
+      }
+
+      $('btn-copy-obs').addEventListener('click', async () => {
+        const url = buildObsUrl();
+        track('streamquest_copy_obs', { theme: config.theme });
+        try { await navigator.clipboard.writeText(url); } catch (_e) {}
+        showToast('OBSブラウザソース用URLをコピーしました！（幅600×高さ220推奨）');
+      });
+      $('btn-open-obs').addEventListener('click', () => window.open(buildObsUrl(), '_blank'));
+      if ($('btn-booth-pro')) $('btn-booth-pro').addEventListener('click', () => track('streamquest_pro_click'));
+
+      renderThemes();
+    }
+
+    renderWidget();
+  })();
+  </script>
+</body>
+</html>
