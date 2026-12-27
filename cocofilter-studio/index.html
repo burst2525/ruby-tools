@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ココフィルター工房｜TRPG雰囲気透過フィルター生成＆立ち絵1MB一括軽量化スタジオ</title>
+  <meta name="description" content="ココフォリアのスクリーンパネルに重ねる雨・霧・ホラー血痕・和風・サイバー等8種の透過PNGフィルターを自在生成＋重い立ち絵・背景を1MB以下へ一括WebP軽量化。" />
+  <script>
+    if (location.protocol === 'https:') {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function(){ dataLayer.push(arguments); };
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-JGW872XRDG';
+      document.head.appendChild(s);
+      gtag('js', new Date());
+      gtag('config', 'G-JGW872XRDG', { page_title: 'ココフィルター工房 無料Webデモ版' });
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1120;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --purple: #8b5cf6;
+      --green: #10b981;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 48px; }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #312e81 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .badge { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.14); }
+    .badge-green { background: #10b981; color: #022c22; }
+    .badge-amber { background: #fde68a; color: #78350f; }
+    header h1 { margin: 0 0 4px; font-size: clamp(20px, 2.8vw, 26px); }
+    header p { margin: 0; font-size: 13px; color: #cbd5e1; }
+
+    .mode-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .mode-tab {
+      border: 1.5px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+    }
+    .mode-tab.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+    .mode-tab span { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .panel-view { display: none; }
+    .panel-view.active { display: block; }
+
+    .grid-main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .grid-main { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .card h2 { margin: 0 0 12px; font-size: 15.5px; }
+
+    .canvas-stage {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background-color: #111827;
+      background-image:
+        linear-gradient(45deg, #1f2937 25%, transparent 25%),
+        linear-gradient(-45deg, #1f2937 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1f2937 75%),
+        linear-gradient(-45deg, transparent 75%, #1f2937 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      text-align: center;
+    }
+    canvas#filter-canvas { width: 100%; height: auto; display: block; }
+
+    .filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 12px; }
+    .filter-btn {
+      border: 1.5px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+    }
+    .filter-btn.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.18); }
+    .filter-btn.locked { opacity: 0.65; }
+
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    label.field, div.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 10px; min-width: 0; }
+    select, input[type="number"] {
+      width: 100%; min-width: 0; font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn-green { background: var(--green); color: #022c22; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-amber { background: var(--amber); color: #1c1917; }
+    .btn-ghost { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+    .btn-full { width: 100%; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    .dropzone {
+      display: block;
+      width: 100%;
+      border: 2px dashed #38bdf8;
+      background: rgba(56, 189, 248, 0.08);
+      border-radius: 12px;
+      padding: 26px 16px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .dropzone input[type="file"] { display: none; }
+    .comp-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .comp-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+    .pill-save { background: #10b981; color: #022c22; font-weight: 900; font-size: 11.5px; padding: 2px 8px; border-radius: 999px; }
+
+    .toast { margin-top: 8px; font-size: 12px; color: #6ee7b7; min-height: 18px; font-weight: 700; }
+    .cta-box {
+      margin-top: 14px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(56, 189, 248, 0.16));
+      border: 1.5px solid #f59e0b;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+    }
+    .cta-box strong { display: block; color: #fde68a; font-size: 14px; margin-bottom: 4px; }
+    .hidden { display: none !important; }
+    footer { margin-top: 20px; font-size: 11.5px; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badges">
+        <span class="badge badge-green">🔒 完全ローカル・立ち絵も背景も外部送信ゼロ</span>
+        <span class="badge">Mac / Win / iPad ブラウザ完結</span>
+        <span class="badge badge-amber">無料Webデモ版（全8種プレビュー＆雨/霧PNG＆個別軽量化）</span>
+      </div>
+      <h1>ココフィルター工房｜TRPG透過フィルター生成＆1MB一括軽量化スタジオ</h1>
+      <p>ココフォリアのスクリーンパネルに重ねる雨・霧・ホラー血痕・和風等8種の透過PNGフィルター生成と、重い立ち絵・背景の一括1MB以下軽量化をこれ1本で完結</p>
+    </header>
+
+    <div class="mode-tabs">
+      <button type="button" class="mode-tab active" data-mtab="filter">
+        🌧 ① 雰囲気透過フィルター生成（全8種）
+        <span>雨・霧・ホラー血痕・和風・サイバー等を透過PNG/一括ZIP生成</span>
+      </button>
+      <button type="button" class="mode-tab" data-mtab="compress">
+        🪶 ② 立ち絵・背景 1MB以下 一括軽量化
+        <span>ココフォリア容量制限対策！複数画像を自動WebP/PNG圧縮</span>
+      </button>
+    </div>
+
+    <!-- VIEW 1: フィルター生成 -->
+    <div class="panel-view active" id="view-filter">
+      <div class="grid-main">
+        <section class="card">
+          <h2>🖼 リアルタイム合成プレビュー</h2>
+          <div class="canvas-stage">
+            <canvas id="filter-canvas" width="1280" height="720"></canvas>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-green" id="btn-dl-overlay" data-testid="btn-dl-overlay" style="flex:1;">⬇ 透過フィルターPNGを保存（背景なし）</button>
+            <button type="button" class="btn btn-purple" id="btn-dl-composite">🖼 背景合成済みPNGを保存</button>
+            <button type="button" class="btn btn-amber" id="btn-dl-all-zip" data-testid="btn-dl-all-zip">📦 全8種一括ZIP</button>
+          </div>
+          <div class="toast" id="toast-filter"></div>
+        </section>
+
+        <section class="card">
+          <h2>🎨 エフェクト＆出力設定</h2>
+          <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px;">雰囲気フィルター（8種）</div>
+          <div class="filter-grid" id="filter-grid"></div>
+
+          <div class="grid2">
+            <label class="field">
+              <span>エフェクト強度 (<span id="lbl-int">75%</span>)</span>
+              <input type="range" id="in-intensity" min="20" max="100" value="75" />
+            </label>
+            <label class="field">出力解像度
+              <select id="in-size">
+                <option value="hd">1280×720 (標準HD)</option>
+                <option value="fhd">1920×1080 (フルHD)</option>
+                <option value="ccfolia">2000×1500 (ココフォリア4:3)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="btn-row" style="margin-top:4px;margin-bottom:10px;">
+            <button type="button" class="btn btn-ghost" id="btn-reseed" style="flex:1;">🎲 雨・霧・粒子の配置を変える</button>
+            <button type="button" class="btn btn-ghost" id="btn-toggle-bg">プレビュー背景 ON/OFF</button>
+          </div>
+
+          <div class="field">
+            <span>確認用の背景画像を重ねて試す（任意）</span>
+            <div style="display:flex;gap:6px;">
+              <label class="btn btn-ghost" style="flex:1;cursor:pointer;">
+                📁 背景画像を選択
+                <input type="file" id="in-bg-img" accept="image/*" style="display:none;" />
+              </label>
+              <button type="button" class="btn btn-ghost" id="btn-clear-bg">デフォルトに戻す</button>
+            </div>
+          </div>
+
+          <div class="cta-box ">
+            <strong>🔓 完全版（先着3名モニター ¥500）で全8種＆一括ZIP解放</strong>
+            <p style="margin:0 0 10px;color:#fef3c7;">無料お試し版は「雨・霧の2種PNG保存＋画像1枚ずつ軽量化」が無制限で使えます。完全版では<strong>ホラー血痕・和風・セピア・サイバー・黄昏・雪の全8種解放＆全種一括ZIP＆複数画像の一括軽量化ZIP</strong>が使えます。</p>
+            <a class="btn btn-amber btn-full" href="https://ruby-tools.booth.pm/" target="_blank" rel="noopener noreferrer" id="btn-booth-pro">BOOTHで完全版を見る（¥500）→</a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- VIEW 2: 一括軽量化 -->
+    <div class="panel-view" id="view-compress">
+      <section class="card">
+        <h2>🪶 立ち絵・背景 1MB以下 一括軽量化（透過維持WebP / PNG）</h2>
+        <label class="dropzone" id="drop-comp">
+          <input type="file" id="file-comp" accept="image/*" multiple />
+          <div style="font-size:15px;font-weight:800;margin-bottom:4px;">📁 立ち絵・背景画像をまとめてドラッグ＆ドロップ（複数枚OK）</div>
+          <div style="font-size:12.5px;color:var(--muted);">すべてブラウザ内で自動リサイズ＆1MB以下へ最適化（外部送信ゼロ）</div>
+        </label>
+
+        <div class="grid2" style="margin-top:14px;">
+          <label class="field">最大横幅リサイズ
+            <select id="comp-maxw">
+              <option value="1920">1920px（背景・HD推奨）</option>
+              <option value="1200" selected>1200px（立ち絵・駒推奨）</option>
+              <option value="800">800px（超軽量アイコン向け）</option>
+              <option value="0">リサイズしない（原寸維持）</option>
+            </select>
+          </label>
+          <label class="field">出力形式
+            <select id="comp-format">
+              <option value="image/webp" selected>WebP（透過維持＆最軽量・ココフォリア推奨）</option>
+              <option value="image/png">PNG（透過維持）</option>
+              <option value="image/jpeg">JPEG（背景用・超軽量）</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" id="btn-comp-sample" data-testid="btn-comp-sample">🧪 サンプル高解像度画像（2枚）で軽量化テスト</button>
+          <button type="button" class="btn btn-amber" id="btn-comp-zip">📦 軽量化した全画像をまとめてZIP保存（完全版）</button>
+        </div>
+        <div class="toast" id="toast-comp"></div>
+        <div class="comp-list" id="comp-list"></div>
+      </section>
+    </div>
+
+    <footer>
+      ココフィルター工房（CocoFilter Studio）｜非公式TRPG支援ツール・すべての画像処理はお使いのブラウザ内のみで完結します
+    </footer>
+  </div>
+
+  <script>
+/**
+ * ココフィルター工房 (CocoFilter Studio) - コアロジック (Browser & Node 共通)
+ * 8種雰囲気透過フィルター生成 ＋ ココフォリア1MB以下一括軽量化 ＋ Pure-JS ZIP生成
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.CocoFilterCore = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const FILTERS = {
+    rain: { id: 'rain', name: '雨・レインドロップ', free: true, desc: '斜めの雨筋と淡い青暗い空気感' },
+    mist: { id: 'mist', name: '不穏な霧・ミスト', free: true, desc: '画面下〜周囲から立ち込める白い霧' },
+    horror: { id: 'horror', name: 'クトゥルフ血痕＆暗転', free: false, desc: '深紅の飛沫と不穏な四隅ビネット' },
+    wafu: { id: 'wafu', name: '和風・金箔＆霞フレーム', free: false, desc: '和モダンな朱枠と舞い散る金箔' },
+    sepia: { id: 'sepia', name: 'セピア回想＆フィルム', free: false, desc: '過去編・回想シーン用の温色＆粒子' },
+    cyber: { id: 'cyber', name: 'サイバー走査線＆HUD', free: false, desc: 'SF・近未来シナリオ用のシアン走査線' },
+    sunset: { id: 'sunset', name: '黄昏・夕焼け逆光', free: false, desc: 'エモい放課後・終幕用の茜色光' },
+    snow: { id: 'snow', name: '雪・蛍の光粒子', free: false, desc: '幻想的な白い雪＆淡いボケ光' },
+  };
+
+  const SIZES = {
+    fhd: { id: 'fhd', label: '1920×1080 (フルHD 16:9)', width: 1920, height: 1080 },
+    hd: { id: 'hd', label: '1280×720 (標準HD 16:9)', width: 1280, height: 720 },
+    ccfolia: { id: 'ccfolia', label: '2000×1500 (ココフォリア 4:3)', width: 2000, height: 1500 },
+  };
+
+  // Seeded PRNG (mulberry32) so filter renders are reproducible & testable
+  function mulberry32(seed) {
+    let a = (Number(seed) || 1) >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function formatBytes(bytes) {
+    const n = Number(bytes) || 0;
+    if (n < 1024) return `${n} B`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+    return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function calcReductionPercent(before, after) {
+    if (!before || before <= 0) return 0;
+    return Math.round(((before - after) / before) * 100);
+  }
+
+  function computeTargetDimensions(w, h, maxWidth) {
+    const mw = Number(maxWidth) || 0;
+    if (mw <= 0 || w <= mw) return { width: w, height: h };
+    const ratio = mw / w;
+    return { width: mw, height: Math.max(1, Math.round(h * ratio)) };
+  }
+
+  // Pure-JS Store-mode ZIP builder
+  const CRC_TABLE = (function () {
+    const tbl = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      tbl[i] = c >>> 0;
+    }
+    return tbl;
+  })();
+
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function buildZipBytes(files) {
+    const enc = new TextEncoder();
+    const locals = [];
+    const centrals = [];
+    let offset = 0;
+    for (const f of files) {
+      const nb = enc.encode(f.name);
+      const data = f.data instanceof Uint8Array ? f.data : new Uint8Array(f.data);
+      const crc = crc32(data);
+      const sz = data.length;
+
+      const lh = new Uint8Array(30 + nb.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(12, 0x5421, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, sz, true);
+      lv.setUint32(22, sz, true);
+      lv.setUint16(26, nb.length, true);
+      lh.set(nb, 30);
+      locals.push(lh, data);
+
+      const ch = new Uint8Array(46 + nb.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(12, 0x5421, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, sz, true);
+      cv.setUint32(24, sz, true);
+      cv.setUint16(28, nb.length, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nb, 46);
+      centrals.push(ch);
+      offset += lh.length + data.length;
+    }
+    const cSize = centrals.reduce((s, b) => s + b.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cSize, true);
+    ev.setUint32(16, offset, true);
+
+    const out = new Uint8Array(offset + cSize + 22);
+    let pos = 0;
+    for (const p of locals) { out.set(p, pos); pos += p.length; }
+    for (const p of centrals) { out.set(p, pos); pos += p.length; }
+    out.set(eocd, pos);
+    return out;
+  }
+
+  return {
+    FILTERS,
+    SIZES,
+    mulberry32,
+    formatBytes,
+    calcReductionPercent,
+    computeTargetDimensions,
+    buildZipBytes,
+  };
+});
+
+  </script>
+  <script>
+  (function () {
+    'use strict';
+    const Core = window.CocoFilterCore;
+    const IS_FULL = false;
+    const $ = (id) => document.getElementById(id);
+
+    let activeFilter = 'rain';
+    let intensity = 0.75;
+    let seed = 42;
+    let showPreviewBg = true;
+    let customBgImg = null;
+    let compressedFiles = []; // { name, origSize, newSize, blob, dataUrl }
+
+    function track(n, p) { if (typeof window.gtag === 'function') window.gtag('event', n, p || {}); }
+    function toast(id, msg) { $(id).textContent = msg; setTimeout(() => { if ($(id).textContent === msg) $(id).textContent = ''; }, 3400); }
+
+    // Mode tabs
+    document.querySelectorAll('.mode-tab').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.mode-tab').forEach((x) => x.classList.toggle('active', x === b));
+        document.querySelectorAll('.panel-view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + b.dataset.mtab));
+      });
+    });
+
+    function renderFilterButtons() {
+      const grid = $('filter-grid');
+      grid.innerHTML = '';
+      Object.values(Core.FILTERS).forEach((f) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const locked = !IS_FULL && !f.free;
+        b.className = 'filter-btn' + (activeFilter === f.id ? ' active' : '') + (locked ? ' locked' : '');
+        b.textContent = (locked ? '🔒 ' : '') + f.name;
+        b.dataset.filterId = f.id;
+        b.addEventListener('click', () => {
+          activeFilter = f.id;
+          renderFilterButtons();
+          renderPreview();
+          if (locked) toast('toast-filter', 'プレビュー表示中（このフィルターのPNG保存は完全版¥500で解放されます）');
+        });
+        grid.appendChild(b);
+      });
+    }
+
+    function drawDefaultScene(ctx, W, H) {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#1e293b');
+      g.addColorStop(0.55, '#334155');
+      g.addColorStop(1, '#0f172a');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      // Stylized moon & city silhouette for crisp filter preview
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
+      ctx.beginPath(); ctx.arc(W * 0.78, H * 0.24, Math.min(W, H) * 0.09, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#090d16';
+      const blds = [0.06, 0.14, 0.24, 0.36, 0.48, 0.62, 0.74, 0.86];
+      blds.forEach((x, idx) => {
+        const bw = W * 0.11;
+        const bh = H * (0.28 + ((idx * 37) % 24) / 100);
+        ctx.fillRect(W * x, H - bh, bw, bh);
+      });
+    }
+
+    function drawFilterEffect(ctx, filterId, W, H, alpha, rngSeed) {
+      const rand = Core.mulberry32(rngSeed);
+      ctx.save();
+
+      if (filterId === 'rain') {
+        ctx.fillStyle = `rgba(15, 35, 70, ${0.28 * alpha})`;
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = `rgba(186, 230, 253, ${0.58 * alpha})`;
+        ctx.lineCap = 'round';
+        const count = Math.round(240 * alpha);
+        for (let i = 0; i < count; i++) {
+          const x = rand() * W;
+          const y = rand() * H;
+          const len = (24 + rand() * 55) * (W / 1280);
+          ctx.lineWidth = (1 + rand() * 1.8) * (W / 1280);
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - len * 0.22, y + len);
+          ctx.stroke();
+        }
+      } else if (filterId === 'mist') {
+        const bg = ctx.createLinearGradient(0, H * 0.25, 0, H);
+        bg.addColorStop(0, 'rgba(226, 232, 240, 0)');
+        bg.addColorStop(1, `rgba(226, 232, 240, ${0.65 * alpha})`);
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+        for (let i = 0; i < 28; i++) {
+          const cx = rand() * W;
+          const cy = H * (0.45 + rand() * 0.55);
+          const rad = (110 + rand() * 220) * (W / 1280);
+          const rg = ctx.createRadialGradient(cx, cy, 10, cx, cy, rad);
+          rg.addColorStop(0, `rgba(241, 245, 249, ${0.26 * alpha})`);
+          rg.addColorStop(1, 'rgba(241, 245, 249, 0)');
+          ctx.fillStyle = rg;
+          ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (filterId === 'horror') {
+        const vg = ctx.createRadialGradient(W / 2, H / 2, W * 0.22, W / 2, H / 2, W * 0.68);
+        vg.addColorStop(0, 'rgba(0,0,0,0)');
+        vg.addColorStop(0.65, `rgba(69, 10, 10, ${0.42 * alpha})`);
+        vg.addColorStop(1, `rgba(10, 0, 0, ${0.88 * alpha})`);
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, W, H);
+        for (let i = 0; i < 42; i++) {
+          const edge = rand() < 0.5 ? (rand() < 0.5 ? rand() * W * 0.2 : W - rand() * W * 0.2) : rand() * W;
+          const y = rand() < 0.5 ? rand() * H * 0.22 : H - rand() * H * 0.22;
+          const r = (6 + rand() * 28) * (W / 1280);
+          ctx.fillStyle = `rgba(185, 28, 28, ${(0.4 + rand() * 0.45) * alpha})`;
+          ctx.beginPath(); ctx.arc(edge, y, r, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (filterId === 'wafu') {
+        const b = Math.round(W * 0.025);
+        ctx.strokeStyle = `rgba(185, 28, 28, ${0.85 * alpha})`;
+        ctx.lineWidth = Math.max(4, b * 0.45);
+        ctx.strokeRect(b, b, W - b * 2, H - b * 2);
+        ctx.strokeStyle = `rgba(217, 119, 6, ${0.9 * alpha})`;
+        ctx.lineWidth = Math.max(2, b * 0.18);
+        ctx.strokeRect(b + 12, b + 12, W - (b + 12) * 2, H - (b + 12) * 2);
+        for (let i = 0; i < 55; i++) {
+          ctx.save();
+          ctx.translate(rand() * W, rand() * H);
+          ctx.rotate(rand() * Math.PI);
+          const s = (6 + rand() * 14) * (W / 1280);
+          ctx.fillStyle = `rgba(251, 191, 36, ${(0.35 + rand() * 0.5) * alpha})`;
+          ctx.fillRect(-s / 2, -s / 2, s, s * 0.7);
+          ctx.restore();
+        }
+      } else if (filterId === 'sepia') {
+        ctx.fillStyle = `rgba(146, 64, 14, ${0.34 * alpha})`;
+        ctx.fillRect(0, 0, W, H);
+        const vg = ctx.createRadialGradient(W / 2, H / 2, W * 0.28, W / 2, H / 2, W * 0.7);
+        vg.addColorStop(0, 'rgba(0,0,0,0)');
+        vg.addColorStop(1, `rgba(41, 21, 5, ${0.65 * alpha})`);
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = `rgba(254, 243, 199, ${0.22 * alpha})`;
+        for (let i = 0; i < 12; i++) {
+          const x = rand() * W;
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+      } else if (filterId === 'cyber') {
+        ctx.fillStyle = `rgba(6, 182, 212, ${0.12 * alpha})`;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = `rgba(0, 0, 0, ${0.22 * alpha})`;
+        for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 2);
+        const m = 28 * (W / 1280);
+        const corner = 72 * (W / 1280);
+        ctx.strokeStyle = `rgba(34, 211, 238, ${0.9 * alpha})`;
+        ctx.lineWidth = 4 * (W / 1280);
+        [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(([x, y, dx, dy]) => {
+          ctx.beginPath(); ctx.moveTo(x, y + dy * corner); ctx.lineTo(x, y); ctx.lineTo(x + dx * corner, y); ctx.stroke();
+        });
+      } else if (filterId === 'sunset') {
+        const sg = ctx.createLinearGradient(0, 0, 0, H);
+        sg.addColorStop(0, `rgba(234, 88, 12, ${0.42 * alpha})`);
+        sg.addColorStop(0.55, `rgba(244, 63, 94, ${0.28 * alpha})`);
+        sg.addColorStop(1, `rgba(49, 46, 129, ${0.46 * alpha})`);
+        ctx.fillStyle = sg;
+        ctx.fillRect(0, 0, W, H);
+      } else if (filterId === 'snow') {
+        for (let i = 0; i < 110; i++) {
+          const x = rand() * W, y = rand() * H, r = (3 + rand() * 14) * (W / 1280);
+          const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+          const isWarm = i % 4 === 0;
+          rg.addColorStop(0, isWarm ? `rgba(253, 224, 71, ${0.85 * alpha})` : `rgba(255, 255, 255, ${0.9 * alpha})`);
+          rg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = rg;
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function renderToCanvas(canvas, filterId, includeBg) {
+      const sz = Core.SIZES[$('in-size').value] || Core.SIZES.hd;
+      canvas.width = sz.width;
+      canvas.height = sz.height;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, sz.width, sz.height);
+      if (includeBg) {
+        if (customBgImg) {
+          const s = Math.max(sz.width / customBgImg.width, sz.height / customBgImg.height);
+          const dw = customBgImg.width * s, dh = customBgImg.height * s;
+          ctx.drawImage(customBgImg, (sz.width - dw) / 2, (sz.height - dh) / 2, dw, dh);
+        } else {
+          drawDefaultScene(ctx, sz.width, sz.height);
+        }
+      }
+      drawFilterEffect(ctx, filterId, sz.width, sz.height, intensity, seed);
+    }
+
+    function renderPreview() {
+      renderToCanvas($('filter-canvas'), activeFilter, showPreviewBg);
+    }
+
+    $('in-intensity').addEventListener('input', () => {
+      intensity = Number($('in-intensity').value) / 100;
+      $('lbl-int').textContent = Math.round(intensity * 100) + '%';
+      renderPreview();
+    });
+    $('in-size').addEventListener('change', renderPreview);
+    $('btn-reseed').addEventListener('click', () => { seed = Math.floor(Math.random() * 100000); renderPreview(); });
+    $('btn-toggle-bg').addEventListener('click', () => { showPreviewBg = !showPreviewBg; renderPreview(); });
+
+    $('in-bg-img').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        const img = new Image();
+        img.onload = () => { customBgImg = img; showPreviewBg = true; renderPreview(); };
+        img.src = String(rd.result);
+      };
+      rd.readAsDataURL(f);
+      e.target.value = '';
+    });
+    $('btn-clear-bg').addEventListener('click', () => { customBgImg = null; showPreviewBg = true; renderPreview(); });
+
+    function downloadCanvas(includeBg) {
+      const f = Core.FILTERS[activeFilter];
+      if (!IS_FULL && !f.free) {
+        return toast('toast-filter', 'このフィルターのPNG保存は完全版（¥500）で解放されます。「雨」か「霧」でお試しください！');
+      }
+      const off = document.createElement('canvas');
+      renderToCanvas(off, activeFilter, includeBg);
+      track('cocofilter_export', { filter: activeFilter, includeBg });
+      const a = document.createElement('a');
+      a.href = off.toDataURL('image/png');
+      a.download = `cocofilter_${activeFilter}_${includeBg ? 'scene' : 'overlay'}.png`;
+      a.click();
+      toast('toast-filter', `${f.name}（${includeBg ? '背景合成' : '透過フィルター'}）をPNG保存しました！`);
+    }
+
+    $('btn-dl-overlay').addEventListener('click', () => downloadCanvas(false));
+    $('btn-dl-composite').addEventListener('click', () => downloadCanvas(true));
+
+    $('btn-dl-all-zip').addEventListener('click', () => {
+      if (!IS_FULL) return toast('toast-filter', '全8種フィルターの一括ZIP書き出しは完全版（¥500）で解放されます！');
+      const off = document.createElement('canvas');
+      const files = [];
+      Object.values(Core.FILTERS).forEach((f, idx) => {
+        renderToCanvas(off, f.id, false);
+        const bin = atob(off.toDataURL('image/png').split(',')[1]);
+        const bytes = new Uint8Array(bin.length);
+        for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+        files.push({ name: `${String(idx + 1).padStart(2, '0')}_${f.id}_overlay.png`, data: bytes });
+      });
+      const zip = Core.buildZipBytes(files);
+      const url = URL.createObjectURL(new Blob([zip], { type: 'application/zip' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = 'cocofilter_all_8_overlays.zip'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('toast-filter', '全8種の透過PNGフィルターを一括ZIPで書き出しました！');
+    });
+
+    // ---------- Tab 2: Batch Compressor ----------
+    async function compressOneImage(name, dataUrl, origBytes) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = async () => {
+          const maxW = Number($('comp-maxw').value);
+          const fmt = $('comp-format').value;
+          const dim = Core.computeTargetDimensions(img.width, img.height, maxW);
+          const c = document.createElement('canvas');
+          c.width = dim.width; c.height = dim.height;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, dim.width, dim.height);
+
+          let quality = 0.88;
+          let blob = await new Promise((r) => c.toBlob(r, fmt, quality));
+          // Auto-step quality down to stay under 950KB when using lossy format
+          while (blob && blob.size > 950 * 1024 && quality > 0.45 && fmt !== 'image/png') {
+            quality -= 0.1;
+            blob = await new Promise((r) => c.toBlob(r, fmt, quality));
+          }
+          const ext = fmt === 'image/webp' ? 'webp' : (fmt === 'image/jpeg' ? 'jpg' : 'png');
+          const base = name.replace(/\.[^.]+$/, '');
+          const outName = `${base}_lite.${ext}`;
+          resolve({ name: outName, origSize: origBytes, newSize: blob.size, dims: `${dim.width}×${dim.height}`, blob });
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    function renderCompList() {
+      const list = $('comp-list');
+      list.innerHTML = '';
+      compressedFiles.forEach((item) => {
+        const pct = Core.calcReductionPercent(item.origSize, item.newSize);
+        const row = document.createElement('div');
+        row.className = 'comp-row';
+        row.innerHTML = `
+          <div>
+            <strong>${item.name}</strong>
+            <div style="font-size:12px;color:var(--muted);">${item.dims} ｜ ${Core.formatBytes(item.origSize)} → <strong>${Core.formatBytes(item.newSize)}</strong> <span class="pill-save">-${Math.max(0, pct)}%</span></div>
+          </div>
+          <button type="button" class="btn btn-green" style="padding:6px 12px;font-size:12px;">⬇ 保存</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          const url = URL.createObjectURL(item.blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = item.name; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+        list.appendChild(row);
+      });
+    }
+
+    async function handleFiles(fileList) {
+      compressedFiles = [];
+      for (const f of Array.from(fileList)) {
+        const dataUrl = await new Promise((r) => { const rd = new FileReader(); rd.onload = () => r(String(rd.result)); rd.readAsDataURL(f); });
+        compressedFiles.push(await compressOneImage(f.name, dataUrl, f.size));
+      }
+      track('cocofilter_compress', { count: compressedFiles.length });
+      renderCompList();
+      toast('toast-comp', `${compressedFiles.length}枚の画像を軽量化しました！`);
+    }
+
+    const drop = $('drop-comp');
+    drop.addEventListener('dragover', (e) => { e.preventDefault(); });
+    drop.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files); });
+    $('file-comp').addEventListener('change', (e) => { if (e.target.files?.length) handleFiles(e.target.files); e.target.value = ''; });
+
+    $('btn-comp-sample').addEventListener('click', async () => {
+      const c = document.createElement('canvas');
+      c.width = 2000; c.height = 1400;
+      const ctx = c.getContext('2d');
+      drawDefaultScene(ctx, 2000, 1400);
+      drawFilterEffect(ctx, 'rain', 2000, 1400, 0.8, 7);
+      const url1 = c.toDataURL('image/png');
+      const sz1 = Math.round((url1.length * 3) / 4);
+      drawFilterEffect(ctx, 'horror', 2000, 1400, 0.8, 9);
+      const url2 = c.toDataURL('image/png');
+      const sz2 = Math.round((url2.length * 3) / 4);
+      compressedFiles = [
+        await compressOneImage('sample_trpg_bg_01.png', url1, sz1),
+        await compressOneImage('sample_trpg_horror_02.png', url2, sz2),
+      ];
+      renderCompList();
+      toast('toast-comp', 'サンプル高解像度画像2枚を自動軽量化しました！');
+    });
+
+    $('btn-comp-zip').addEventListener('click', async () => {
+      if (!IS_FULL) return toast('toast-comp', '複数枚の一括ZIP保存は完全版（¥500）で解放されます（1枚ずつ保存は無料版でも無制限です）');
+      if (!compressedFiles.length) return toast('toast-comp', '先に画像をドロップまたはサンプル実行してください');
+      const files = [];
+      for (const item of compressedFiles) {
+        files.push({ name: item.name, data: new Uint8Array(await item.blob.arrayBuffer()) });
+      }
+      const zip = Core.buildZipBytes(files);
+      const url = URL.createObjectURL(new Blob([zip], { type: 'application/zip' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = 'cocofilter_compressed_images.zip'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('toast-comp', `全${files.length}枚をZIP保存しました！`);
+    });
+
+    if ($('btn-booth-pro')) $('btn-booth-pro').addEventListener('click', () => track('cocofilter_pro_click'));
+
+    renderFilterButtons();
+    renderPreview();
+  })();
+  </script>
+</body>
+</html>
