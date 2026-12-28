@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>配信お題ルーレット＆ガチャ『StreamGacha』｜OBS透過＆わんコメ連動</title>
-  <meta name="description" content="雑談お題・罰ゲーム・歌枠抽選・SSRおみくじガチャをOBS背景透過で回せる配信演出ツール。わんコメ自動連動＆単体操作両対応・全4テーマ・紙吹雪＆SE内蔵。" />
+  <title>配信お題ルーレット＆ガチャ v2『StreamGacha』｜OBS枠なし透過＆わんコメ連動</title>
+  <meta name="description" content="雑談お題・罰ゲーム・歌枠抽選・新春SSRおみくじガチャをOBSの枠なし背景透過で回せる配信演出ツール。重複除外・天井SSR・カスタム景品画像＆SE対応。" />
   <script>
     if (location.protocol === 'https:') {
       window.dataLayer = window.dataLayer || [];
@@ -14,54 +14,70 @@
       s.src = 'https://www.googletagmanager.com/gtag/js?id=G-JGW872XRDG';
       document.head.appendChild(s);
       gtag('js', new Date());
-      gtag('config', 'G-JGW872XRDG', { page_title: '配信お題ルーレット＆ガチャ 無料Webデモ版' });
+      gtag('config', 'G-JGW872XRDG', { page_title: '配信お題ルーレット＆ガチャ v2 無料Webデモ版' });
     }
   </script>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #0b1120;
-      --border: #334155;
+      --bg: #0b0f1e;
+      --panel: #151c32;
+      --panel-2: #0d1324;
+      --border: #283454;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: radial-gradient(circle at 18% 0%, #3b1348 0%, #0b0f1e 55%);
       color: var(--text);
       line-height: 1.5;
+      min-height: 100vh;
     }
     body.obs-mode { background: transparent !important; overflow: hidden; }
     body.obs-mode .setup-shell { display: none !important; }
-    body.obs-mode .obs-stage { display: flex !important; width: 100vw; height: 100vh; align-items: center; justify-content: center; padding: 16px; }
+    body.obs-mode .obs-stage { display: flex !important; width: 100vw; height: 100vh; align-items: center; justify-content: center; padding: 14px; }
     .obs-stage { display: none; }
 
-    .setup-shell { max-width: 1140px; margin: 0 auto; padding: 18px 16px 48px; }
+    .setup-shell { max-width: 1160px; margin: 0 auto; padding: 18px 16px 48px; }
     header {
-      background: linear-gradient(135deg, #f43f5e 0%, #8b5cf6 52%, #0ea5e9 100%);
+      background: linear-gradient(135deg, #be123c 0%, #7c3aed 52%, #0284c7 100%);
       border-radius: 18px;
-      padding: 20px 24px;
+      padding: 18px 22px;
       margin-bottom: 16px;
-      box-shadow: 0 10px 28px rgba(139, 92, 246, 0.28);
+      box-shadow: 0 12px 30px rgba(124, 58, 237, 0.28);
+      border: 1px solid rgba(255,255,255,0.16);
     }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-    .badge { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(15,23,42,0.35); color: #fff; }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+    .badge { font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(15,23,42,0.42); color: #fff; }
     .badge-green { background: #10b981; color: #022c22; }
     .badge-amber { background: #fde68a; color: #78350f; }
-    header h1 { margin: 0 0 4px; font-size: clamp(20px, 2.8vw, 26px); }
-    header p { margin: 0; font-size: 13px; color: rgba(255,255,255,0.92); }
+    header h1 { margin: 0 0 4px; font-size: clamp(20px, 2.8vw, 25px); }
+    header p { margin: 0; font-size: 12.5px; color: rgba(255,255,255,0.92); }
 
-    .grid-main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 16px; align-items: start; }
-    @media (max-width: 880px) { .grid-main { grid-template-columns: 1fr; } }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-    .card h2 { margin: 0 0 12px; font-size: 15.5px; }
+    .grid-main { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .grid-main { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: 0 10px 26px rgba(0,0,0,0.28); }
+    .card h2 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sub-pill { font-size: 11px; font-weight: 700; color: #cbd5e1; background: rgba(255,255,255,0.08); padding: 3px 9px; border-radius: 999px; }
+
+    .stage-bg-tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .bg-chip {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bg-chip.active { border-color: #f472b6; color: #fff; background: rgba(244,114,182,0.22); }
 
     .stage-box {
       position: relative;
-      min-height: 410px;
+      min-height: 460px;
       border-radius: 14px;
       border: 1px solid var(--border);
       display: flex;
@@ -71,35 +87,40 @@
       overflow: hidden;
       background-color: #111827;
       background-image:
-        linear-gradient(45deg, #1f2937 25%, transparent 25%),
-        linear-gradient(-45deg, #1f2937 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #1f2937 75%),
-        linear-gradient(-45deg, transparent 75%, #1f2937 75%);
+        linear-gradient(45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1e293b 75%),
+        linear-gradient(-45deg, transparent 75%, #1e293b 75%);
       background-size: 24px 24px;
       background-position: 0 0, 0 12px, 12px -12px, -12px 0;
     }
+    .stage-box.bg-dark-game {
+      background-image: radial-gradient(circle at 30% 20%, #312e81 0%, #0f172a 65%, #020617 100%);
+    }
+    .stage-box.bg-pastel-room {
+      background-image: linear-gradient(135deg, #fbcfe8 0%, #ddd6fe 50%, #bae6fd 100%);
+    }
 
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
     .btn {
       appearance: none;
       border: 1px solid transparent;
       border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 13px;
+      padding: 9px 13px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       text-decoration: none;
     }
-    .btn-pink { background: #ec4899; color: #fff; }
-    .btn-amber { background: #f59e0b; color: #1c1917; }
-    .btn-purple { background: #8b5cf6; color: #fff; }
+    .btn-pink { background: linear-gradient(135deg, #ec4899, #db2777); color: #fff; }
+    .btn-amber { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1c1917; }
+    .btn-purple { background: linear-gradient(135deg, #8b5cf6, #6366f1); color: #fff; }
     .btn-ghost { background: var(--panel-2); color: var(--text); border-color: var(--border); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; }
-    .btn-full { width: 100%; }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; }
 
     .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
@@ -109,16 +130,22 @@
       background: var(--panel-2);
       color: var(--text);
       border-radius: 10px;
-      padding: 9px;
+      padding: 9px 10px;
       font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
     }
-    .theme-btn.active { border-color: #f472b6; background: rgba(236, 72, 153, 0.22); }
-    .theme-btn.locked { opacity: 0.65; }
+    .theme-btn.active { border-color: #f472b6; background: rgba(244, 114, 182, 0.22); }
+    .theme-tag { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
+    .theme-tag.free { background: rgba(16,185,129,0.22); color: #6ee7b7; }
+    .theme-tag.pro { background: rgba(251,191,36,0.2); color: #fde68a; }
 
-    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 10px; min-width: 0; }
-    input[type="text"], select, textarea {
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 9px; min-width: 0; }
+    input[type="text"], input[type="number"], select, textarea {
       width: 100%;
       min-width: 0;
       font: inherit;
@@ -126,98 +153,126 @@
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 13px;
-    }
-    textarea { min-height: 126px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-    .toast { margin-top: 8px; font-size: 12px; color: #6ee7b7; min-height: 18px; font-weight: 700; }
-    .cta-box {
-      margin-top: 14px;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(236, 72, 153, 0.16));
-      border: 1.5px solid #f59e0b;
-      border-radius: 14px;
-      padding: 14px 16px;
+      padding: 7px 10px;
       font-size: 12.5px;
     }
-    .cta-box strong { display: block; color: #fde68a; font-size: 14px; margin-bottom: 4px; }
+    textarea { min-height: 112px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #cbd5e1; margin: 4px 0 10px; cursor: pointer; }
+    .toast { margin-top: 8px; font-size: 12px; color: #6ee7b7; min-height: 18px; font-weight: 700; }
+    .cta-box {
+      margin-top: 12px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(236, 72, 153, 0.16));
+      border: 1.5px solid #f59e0b;
+      border-radius: 14px;
+      padding: 13px 15px;
+      font-size: 12px;
+    }
+    .cta-box strong { display: block; color: #fde68a; font-size: 13.5px; margin-bottom: 4px; }
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
     .hidden { display: none !important; }
 
-    /* ========== WIDGET STYLES ========== */
+    /* ========== WIDGET STYLES (v2 DESIGNER QUALITY) ========== */
     .sg-widget {
       position: relative;
       width: 100%;
-      max-width: 440px;
-      border-radius: 24px;
-      padding: 18px 20px 16px;
+      max-width: 430px;
+      border-radius: 22px;
+      padding: 14px 18px 14px;
       text-align: center;
       user-select: none;
     }
-    .sg-title { font-size: 18px; font-weight: 900; margin-bottom: 10px; }
-    .sg-wheel-wrap { position: relative; width: 280px; height: 280px; margin: 0 auto 10px; }
+    .sg-title {
+      font-size: 17px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      display: inline-block;
+      padding: 4px 16px;
+      border-radius: 999px;
+    }
+    .sg-wheel-wrap { position: relative; width: 320px; height: 320px; margin: 4px auto 10px; }
     .sg-pointer {
       position: absolute;
-      top: -10px;
+      top: -12px;
       left: 50%;
       transform: translateX(-50%);
       width: 0;
       height: 0;
-      border-left: 14px solid transparent;
-      border-right: 14px solid transparent;
-      border-top: 26px solid #fde047;
-      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 28px solid #fde047;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.65));
       z-index: 5;
     }
-    canvas.sg-canvas { width: 280px; height: 280px; display: block; }
+    canvas.sg-canvas { width: 320px; height: 320px; display: block; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.45)); }
 
     .sg-gacha-box {
       width: 100%;
-      min-height: 220px;
+      min-height: 240px;
       border-radius: 18px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       margin-bottom: 10px;
       position: relative;
       overflow: hidden;
     }
-    .sg-capsule { font-size: 72px; transition: transform 0.2s ease; }
+    .sg-capsule { font-size: 74px; transition: transform 0.2s ease; }
     .sg-capsule.shaking { animation: sgShake 0.18s infinite; }
     @keyframes sgShake {
       0%, 100% { transform: rotate(-10deg) scale(1.06); }
       50% { transform: rotate(10deg) scale(1.12); }
     }
+    .sg-prize-img {
+      max-width: 120px;
+      max-height: 120px;
+      border-radius: 14px;
+      object-fit: cover;
+      margin-bottom: 8px;
+      border: 2px solid rgba(255,255,255,0.45);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    }
     .sg-rarity {
       display: inline-block;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 900;
       padding: 3px 12px;
       border-radius: 999px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
-    .rar-SSR { background: linear-gradient(90deg, #f59e0b, #ec4899, #8b5cf6); color: #fff; box-shadow: 0 0 14px rgba(236,72,153,0.7); }
+    .rar-SSR { background: linear-gradient(90deg, #f59e0b, #ec4899, #8b5cf6); color: #fff; box-shadow: 0 0 14px rgba(236,72,153,0.75); }
     .rar-SR { background: #f59e0b; color: #1c1917; }
     .rar-R { background: #38bdf8; color: #082f49; }
 
     .sg-result {
-      min-height: 46px;
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 16px;
+      min-height: 48px;
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 15.5px;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-direction: column;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
     }
     .sg-result.pop { animation: sgPop 0.45s ease; }
     @keyframes sgPop {
-      0% { transform: scale(0.85); }
-      55% { transform: scale(1.07); }
+      0% { transform: scale(0.86); }
+      55% { transform: scale(1.06); }
       100% { transform: scale(1); }
     }
-    .sg-credit { font-size: 10.5px; opacity: 0.68; margin-top: 6px; text-align: right; }
+    .sg-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 0 4px;
+    }
+    .sg-credit { opacity: 0.82; white-space: nowrap; }
     .confetti-p {
       position: absolute;
       width: 9px;
@@ -231,39 +286,80 @@
       100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(540deg); }
     }
 
+    /* Frame Mode: Frameless Transparent (Wheel + Title + Result ONLY!) */
+    .sg-frame-frameless {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 6px !important;
+    }
+    .sg-frame-frameless .sg-title {
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.28);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+    }
+    .sg-frame-frameless .sg-result {
+      background: rgba(15, 23, 42, 0.90) !important;
+      color: #fff !important;
+      border: 2px solid #f472b6 !important;
+    }
+    .sg-frame-frameless .sg-gacha-box {
+      background: rgba(15, 23, 42, 0.86) !important;
+      color: #fff !important;
+      border: 2.5px solid #fbbf24 !important;
+    }
+    .sg-frame-frameless .sg-meta-row {
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+    }
+
+    /* Frame Mode: Dark Glass */
+    .sg-frame-glass {
+      background: rgba(15, 23, 42, 0.80) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #f8fafc !important;
+    }
+    .sg-frame-glass .sg-result,
+    .sg-frame-glass .sg-gacha-box {
+      background: rgba(15, 23, 42, 0.85) !important;
+      color: #f8fafc !important;
+    }
+
     /* 4 Themes */
     .sg-theme-pastel {
-      background: linear-gradient(135deg, #fff1f5 0%, #f0f9ff 100%);
-      border: 4px solid #f472b6;
+      background: linear-gradient(135deg, #fff5f8 0%, #eff6ff 100%);
+      border: 3px solid #f472b6;
       color: #831843;
-      box-shadow: 0 12px 30px rgba(244, 114, 182, 0.35);
+      box-shadow: 0 12px 28px rgba(244, 114, 182, 0.30);
     }
-    .sg-theme-pastel .sg-result, .sg-theme-pastel .sg-gacha-box { background: rgba(255,255,255,0.85); border: 2px solid #fbcfe8; }
+    .sg-theme-pastel .sg-result, .sg-theme-pastel .sg-gacha-box { background: rgba(255,255,255,0.92); border: 2px solid #f9a8d4; }
+
+    .sg-theme-wafu {
+      background: linear-gradient(135deg, #450a0a 0%, #1c0a0a 100%);
+      border: 3px solid #f59e0b;
+      color: #fef3c7;
+      box-shadow: 0 12px 28px rgba(185, 28, 28, 0.45);
+    }
+    .sg-theme-wafu .sg-result, .sg-theme-wafu .sg-gacha-box { background: rgba(69, 10, 10, 0.92); border: 2px solid #f59e0b; color: #fef3c7; }
 
     .sg-theme-neon {
       background: rgba(2, 6, 23, 0.94);
-      border: 3px solid #22d3ee;
+      border: 2.5px solid #22d3ee;
       color: #e0f2fe;
-      box-shadow: 0 0 24px rgba(34, 211, 238, 0.4);
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.38);
     }
-    .sg-theme-neon .sg-result, .sg-theme-neon .sg-gacha-box { background: rgba(15,23,42,0.9); border: 2px solid #0891b2; }
+    .sg-theme-neon .sg-result, .sg-theme-neon .sg-gacha-box { background: rgba(15,23,42,0.92); border: 2px solid #06b6d4; }
 
     .sg-theme-rpg {
-      background: linear-gradient(180deg, #18181b 0%, #09090b 100%);
-      border: 4px solid #eab308;
+      background: linear-gradient(180deg, #1c1917 0%, #0c0a09 100%);
+      border: 3px solid #eab308;
       border-radius: 14px;
       color: #fef08a;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.7);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.7);
     }
-    .sg-theme-rpg .sg-result, .sg-theme-rpg .sg-gacha-box { background: #27272a; border: 2px solid #a16207; border-radius: 8px; }
-
-    .sg-theme-wafu {
-      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-      border: 4px solid #b91c1c;
-      color: #450a0a;
-      box-shadow: 0 12px 26px rgba(185, 28, 28, 0.25);
-    }
-    .sg-theme-wafu .sg-result, .sg-theme-wafu .sg-gacha-box { background: #fffdf7; border: 2px solid #d97706; }
+    .sg-theme-rpg .sg-result, .sg-theme-rpg .sg-gacha-box { background: #27272a; border: 2px solid #ca8a04; border-radius: 10px; }
 
     footer { margin-top: 20px; font-size: 11.5px; color: var(--muted); text-align: center; }
   </style>
@@ -274,37 +370,53 @@
   <div class="setup-shell">
     <header>
       <div class="badges">
-        <span class="badge badge-green">OBS背景透過＆わんコメ連動両対応</span>
-        <span class="badge">回転ルーレット＋SSRガチャ2モード内蔵</span>
-        <span class="badge badge-amber">無料Webデモ版（全4テーマプレビュー＆パステルOBS透過OK）</span>
+        <span class="badge badge-green">OBS枠なし背景透過＆わんコメ自動連動</span>
+        <span class="badge">v2.0｜回転ホイール＆新春SSRおみくじ・重複除外・天井対応</span>
+        <span class="badge badge-amber">Webプレビュー版（全4テーマ＆新春SSRおみくじ実機体験OK）</span>
       </div>
-      <h1>配信お題ルーレット＆ガチャ『StreamGacha』</h1>
-      <p>雑談お題・罰ゲーム・歌枠抽選・SSRおみくじガチャを、OBSの透過オーバーレイでそのまま回せる配信企画演出ツール</p>
+      <h1>配信お題ルーレット＆ガチャ v2『StreamGacha』</h1>
+      <p>盤面文字の自動正立＆枠なし円盤透過でOBS画面にそのまま溶け込む配信企画ツール。年末年始の「新春SSRおみくじ」も1クリックで即開始！</p>
     </header>
 
     <div class="grid-main">
       <!-- 左：ライブステージ -->
       <section class="card">
-        <h2>📺 配信プレビュー（背景透過イメージ）</h2>
+        <h2>
+          <span>📺 配信プレビュー</span>
+          <span class="sub-pill">全4テーマ・3フレーム自由切替</span>
+        </h2>
+
+        <div class="stage-bg-tabs">
+          <button type="button" class="bg-chip active" data-bg="checker">透過チェッカー</button>
+          <button type="button" class="bg-chip" data-bg="dark">ゲーム画面イメージ</button>
+          <button type="button" class="bg-chip" data-bg="pastel">雑談画面イメージ</button>
+        </div>
         <div class="stage-box" id="preview-stage"></div>
 
         <div class="btn-row">
-          <button type="button" class="btn btn-pink" id="btn-spin" data-testid="btn-spin" style="flex:1;font-size:15px;padding:12px;">🎰 ルーレット／ガチャを回す！</button>
-          <button type="button" class="btn btn-purple" id="btn-copy-obs">📋 OBS透過URLをコピー</button>
+          <button type="button" class="btn btn-pink" id="btn-spin" data-testid="btn-spin" style="flex:1;font-size:14.5px;padding:11px;">🎰 ルーレット／ガチャを回す！</button>
+          <button type="button" class="btn btn-ghost" id="btn-reset-pool" title="重複除外履歴をリセット">🔄 除外リセット</button>
         </div>
         <div class="btn-row">
-          <span style="font-size:12px;color:var(--muted);align-self:center;">1クリックプリセット：</span>
-          <button type="button" class="btn btn-ghost btn-sm" data-preset="talk">雑談お題</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-preset="gacha">SSRおみくじ</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-preset="game">ゲーム縛り</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-preset="song">歌枠抽選</button>
+          <button type="button" class="btn btn-purple" id="btn-copy-obs" style="flex:1;">📋 OBSブラウザソース用URLをコピー</button>
+          <button type="button" class="btn btn-ghost" id="btn-open-obs">別タブ透過確認</button>
+        </div>
+        <div class="btn-row">
+          <span style="font-size:11.5px;color:var(--muted);align-self:center;">即戦力プリセット：</span>
+          <button type="button" class="btn btn-amber btn-sm" data-preset="newyear">🎍 新春SSRおみくじ</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-preset="talk">🎡 雑談お題</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-preset="game">🔥 ゲーム縛り</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-preset="song">🎤 歌枠抽選</button>
         </div>
         <div class="toast" id="toast"></div>
 
         <div class="cta-box " id="free-cta-box">
-          <strong>🔓 完全版（先着3名モニター ¥500）で全4テーマ＆項目無制限・SSR確率設定を解放</strong>
-          <p style="margin:0 0 10px;color:#fef3c7;">無料お試し版は「パステルポップテーマ・最大6項目」まで体験可能。完全版では<strong>全4テーマ（パステル/ネオン/RPG/和風おみくじ）・クレジット削除・最大50項目＆重み付け確率・わんコメキーワード＆スパチャ自動起動</strong>がすべて解放されます。</p>
-          <a class="btn btn-amber btn-full" href="https://ruby-tools.booth.pm/items/9532715" target="_blank" rel="noopener noreferrer" id="btn-booth-pro">BOOTHで完全版を見る（¥500）→</a>
+          <strong>🔓 完全版（¥500）＆ 配信2大お得セット（¥800）で全機能解放</strong>
+          <p style="margin:0;color:#fef3c7;">プレビューでは全4テーマ＆新春SSRおみくじを自由に試せます。完全版では<strong>全4テーマOBS透過・クレジット削除・最大50項目＆確率重み・重複除外・天井SSR確定・カスタム景品画像＆SE・わんコメキーワード＆スパチャ自動起動</strong>が解放されます。</p>
+          <div class="cta-actions">
+            <a class="btn btn-amber" href="https://ruby-tools.booth.pm/items/9532715" target="_blank" rel="noopener noreferrer" id="btn-booth-pro" style="flex:1;">BOOTHで無料版DL / 完全版を見る →</a>
+            <a class="btn btn-pink" href="https://ruby-tools.booth.pm/items/9533826" target="_blank" rel="noopener noreferrer">200円お得セット（¥800）</a>
+          </div>
         </div>
       </section>
 
@@ -312,55 +424,87 @@
       <section class="card">
         <h2>🎨 デザイン＆抽選ルール設定</h2>
 
-        <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px;">デザインテーマ（4種）</div>
+        <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px;">デザインテーマ（全4種プレビュー自由）</div>
         <div class="theme-grid" id="theme-grid"></div>
 
         <div class="grid2">
-          <label class="field">演出モード
-            <select id="in-mode">
-              <option value="roulette">🎡 回転ルーレットモード</option>
-              <option value="gacha">🎁 SSRガチャ演出モード</option>
+          <label class="field">オーバーレイ枠スタイル
+            <select id="in-frame">
+              <option value="frameless" selected>枠なし円盤透過（OBS推奨）</option>
+              <option value="glass">半透明ダークグラス</option>
+              <option value="card">リッチカード</option>
             </select>
           </label>
-          <label class="field">効果音（Web Audio）
+          <label class="field">演出モード
+            <select id="in-mode">
+              <option value="roulette">🎡 回転ルーレット</option>
+              <option value="gacha">🎁 SSRおみくじガチャ</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid2">
+          <label class="field">タイトル
+            <input type="text" id="in-title" value="🎡 今日の雑談お題ルーレット" />
+          </label>
+          <label class="field">テスト実行リスナー名
+            <input type="text" id="in-caller" value="ルビィリスナー" placeholder="当選時に by 〇〇 表示" />
+          </label>
+        </div>
+
+        <label class="field">抽選項目（1行1項目｜完全版は「項目名 | 重み | SSR/SR/R」）
+          <textarea id="in-items"></textarea>
+        </label>
+
+        <div class="grid2">
+          <label class="field">天井SSR確定回数（完全版・0=なし）
+            <input type="number" id="in-pity" value="0" min="0" max="100" />
+          </label>
+          <label class="field">効果音
             <select id="in-sound">
-              <option value="on">効果音あり（標準）</option>
+              <option value="on">内蔵効果音あり</option>
               <option value="off">効果音なし</option>
             </select>
           </label>
         </div>
 
-        <label class="field">タイトル
-          <input type="text" id="in-title" value="🎡 今日の雑談お題ルーレット！" />
-        </label>
-
-        <label class="field">抽選項目（1行1項目｜完全版は「項目名 | 重み | SSR/SR/R」指定可）
-          <textarea id="in-items"></textarea>
+        <label class="check-row">
+          <input type="checkbox" id="in-norepeat" />
+          <span>1回当たったお題を重複除外する（完全版）</span>
         </label>
 
         <div class="grid2">
           <label class="field">わんコメ反応キーワード（完全版）
-            <input type="text" id="in-keywords" value="ガチャ,ルーレット" />
+            <input type="text" id="in-keywords" value="ガチャ,ルーレット,おみくじ" />
           </label>
-          <label class="field">スパチャ/ギフトで自動起動（完全版）
+          <label class="field">スパチャ自動起動（完全版）
             <select id="in-gift">
-              <option value="1">ON（スパチャで自動回転）</option>
+              <option value="1">ON（スパチャで回転）</option>
               <option value="0">OFF</option>
             </select>
+          </label>
+        </div>
+
+        <div class="grid2">
+          <label class="field">当選景品画像カスタム（完全版・任意）
+            <input type="file" id="in-prize-img" accept="image/*" style="font-size:11px;padding:5px;" />
+          </label>
+          <label class="field">当選SEカスタム（完全版・MP3/WAV）
+            <input type="file" id="in-custom-se" accept="audio/*" style="font-size:11px;padding:5px;" />
           </label>
         </div>
       </section>
     </div>
 
     <footer>
-      配信お題ルーレット＆ガチャ『StreamGacha』｜OBSブラウザソース＆わんコメ（OneComme）公式テンプレート仕様に対応・完全ローカル動作
+      配信お題ルーレット＆ガチャ v2.0『StreamGacha』｜配布本体は100%プログラム／CSS描画・外部CDN依存ゼロ・OBS Studio＆わんコメ非公式ツール（127.0.0.1推奨）
     </footer>
   </div>
 
   <script>
 /**
- * 配信お題ルーレット＆ガチャ (StreamGacha) - コアロジック (Browser & Node 共通)
- * 回転ルーレット＆SSRガチャ演出（OBS透過＆わんコメ連動両対応）
+ * StreamGacha v2.0 - Core Logic (Browser & Node shared)
+ * Roulette Wheel & New Year SSR Gacha overlay for OBS + OneComme
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -372,63 +516,72 @@
   'use strict';
 
   const THEMES = {
-    pastel: { id: 'pastel', name: 'パステルポップ', free: true, palette: ['#f472b6', '#c084fc', '#38bdf8', '#34d399', '#fbbf24', '#fb7185'] },
-    neon: { id: 'neon', name: 'ネオンサイバー', free: false, palette: ['#06b6d4', '#ec4899', '#8b5cf6', '#3b82f6', '#10b981', '#f43f5e'] },
-    rpg: { id: 'rpg', name: 'RPGトレジャー', free: false, palette: ['#dc2626', '#d97706', '#7c3aed', '#2563eb', '#059669', '#b45309'] },
-    wafu: { id: 'wafu', name: '和風おみくじ', free: false, palette: ['#b91c1c', '#d97706', '#047857', '#1d4ed8', '#7e22ce', '#be123c'] },
+    pastel: { id: 'pastel', name: 'パステルポップ', free: true, palette: ['#ec4899', '#8b5cf6', '#0ea5e9', '#10b981', '#f59e0b', '#f43f5e'] },
+    wafu: { id: 'wafu', name: '和風・新春おみくじ', free: false, palette: ['#b91c1c', '#d97706', '#047857', '#1d4ed8', '#7e22ce', '#9f1239'] },
+    neon: { id: 'neon', name: 'ネオンサイバー', free: false, palette: ['#0891b2', '#db2777', '#7c3aed', '#2563eb', '#059669', '#e11d48'] },
+    rpg: { id: 'rpg', name: 'RPGトレジャー', free: false, palette: ['#b91c1c', '#ca8a04', '#6d28d9', '#1d4ed8', '#047857', '#c2410c'] },
+  };
+
+  const FRAME_STYLES = {
+    frameless: { id: 'frameless', name: '枠なし円盤透過（OBS推奨）' },
+    glass: { id: 'glass', name: '半透明ダークグラス' },
+    card: { id: 'card', name: 'リッチカード' },
   };
 
   const PRESETS = {
-    talk: {
-      label: '雑談お題（8選）',
-      mode: 'roulette',
-      title: '🎡 今日の雑談お題ルーレット！',
+    newyear: {
+      label: '🎍 新春SSRおみくじ',
+      mode: 'gacha',
+      theme: 'wafu',
+      title: '🎍 新春SSRおみくじガチャ',
       items: [
-        { label: '最近ハマっていること', weight: 1, rarity: 'R' },
-        { label: '一番好きな食べ物トーク', weight: 1, rarity: 'R' },
-        { label: '黒歴史を1つ告白', weight: 1, rarity: 'SR' },
-        { label: 'リスナーへ全力の感謝', weight: 1, rarity: 'R' },
-        { label: '今すぐモノマネ披露！', weight: 1, rarity: 'SSR' },
-        { label: '今年のベストバイ紹介', weight: 1, rarity: 'R' },
-        { label: 'おすすめアニメ・ゲーム', weight: 1, rarity: 'R' },
-        { label: 'スクショタイム10秒✨', weight: 1, rarity: 'SR' },
+        { label: '【超大大吉】名前呼び＆全力応援', weight: 1, rarity: 'SSR' },
+        { label: '【大吉】リクエスト1つ優先採用', weight: 2, rarity: 'SR' },
+        { label: '【中吉】今年の抱負を語るタイム', weight: 3, rarity: 'SR' },
+        { label: '【吉】スクショタイム10秒✨', weight: 4, rarity: 'R' },
+        { label: '【小吉】水分補給してねタイム', weight: 4, rarity: 'R' },
+        { label: '【開運】推しへの感謝を一言！', weight: 3, rarity: 'R' },
       ],
     },
-    gacha: {
-      label: 'SSRおみくじガチャ',
-      mode: 'gacha',
-      title: '🎁 リスナー応援おみくじガチャ',
+    talk: {
+      label: '🎡 雑談お題（6選）',
+      mode: 'roulette',
+      theme: 'pastel',
+      title: '🎡 今日の雑談お題ルーレット',
       items: [
-        { label: '🌟【SSR】超大大吉！名前呼び＆全力応援セリフ', weight: 1, rarity: 'SSR' },
-        { label: '✨【SR】大吉！今日のラッキーアイテム発表', weight: 2, rarity: 'SR' },
-        { label: '💫【SR】中吉！リクエスト1つ優先採用', weight: 2, rarity: 'SR' },
-        { label: '🍀【R】吉！今日も配信に来てくれてありがとう', weight: 4, rarity: 'R' },
-        { label: '🎀【R】小吉！水分補給してねタイム', weight: 4, rarity: 'R' },
+        { label: '最近ハマってる事', weight: 1, rarity: 'R' },
+        { label: '好きな食べ物トーク', weight: 1, rarity: 'R' },
+        { label: '黒歴史を1つ告白', weight: 1, rarity: 'SR' },
+        { label: '今すぐモノマネ！', weight: 1, rarity: 'SSR' },
+        { label: '今年のベストバイ', weight: 1, rarity: 'R' },
+        { label: 'スクショ10秒✨', weight: 1, rarity: 'SR' },
       ],
     },
     game: {
-      label: 'ゲーム縛り・罰ゲーム',
+      label: '🔥 ゲーム縛り・罰',
       mode: 'roulette',
+      theme: 'rpg',
       title: '🔥 次の試合の縛りルーレット',
       items: [
         { label: '回復アイテム禁止', weight: 1, rarity: 'SR' },
-        { label: '英語禁止トーク（3分間）', weight: 1, rarity: 'SR' },
-        { label: '最強装備でガチ挑戦', weight: 1, rarity: 'R' },
-        { label: 'リスナー指定の武器を使う', weight: 1, rarity: 'SSR' },
-        { label: 'ノーダメージ目標チャレンジ', weight: 1, rarity: 'SR' },
-        { label: '通常プレイ（セーフ！）', weight: 2, rarity: 'R' },
+        { label: '英語禁止3分間', weight: 1, rarity: 'SR' },
+        { label: 'リスナー指定武器', weight: 1, rarity: 'SSR' },
+        { label: 'ノーダメ挑戦！', weight: 1, rarity: 'SR' },
+        { label: '最強装備でガチ', weight: 1, rarity: 'R' },
+        { label: '通常プレイ(安全)', weight: 2, rarity: 'R' },
       ],
     },
     song: {
-      label: '歌枠ジャンル抽選',
+      label: '🎤 歌枠抽選',
       mode: 'roulette',
+      theme: 'neon',
       title: '🎤 次の1曲ジャンル抽選！',
       items: [
         { label: 'ボカロ定番曲', weight: 1, rarity: 'R' },
-        { label: 'アニソン盛り上げ曲', weight: 1, rarity: 'R' },
-        { label: 'バラード・しっとり系', weight: 1, rarity: 'R' },
-        { label: '平成懐メロソング', weight: 1, rarity: 'SR' },
-        { label: 'リスナー即興リクエスト！', weight: 1, rarity: 'SSR' },
+        { label: 'アニソン盛り上げ', weight: 1, rarity: 'R' },
+        { label: 'しっとりバラード', weight: 1, rarity: 'R' },
+        { label: '平成懐メロ名曲', weight: 1, rarity: 'SR' },
+        { label: '即興リクエスト！', weight: 1, rarity: 'SSR' },
         { label: '初見チャレンジ曲', weight: 1, rarity: 'SR' },
       ],
     },
@@ -438,13 +591,14 @@
     const lines = String(raw || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
     const items = [];
     for (const line of lines) {
-      // 形式: ラベル | 重み(任意) | レア度(SSR/SR/R任意)
       const parts = line.split(/[|｜]/).map((p) => p.trim());
       const label = parts[0];
       if (!label) continue;
       const weight = isFullEdition && parts[1] ? Math.max(1, Math.min(100, Number(parts[1]) || 1)) : 1;
       const rarityRaw = (parts[2] || '').toUpperCase();
-      const rarity = ['SSR', 'SR', 'R'].includes(rarityRaw) ? rarityRaw : (/SSR|大吉|激レア/.test(label) ? 'SSR' : (/SR|レア/.test(label) ? 'SR' : 'R'));
+      const rarity = ['SSR', 'SR', 'R'].includes(rarityRaw)
+        ? rarityRaw
+        : (/SSR|大大吉|激レア/.test(label) ? 'SSR' : (/SR|大吉|中吉|レア/.test(label) ? 'SR' : 'R'));
       items.push({ label, weight, rarity });
     }
     const maxItems = isFullEdition ? 50 : 6;
@@ -455,16 +609,33 @@
     return (items || []).map((it) => `${it.label} | ${it.weight || 1} | ${it.rarity || 'R'}`).join('\n');
   }
 
-  function pickWeightedIndex(items, randVal) {
+  function pickWeightedIndex(items, randVal, options) {
     if (!items || !items.length) return -1;
-    const total = items.reduce((s, it) => s + Math.max(1, Number(it.weight) || 1), 0);
+    const opts = options || {};
+    const excluded = new Set(opts.excludedIndices || []);
+    const candidates = [];
+    for (let i = 0; i < items.length; i++) {
+      if (!excluded.has(i)) candidates.push({ idx: i, item: items[i] });
+    }
+    const pool = candidates.length ? candidates : items.map((item, idx) => ({ idx, item }));
+
+    // 天井（Pity）チェック: SSR確定
+    if (opts.forceSSR) {
+      const ssrs = pool.filter((c) => c.item.rarity === 'SSR');
+      if (ssrs.length) {
+        const pick = ssrs[Math.floor((typeof randVal === 'number' ? randVal : Math.random()) * ssrs.length)];
+        return pick.idx;
+      }
+    }
+
+    const total = pool.reduce((s, c) => s + Math.max(1, Number(c.item.weight) || 1), 0);
     const r = (typeof randVal === 'number' ? randVal : Math.random()) * total;
     let acc = 0;
-    for (let i = 0; i < items.length; i++) {
-      acc += Math.max(1, Number(items[i].weight) || 1);
-      if (r < acc) return i;
+    for (const c of pool) {
+      acc += Math.max(1, Number(c.item.weight) || 1);
+      if (r < acc) return c.idx;
     }
-    return items.length - 1;
+    return pool[pool.length - 1].idx;
   }
 
   function evaluateOneCommeTrigger(commentObj, keywordsRaw, giftTrigger, isFullEdition) {
@@ -477,8 +648,8 @@
     if (isGift && giftTrigger && isFullEdition) {
       return { trigger: true, author, isGift: true };
     }
-    const keywords = String(keywordsRaw || 'ガチャ,ルーレット').split(/[,、\s]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);
-    const activeKw = isFullEdition ? keywords : ['ガチャ', 'ルーレット'];
+    const keywords = String(keywordsRaw || 'ガチャ,ルーレット,おみくじ').split(/[,、\s]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);
+    const activeKw = isFullEdition ? keywords : ['ガチャ', 'ルーレット', 'おみくじ'];
     if (activeKw.some((kw) => text.includes(kw))) {
       return { trigger: true, author, isGift };
     }
@@ -508,6 +679,7 @@
 
   return {
     THEMES,
+    FRAME_STYLES,
     PRESETS,
     parseItemsText,
     formatItemsText,
@@ -524,219 +696,329 @@
     'use strict';
     const Core = window.StreamGachaCore;
     const IS_FULL = false;
+    const IS_WEB_DEMO = true;
+    const BOOTH_URL = 'https://ruby-tools.booth.pm/items/9532715';
     const $ = (id) => document.getElementById(id);
 
-    const qParams = new URLSearchParams(location.search);
-    const hParams = new URLSearchParams(location.hash.replace(/^#/, ''));
-    const isObs = qParams.get('obs') === '1' || hParams.get('obs') === '1';
-    const STORAGE_KEY = 'streamgacha_live_v1';
+    const params = new URLSearchParams(location.search);
+    const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const isObsMode = params.get('obs') === '1' || hashParams.get('obs') === '1';
 
-    let cfg = Core.decodeConfig(hParams.get('cfg')) || {
-      mode: 'roulette',
+    const decoded = Core.decodeConfig(hashParams.get('cfg'));
+    let state = Object.assign({
       theme: 'pastel',
+      frameStyle: 'frameless',
+      mode: 'roulette',
       title: Core.PRESETS.talk.title,
-      items: JSON.parse(JSON.stringify(Core.PRESETS.talk.items)).slice(0, IS_FULL ? 50 : 6),
-      keywords: 'ガチャ,ルーレット',
+      items: Core.PRESETS.talk.items.slice(),
+      keywords: 'ガチャ,ルーレット,おみくじ',
       giftTrigger: true,
       sound: true,
-    };
-    let angle = 0;
-    let spinning = false;
-    let lastResult = null;
-    let lastAuthor = '';
+      noRepeat: false,
+      pityCount: 0,
+      callerName: 'ルビィリスナー',
+    }, decoded || {});
 
-    function track(n, p) { if (typeof window.gtag === 'function') window.gtag('event', n, p || {}); }
+    let currentAngle = 0;
+    let spinning = false;
+    let excludedIndices = [];
+    let spinsSinceSSR = 0;
+    let customPrizeImgUrl = '';
+    let customSeUrl = '';
+    const STORAGE_KEY = 'streamgacha_live_v2';
+
+    function track(name, p) { if (typeof window.gtag === 'function') window.gtag('event', name, p || {}); }
+
+    function fallbackCopy(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+      }
+      return Promise.resolve(legacyCopy(text));
+    }
+    function legacyCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_e) {}
+      ta.remove();
+    }
 
     function playSound(kind) {
-      if (!cfg.sound) return;
+      if (!state.sound) return;
+      if ((kind === 'win' || kind === 'ssr') && customSeUrl && IS_FULL) {
+        try { const a = new Audio(customSeUrl); a.volume = 0.7; a.play().catch(() => {}); return; } catch (_e) {}
+      }
       try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        const ctx = new AC();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
         const now = ctx.currentTime;
-        const seq = kind === 'win' ? [523, 659, 784, 1046] : [440];
-        seq.forEach((f, i) => {
-          const osc = ctx.createOscillator();
+        const seq = kind === 'ssr' ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : (kind === 'win' ? [523.25, 659.25, 783.99] : [440]);
+        seq.forEach((f, idx) => {
+          const o = ctx.createOscillator();
           const g = ctx.createGain();
-          osc.type = kind === 'win' ? 'triangle' : 'sine';
-          osc.frequency.setValueAtTime(f, now + i * 0.07);
-          g.gain.setValueAtTime(0.08, now + i * 0.07);
-          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.16);
-          osc.connect(g); g.connect(ctx.destination);
-          osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.18);
+          o.type = kind === 'tick' ? 'sine' : 'triangle';
+          o.frequency.setValueAtTime(f, now + idx * 0.08);
+          g.gain.setValueAtTime(kind === 'tick' ? 0.04 : 0.09, now + idx * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.16);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now + idx * 0.08); o.stop(now + idx * 0.08 + 0.18);
         });
       } catch (_e) {}
     }
 
-    const mount = isObs ? $('obs-stage') : $('preview-stage');
-    if (isObs) document.body.classList.add('obs-mode');
-    const widget = document.createElement('div');
-    widget.className = 'sg-widget';
-    widget.id = 'sg-widget';
-    widget.innerHTML = `
-      <div class="sg-title" id="sg-title"></div>
-      <div class="sg-wheel-wrap" id="sg-wheel-wrap">
-        <div class="sg-pointer"></div>
-        <canvas class="sg-canvas" id="sg-canvas" width="560" height="560"></canvas>
-      </div>
-      <div class="sg-gacha-box hidden" id="sg-gacha-box">
-        <div class="sg-capsule" id="sg-capsule">🎁</div>
-        <div id="sg-gacha-msg" style="font-size:14px;font-weight:800;margin-top:6px;">ボタンを押してガチャを回そう！</div>
-      </div>
-      <div class="sg-result" id="sg-result">待機中…ボタンを押してスタート！</div>
-      <div class="sg-credit">${IS_FULL ? '' : 'StreamGacha Free'}</div>
-    `;
+    function buildWidget() {
+      const el = document.createElement('div');
+      el.className = 'sg-widget';
+      el.id = 'sg-widget';
+      const creditText = IS_FULL ? '' : (IS_WEB_DEMO ? 'WEB DEMO' : 'ruby-tools Free');
+      el.innerHTML = `
+        <div class="sg-title" id="sg-title"></div>
+        <div class="sg-wheel-wrap" id="sg-wheel-wrap">
+          <div class="sg-pointer"></div>
+          <canvas class="sg-canvas" id="sg-canvas" width="640" height="640"></canvas>
+        </div>
+        <div class="sg-gacha-box hidden" id="sg-gacha-box">
+          <img class="sg-prize-img hidden" id="sg-prize-img" alt="" />
+          <div class="sg-capsule" id="sg-capsule">🎁</div>
+          <div id="sg-gacha-sub" style="font-size:13px;font-weight:800;margin-top:6px;">ボタンを押して抽選スタート！</div>
+        </div>
+        <div class="sg-result" id="sg-result">ボタンを押して抽選スタート！</div>
+        <div class="sg-meta-row">
+          <span id="sg-status-left"></span>
+          <span class="sg-credit" id="sg-credit">${creditText}</span>
+        </div>
+      `;
+      return el;
+    }
+
+    const mount = isObsMode ? $('obs-stage') : $('preview-stage');
+    if (isObsMode) document.body.classList.add('obs-mode');
+    const widget = buildWidget();
     mount.appendChild(widget);
 
+    function activeItems() {
+      const list = state.items && state.items.length ? state.items : Core.PRESETS.talk.items;
+      return IS_FULL ? list.slice(0, 50) : list.slice(0, 6);
+    }
+
+    // v2 High-DPI Wheel Renderer with AUTOMATIC UPRIGHT LEFT-HALF TEXT & ZERO CLIPPING
     function drawWheel() {
       const canvas = $('sg-canvas');
+      if (!canvas) return;
       const ctx = canvas.getContext('2d');
       const W = canvas.width;
-      const cx = W / 2, cy = W / 2, r = W / 2 - 14;
+      const cx = W / 2;
+      const cy = W / 2;
+      const R = cx - 18;
       ctx.clearRect(0, 0, W, W);
 
-      const items = cfg.items && cfg.items.length ? cfg.items : [{ label: '項目を追加してください', weight: 1, rarity: 'R' }];
-      const themeSpec = Core.THEMES[cfg.theme] || Core.THEMES.pastel;
-      const slice = (Math.PI * 2) / items.length;
+      const items = activeItems();
+      const n = items.length;
+      const themeObj = Core.THEMES[state.theme] || Core.THEMES.pastel;
+      const arc = (Math.PI * 2) / n;
+      const excludedSet = new Set(excludedIndices);
 
-      for (let i = 0; i < items.length; i++) {
-        const start = angle + i * slice - Math.PI / 2;
-        const end = start + slice;
+      // Outer golden/neon bezel ring
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R + 8, 0, Math.PI * 2);
+      ctx.fillStyle = state.theme === 'wafu' || state.theme === 'rpg' ? '#f59e0b' : (state.theme === 'neon' ? '#22d3ee' : '#ffffff');
+      ctx.fill();
+      ctx.restore();
+
+      for (let i = 0; i < n; i++) {
+        const start = currentAngle + i * arc - Math.PI / 2;
+        const end = start + arc;
+        const isExcluded = IS_FULL && state.noRepeat && excludedSet.has(i);
+
         ctx.beginPath();
         ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, r, start, end);
+        ctx.arc(cx, cy, R, start, end);
         ctx.closePath();
-        ctx.fillStyle = themeSpec.palette[i % themeSpec.palette.length];
+        ctx.fillStyle = isExcluded ? '#334155' : themeObj.palette[i % themeObj.palette.length];
         ctx.fill();
-        ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(255,255,255,0.88)';
         ctx.stroke();
+
+        // Upright text calculation: normalize midAngle to [-PI, PI]
+        const mid = start + arc / 2;
+        const normCos = Math.cos(mid);
+        const flipLeft = normCos < 0;
 
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.rotate(start + slice / 2);
-        ctx.textAlign = 'right';
+        ctx.rotate(flipLeft ? mid + Math.PI : mid);
+        ctx.fillStyle = isExcluded ? 'rgba(255,255,255,0.4)' : '#ffffff';
+        ctx.shadowColor = 'rgba(0,0,0,0.65)';
+        ctx.shadowBlur = 5;
+
+        const maxLen = n <= 6 ? 11 : (n <= 10 ? 9 : 7);
+        const rawLabel = items[i].label;
+        const text = rawLabel.length > maxLen ? rawLabel.slice(0, maxLen - 1) + '…' : rawLabel;
+        const fontSize = n <= 6 ? 24 : (n <= 10 ? 20 : 16);
+        ctx.font = `900 ${fontSize}px -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif`;
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 22px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif';
-        ctx.shadowColor = 'rgba(0,0,0,0.45)';
-        ctx.shadowBlur = 4;
-        const txt = items[i].label.length > 9 ? items[i].label.slice(0, 8) + '…' : items[i].label;
-        ctx.fillText(txt, r - 22, 0);
+
+        if (flipLeft) {
+          ctx.textAlign = 'left';
+          ctx.fillText(text, -(R - 22), 0, R - 76);
+        } else {
+          ctx.textAlign = 'right';
+          ctx.fillText(text, R - 22, 0, R - 76);
+        }
         ctx.restore();
       }
 
-      // Center hub
+      // Center hub badge
       ctx.beginPath();
-      ctx.arc(cx, cy, 34, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
+      ctx.arc(cx, cy, 40, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
       ctx.fill();
-      ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 6;
+      ctx.strokeStyle = '#fde047';
       ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.font = '900 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('GO', cx, cy + 1);
+    }
+
+    function renderWidget() {
+      const themeId = (!IS_FULL && isObsMode && !Core.THEMES[state.theme]?.free) ? 'pastel' : state.theme;
+      widget.className = `sg-widget sg-theme-${themeId} sg-frame-${state.frameStyle}`;
+      $('sg-title').textContent = state.title;
+      const isGacha = state.mode === 'gacha';
+      $('sg-wheel-wrap').classList.toggle('hidden', isGacha);
+      $('sg-gacha-box').classList.toggle('hidden', !isGacha);
+      if (!isGacha) drawWheel();
+
+      const items = activeItems();
+      const rem = items.length - excludedIndices.length;
+      const statusParts = [];
+      if (IS_FULL && state.noRepeat) statusParts.push(`残り ${Math.max(0, rem)}/${items.length}件`);
+      if (IS_FULL && state.pityCount > 0) statusParts.push(`SSR天井 ${spinsSinceSSR}/${state.pityCount}`);
+      $('sg-status-left').textContent = statusParts.join(' ｜ ');
     }
 
     function spawnConfetti() {
-      const cols = ['#f472b6', '#fde047', '#38bdf8', '#34d399', '#c084fc', '#fb923c'];
-      for (let i = 0; i < 30; i++) {
+      const colors = ['#f472b6', '#fde047', '#38bdf8', '#34d399', '#c084fc', '#fb923c'];
+      for (let i = 0; i < 34; i++) {
         const p = document.createElement('div');
         p.className = 'confetti-p';
-        p.style.left = (25 + Math.random() * 50) + '%';
+        p.style.left = (15 + Math.random() * 70) + '%';
         p.style.top = '45%';
-        p.style.background = cols[i % cols.length];
+        p.style.background = colors[i % colors.length];
         p.style.setProperty('--dx', ((Math.random() - 0.5) * 320) + 'px');
-        p.style.setProperty('--dy', (-70 - Math.random() * 170) + 'px');
+        p.style.setProperty('--dy', (-60 - Math.random() * 170) + 'px');
         widget.appendChild(p);
         setTimeout(() => p.remove(), 1150);
       }
     }
 
-    function renderWidget() {
-      const themeId = (!IS_FULL && isObs && !Core.THEMES[cfg.theme]?.free) ? 'pastel' : cfg.theme;
-      widget.className = `sg-widget sg-theme-${themeId}`;
-      $('sg-title').textContent = cfg.title;
-      const isGacha = cfg.mode === 'gacha';
-      $('sg-wheel-wrap').classList.toggle('hidden', isGacha);
-      $('sg-gacha-box').classList.toggle('hidden', !isGacha);
-      if (!isGacha) drawWheel();
-      if (lastResult) {
-        $('sg-result').innerHTML = `<span class="sg-rarity rar-${lastResult.rarity || 'R'}">${lastResult.rarity || 'R'}</span><span>${escapeHtml(lastResult.label)}</span>` + (lastAuthor ? `<small style="font-size:11px;opacity:0.8;">by ${escapeHtml(lastAuthor)}</small>` : '');
+    function showWinResult(item, author) {
+      const resEl = $('sg-result');
+      resEl.classList.remove('pop');
+      void resEl.offsetWidth;
+      resEl.classList.add('pop');
+      const byText = author ? ` <span style="font-size:11.5px;opacity:0.85;font-weight:700;">by ${author}</span>` : '';
+      resEl.innerHTML = `<span class="sg-rarity rar-${item.rarity}">${item.rarity} 当選！</span><span>${item.label}${byText}</span>`;
+      if (state.mode === 'gacha') {
+        const pImg = $('sg-prize-img');
+        if (customPrizeImgUrl && IS_FULL) {
+          pImg.src = customPrizeImgUrl;
+          pImg.classList.remove('hidden');
+          $('sg-capsule').classList.add('hidden');
+        } else {
+          pImg.classList.add('hidden');
+          $('sg-capsule').classList.remove('hidden');
+          $('sg-capsule').textContent = item.rarity === 'SSR' ? '🌟' : (item.rarity === 'SR' ? '✨' : '🎊');
+        }
+        $('sg-gacha-sub').textContent = author ? `${author} さんが引きました！` : '当選おめでとう！';
       }
+      spawnConfetti();
+      playSound(item.rarity === 'SSR' ? 'ssr' : 'win');
+      renderWidget();
     }
 
-    function escapeHtml(s) {
-      return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
-    function triggerSpin(author, forcedIdx) {
-      if (spinning || !cfg.items || !cfg.items.length) return;
+    function runSpin(author) {
+      if (spinning) return;
+      const items = activeItems();
+      if (!items.length) return;
       spinning = true;
-      lastAuthor = author || '';
-      const winnerIdx = typeof forcedIdx === 'number' ? forcedIdx : Core.pickWeightedIndex(cfg.items);
-      const winner = cfg.items[winnerIdx];
 
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ cfg, spin: { winnerIdx, author: lastAuthor, ts: Date.now() } })); } catch (_e) {}
+      const useNoRepeat = IS_FULL && state.noRepeat;
+      if (useNoRepeat && excludedIndices.length >= items.length) excludedIndices = [];
+      const forceSSR = IS_FULL && state.pityCount > 0 && (spinsSinceSSR + 1 >= state.pityCount);
 
-      if (cfg.mode === 'gacha') {
+      const winnerIdx = Core.pickWeightedIndex(items, undefined, {
+        excludedIndices: useNoRepeat ? excludedIndices : [],
+        forceSSR,
+      });
+      const winner = items[winnerIdx];
+      if (useNoRepeat) excludedIndices.push(winnerIdx);
+      if (winner.rarity === 'SSR') spinsSinceSSR = 0; else spinsSinceSSR++;
+
+      if (state.mode === 'gacha') {
+        $('sg-prize-img').classList.add('hidden');
+        $('sg-capsule').classList.remove('hidden');
+        $('sg-capsule').textContent = state.theme === 'wafu' ? '🎍' : '🎁';
         $('sg-capsule').classList.add('shaking');
-        $('sg-gacha-msg').textContent = '✨ 抽選中…ドキドキ… ✨';
+        $('sg-gacha-sub').textContent = author ? `${author} さんが抽選中…` : '抽選中…';
+        $('sg-result').textContent = 'ドキドキ抽選中…';
         playSound('tick');
         setTimeout(() => {
           $('sg-capsule').classList.remove('shaking');
-          $('sg-capsule').textContent = winner.rarity === 'SSR' ? '👑' : (winner.rarity === 'SR' ? '✨' : '🎉');
-          $('sg-gacha-msg').textContent = winner.rarity === 'SSR' ? '🌈 激レア SSR 当選!!' : '🎉 結果が出ました！';
-          lastResult = winner;
           spinning = false;
-          renderWidget();
-          $('sg-result').classList.remove('pop'); void $('sg-result').offsetWidth; $('sg-result').classList.add('pop');
-          spawnConfetti();
-          playSound('win');
-        }, 900);
-        return;
-      }
+          showWinResult(winner, author);
+        }, 1250);
+      } else {
+        const n = items.length;
+        const arc = (Math.PI * 2) / n;
+        const targetOffset = (Math.PI * 2) - (winnerIdx * arc + arc / 2);
+        const startAngle = currentAngle;
+        const spins = 5 + Math.floor(Math.random() * 2);
+        const finalAngle = startAngle + spins * Math.PI * 2 + ((targetOffset - (startAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2));
+        const duration = 2600;
+        const t0 = performance.now();
+        $('sg-result').textContent = author ? `${author} さんの抽選中…` : 'ルーレット回転中…';
 
-      // Smooth roulette spin animation
-      const slice = (Math.PI * 2) / cfg.items.length;
-      const targetCenter = winnerIdx * slice + slice / 2;
-      const spins = 5 * Math.PI * 2;
-      const startAngle = angle;
-      const finalAngle = spins + (Math.PI * 2 - targetCenter);
-      const duration = 1600;
-      const startTs = performance.now();
-
-      function step(now) {
-        const t = Math.min(1, (now - startTs) / duration);
-        const ease = 1 - Math.pow(1 - t, 3);
-        angle = startAngle + (finalAngle - startAngle) * ease;
-        drawWheel();
-        if (t < 1) {
-          requestAnimationFrame(step);
-        } else {
-          angle = angle % (Math.PI * 2);
-          lastResult = winner;
-          spinning = false;
-          renderWidget();
-          $('sg-result').classList.remove('pop'); void $('sg-result').offsetWidth; $('sg-result').classList.add('pop');
-          spawnConfetti();
-          playSound('win');
+        function step(now) {
+          const p = Math.min(1, (now - t0) / duration);
+          const eased = 1 - Math.pow(1 - p, 4);
+          currentAngle = startAngle + (finalAngle - startAngle) * eased;
+          drawWheel();
+          if (p < 1) {
+            requestAnimationFrame(step);
+          } else {
+            spinning = false;
+            showWinResult(winner, author);
+          }
         }
+        requestAnimationFrame(step);
       }
-      playSound('tick');
-      requestAnimationFrame(step);
+
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ state, triggerTs: Date.now(), author })); } catch (_e) {}
     }
 
-    // Sync across OBS / setup tab
     window.addEventListener('storage', (ev) => {
       if (ev.key === STORAGE_KEY && ev.newValue) {
         try {
-          const d = JSON.parse(ev.newValue);
-          if (d.cfg) { cfg = d.cfg; renderWidget(); }
-          if (d.spin && isObs) triggerSpin(d.spin.author, d.spin.winnerIdx);
+          const parsed = JSON.parse(ev.newValue);
+          if (parsed && parsed.state) {
+            state = Object.assign(state, parsed.state);
+            renderWidget();
+            if (parsed.triggerTs) runSpin(parsed.author || '');
+          }
         } catch (_e) {}
       }
     });
 
-    // OneComme OneSDK hook
     if (window.OneSDK && typeof window.OneSDK.ready === 'function') {
       window.OneSDK.ready().then(() => {
         window.OneSDK.setup({ mode: 'diff' });
@@ -744,90 +1026,135 @@
           action: 'comments',
           callback: (comments) => {
             (comments || []).forEach((cm) => {
-              const ev = Core.evaluateOneCommeTrigger(cm, cfg.keywords, cfg.giftTrigger, IS_FULL);
-              if (ev.trigger) triggerSpin(ev.author);
+              const res = Core.evaluateOneCommeTrigger(cm, state.keywords, state.giftTrigger, IS_FULL);
+              if (res.trigger) runSpin(res.author);
             });
           },
         });
       }).catch(() => {});
     }
 
-    if (!isObs) {
-      function showToast(m) { $('toast').textContent = m; setTimeout(() => { if ($('toast').textContent === m) $('toast').textContent = ''; }, 3200); }
+    if (!isObsMode) {
+      function showToast(m) { $('toast').textContent = m; setTimeout(() => { if ($('toast').textContent === m) $('toast').textContent = ''; }, 3600); }
 
       function renderThemes() {
-        const w = $('theme-grid');
-        w.innerHTML = '';
+        const wrap = $('theme-grid');
+        wrap.innerHTML = '';
         Object.values(Core.THEMES).forEach((t) => {
           const b = document.createElement('button');
           b.type = 'button';
-          const locked = !IS_FULL && !t.free;
-          b.className = 'theme-btn' + (cfg.theme === t.id ? ' active' : '') + (locked ? ' locked' : '');
-          b.textContent = (locked ? '🔒 ' : '') + t.name;
+          b.className = 'theme-btn' + (state.theme === t.id ? ' active' : '');
           b.dataset.themeId = t.id;
+          const tagHtml = IS_FULL
+            ? '<span class="theme-tag free">解放済</span>'
+            : (t.free ? '<span class="theme-tag free">無料OBS可</span>' : '<span class="theme-tag pro">試用OK</span>');
+          b.innerHTML = `<span>${t.name}</span>${tagHtml}`;
           b.addEventListener('click', () => {
-            cfg.theme = t.id;
+            state.theme = t.id;
             renderThemes();
             renderWidget();
-            if (locked) showToast('プレビュー表示中（このテーマのOBS透過書き出しは完全版¥500で解放）');
+            if (!IS_FULL && !t.free) showToast('プレビュー切替OK！（このテーマのOBS透過書き出しは完全版¥500で解放）');
           });
-          w.appendChild(b);
+          wrap.appendChild(b);
         });
       }
 
-      const syncUi = () => {
-        $('in-mode').value = cfg.mode;
-        $('in-title').value = cfg.title;
-        $('in-items').value = Core.formatItemsText(cfg.items);
-        $('in-keywords').value = cfg.keywords;
-        $('in-gift').value = cfg.giftTrigger ? '1' : '0';
-        $('in-sound').value = cfg.sound ? 'on' : 'off';
-        renderThemes();
-        renderWidget();
-      };
-
-      const onInput = () => {
-        cfg.mode = $('in-mode').value;
-        cfg.title = $('in-title').value.trim() || 'ルーレット';
-        cfg.items = Core.parseItemsText($('in-items').value, IS_FULL);
-        cfg.keywords = $('in-keywords').value;
-        cfg.giftTrigger = $('in-gift').value === '1';
-        cfg.sound = $('in-sound').value === 'on';
-        renderWidget();
-      };
-
-      ['in-mode', 'in-title', 'in-items', 'in-keywords', 'in-gift', 'in-sound'].forEach((id) => $(id).addEventListener('input', onInput));
-
-      document.querySelectorAll('[data-preset]').forEach((b) => {
-        b.addEventListener('click', () => {
-          const p = Core.PRESETS[b.dataset.preset];
-          if (!p) return;
-          cfg.mode = p.mode;
-          cfg.title = p.title;
-          cfg.items = JSON.parse(JSON.stringify(p.items)).slice(0, IS_FULL ? 50 : 6);
-          lastResult = null;
-          $('sg-result').textContent = '待機中…ボタンを押してスタート！';
-          syncUi();
-          showToast(`プリセット「${p.label}」を読み込みました！`);
+      document.querySelectorAll('.bg-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.bg-chip').forEach((c) => c.classList.remove('active'));
+          btn.classList.add('active');
+          const st = $('preview-stage');
+          st.classList.remove('bg-dark-game', 'bg-pastel-room');
+          if (btn.dataset.bg === 'dark') st.classList.add('bg-dark-game');
+          if (btn.dataset.bg === 'pastel') st.classList.add('bg-pastel-room');
         });
       });
 
-      $('btn-spin').addEventListener('click', () => { track('streamgacha_spin', { mode: cfg.mode }); triggerSpin('テスト実行'); });
-      $('btn-copy-obs').addEventListener('click', async () => {
-        const exp = Object.assign({}, cfg);
+      function syncInputsToState() {
+        state.frameStyle = $('in-frame').value;
+        state.mode = $('in-mode').value;
+        state.sound = $('in-sound').value === 'on';
+        state.title = $('in-title').value.trim() || 'ルーレット';
+        state.callerName = $('in-caller').value.trim();
+        state.items = Core.parseItemsText($('in-items').value, IS_FULL);
+        state.pityCount = Math.max(0, Math.min(100, Number($('in-pity').value) || 0));
+        state.noRepeat = $('in-norepeat').checked;
+        state.keywords = $('in-keywords').value;
+        state.giftTrigger = $('in-gift').value === '1';
+        renderWidget();
+      }
+
+      function loadPreset(key) {
+        const p = Core.PRESETS[key];
+        if (!p) return;
+        state.mode = p.mode;
+        state.title = p.title;
+        if (p.theme) state.theme = p.theme;
+        state.items = p.items.slice();
+        excludedIndices = [];
+        $('in-mode').value = p.mode;
+        $('in-title').value = p.title;
+        $('in-items').value = Core.formatItemsText(p.items);
+        renderThemes();
+        renderWidget();
+      }
+
+      $('in-items').value = Core.formatItemsText(state.items);
+      ['in-frame', 'in-mode', 'in-sound', 'in-title', 'in-caller', 'in-items', 'in-pity', 'in-norepeat', 'in-keywords', 'in-gift'].forEach((id) => {
+        $(id).addEventListener('input', syncInputsToState);
+        $(id).addEventListener('change', syncInputsToState);
+      });
+
+      $('in-prize-img').addEventListener('change', (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        if (!IS_FULL) { showToast('カスタム景品画像は完全版（¥500）で有効になります'); return; }
+        customPrizeImgUrl = URL.createObjectURL(f);
+        showToast('カスタム景品画像をセットしました（SSRガチャ結果に表示）');
+      });
+      $('in-custom-se').addEventListener('change', (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        if (!IS_FULL) { showToast('カスタム効果音は完全版（¥500）で有効になります'); return; }
+        customSeUrl = URL.createObjectURL(f);
+        showToast('カスタム当選SEをセットしました');
+      });
+
+      document.querySelectorAll('[data-preset]').forEach((b) => {
+        b.addEventListener('click', () => loadPreset(b.dataset.preset));
+      });
+
+      $('btn-spin').addEventListener('click', () => { track('streamgacha_spin', { mode: state.mode }); runSpin(state.callerName || 'テスト実行'); });
+      $('btn-reset-pool').addEventListener('click', () => { excludedIndices = []; spinsSinceSSR = 0; renderWidget(); showToast('除外履歴・天井カウントをリセットしました'); });
+
+      function buildObsUrl() {
+        const exp = Object.assign({}, state);
         if (!IS_FULL && !Core.THEMES[exp.theme]?.free) exp.theme = 'pastel';
         const base = location.href.split('#')[0].split('?')[0];
-        const url = `${base}?obs=1#obs=1&cfg=${Core.encodeConfig(exp)}`;
-        track('streamgacha_copy_obs', { theme: cfg.theme });
-        try { await navigator.clipboard.writeText(url); } catch (_e) {}
-        showToast('OBSブラウザソース用URLをコピーしました！（幅480×高さ480推奨）');
-      });
+        return `${base}?obs=1#obs=1&cfg=${Core.encodeConfig(exp)}`;
+      }
+
+      if (IS_WEB_DEMO) {
+        $('btn-copy-obs').textContent = '🎁 BOOTHで無料お試し版（¥0）をDLしてOBSに導入 →';
+        $('btn-copy-obs').addEventListener('click', () => {
+          track('streamgacha_demo_to_booth_free', { theme: state.theme });
+          window.open(BOOTH_URL, '_blank', 'noopener');
+        });
+      } else {
+        $('btn-copy-obs').addEventListener('click', async () => {
+          const url = buildObsUrl();
+          track('streamgacha_copy_obs', { theme: state.theme });
+          await fallbackCopy(url);
+          showToast('OBSブラウザソース用URLをコピーしました！（幅520×高さ540推奨）');
+        });
+      }
+      $('btn-open-obs').addEventListener('click', () => window.open(buildObsUrl(), '_blank'));
       if ($('btn-booth-pro')) $('btn-booth-pro').addEventListener('click', () => track('streamgacha_pro_click'));
 
-      syncUi();
-    } else {
-      renderWidget();
+      renderThemes();
     }
+
+    renderWidget();
   })();
   </script>
 </body>

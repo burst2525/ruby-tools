@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ココフィルター工房｜TRPG雰囲気透過フィルター生成＆立ち絵1MB一括軽量化スタジオ</title>
-  <meta name="description" content="ココフォリアのスクリーンパネルに重ねる雨・霧・ホラー血痕・和風・サイバー等8種の透過PNGフィルターを自在生成＋重い立ち絵・背景を1MB以下へ一括WebP軽量化。" />
+  <title>ココフィルター工房 v2｜TRPG透過フィルター8種生成＆立ち絵1MB一括軽量化スタジオ</title>
+  <meta name="description" content="多層ぼかし・玉ボケ・質感描画の雰囲気透過PNGフィルター8種生成＋立ち絵の透過エッジ/白フチ比較プレビュー付き1MB以下一括軽量化。完全ローカル単体HTML。" />
   <script>
     if (location.protocol === 'https:') {
       window.dataLayer = window.dataLayer || [];
@@ -14,15 +14,15 @@
       s.src = 'https://www.googletagmanager.com/gtag/js?id=G-JGW872XRDG';
       document.head.appendChild(s);
       gtag('js', new Date());
-      gtag('config', 'G-JGW872XRDG', { page_title: 'ココフィルター工房 無料Webデモ版' });
+      gtag('config', 'G-JGW872XRDG', { page_title: 'ココフィルター工房 v2 無料Webデモ版' });
     }
   </script>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #0b1120;
-      --border: #334155;
+      --bg: #0b0e18;
+      --panel: #151b2e;
+      --panel-2: #0d1222;
+      --border: #283554;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -33,25 +33,27 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: radial-gradient(circle at 18% 0%, #172554 0%, #0b0e18 55%);
       color: var(--text);
       line-height: 1.55;
+      min-height: 100vh;
     }
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 48px; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 16px 16px 48px; }
     header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #312e81 100%);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 52%, #312e81 100%);
+      border: 1px solid rgba(56, 189, 248, 0.38);
       border-radius: 18px;
-      padding: 20px 24px;
+      padding: 18px 22px;
       margin-bottom: 16px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.38);
     }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-    .badge { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.14); }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+    .badge { font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.14); }
     .badge-green { background: #10b981; color: #022c22; }
     .badge-amber { background: #fde68a; color: #78350f; }
-    header h1 { margin: 0 0 4px; font-size: clamp(20px, 2.8vw, 26px); }
-    header p { margin: 0; font-size: 13px; color: #cbd5e1; }
+    header h1 { margin: 0 0 4px; font-size: clamp(19px, 2.6vw, 25px); }
+    header p { margin: 0; font-size: 12.5px; color: #cbd5e1; }
 
     .mode-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
     .mode-tab {
@@ -60,20 +62,21 @@
       color: var(--text);
       border-radius: 12px;
       padding: 12px 14px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
       text-align: left;
     }
-    .mode-tab.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+    .mode-tab.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.16); }
     .mode-tab span { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
     .panel-view { display: none; }
     .panel-view.active { display: block; }
 
     .grid-main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 16px; align-items: start; }
     @media (max-width: 900px) { .grid-main { grid-template-columns: 1fr; } }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-    .card h2 { margin: 0 0 12px; font-size: 15.5px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 15px; padding: 16px 18px; box-shadow: 0 10px 26px rgba(0,0,0,0.28); }
+    .card h2 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sub-pill { font-size: 11px; font-weight: 700; color: #cbd5e1; background: rgba(255,255,255,0.08); padding: 2px 9px; border-radius: 999px; }
 
     .canvas-stage {
       border-radius: 12px;
@@ -81,10 +84,10 @@
       overflow: hidden;
       background-color: #111827;
       background-image:
-        linear-gradient(45deg, #1f2937 25%, transparent 25%),
-        linear-gradient(-45deg, #1f2937 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #1f2937 75%),
-        linear-gradient(-45deg, transparent 75%, #1f2937 75%);
+        linear-gradient(45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1e293b 75%),
+        linear-gradient(-45deg, transparent 75%, #1e293b 75%);
       background-size: 20px 20px;
       background-position: 0 0, 0 10px, 10px -10px, -10px 0;
       text-align: center;
@@ -98,39 +101,46 @@
       color: var(--text);
       border-radius: 9px;
       padding: 8px 8px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
-      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
     }
-    .filter-btn.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.18); }
-    .filter-btn.locked { opacity: 0.65; }
+    .filter-btn.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.2); }
+    .ftag { font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; flex-shrink: 0; }
+    .ftag.free { background: rgba(16,185,129,0.22); color: #6ee7b7; }
+    .ftag.pro { background: rgba(251,191,36,0.2); color: #fde68a; }
 
     .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
     label.field, div.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 10px; min-width: 0; }
     select, input[type="number"] {
-      width: 100%; min-width: 0; font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px;
+      width: 100%; min-width: 0; font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px;
     }
     .btn {
       appearance: none;
       border: 1px solid transparent;
       border-radius: 10px;
-      padding: 9px 13px;
-      font-size: 13px;
+      padding: 9px 12px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       text-decoration: none;
+      white-space: nowrap;
     }
-    .btn-green { background: var(--green); color: #022c22; }
-    .btn-purple { background: var(--purple); color: #fff; }
-    .btn-amber { background: var(--amber); color: #1c1917; }
+    .btn-green { background: linear-gradient(135deg, #34d399, #10b981); color: #022c22; }
+    .btn-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; }
+    .btn-amber { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1c1917; }
+    .btn-pink { background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; }
     .btn-ghost { background: var(--panel-2); color: var(--text); border-color: var(--border); }
-    .btn-full { width: 100%; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
 
     .dropzone {
       display: block;
@@ -138,12 +148,49 @@
       border: 2px dashed #38bdf8;
       background: rgba(56, 189, 248, 0.08);
       border-radius: 12px;
-      padding: 26px 16px;
+      padding: 24px 16px;
       text-align: center;
       cursor: pointer;
     }
     .dropzone input[type="file"] { display: none; }
-    .comp-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* Alpha Edge & White-Halo Quality Inspector */
+    .edge-checker {
+      margin-top: 14px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .edge-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: 12.5px; font-weight: 800; }
+    .bg-chips { display: flex; gap: 6px; }
+    .bg-chip { border: 1px solid var(--border); background: var(--panel); color: #cbd5e1; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .bg-chip.active { border-color: var(--accent); color: #fff; background: rgba(56,189,248,0.22); }
+    .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 640px) { .compare-grid { grid-template-columns: 1fr; } }
+    .compare-pane {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .compare-pane.bg-checker {
+      background-color: #111827;
+      background-image: linear-gradient(45deg, #1f2937 25%, transparent 25%), linear-gradient(-45deg, #1f2937 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1f2937 75%), linear-gradient(-45deg, transparent 75%, #1f2937 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    .compare-pane.bg-black { background: #020617; }
+    .compare-pane.bg-white { background: #f8fafc; color: #0f172a; }
+    .compare-pane img { max-width: 100%; max-height: 210px; object-fit: contain; border-radius: 6px; }
+    .compare-cap { font-size: 11px; font-weight: 800; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(15,23,42,0.75); color: #e2e8f0; }
+
+    .comp-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
     .comp-row {
       display: flex;
       flex-wrap: wrap;
@@ -154,20 +201,21 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 14px;
-      font-size: 13px;
+      font-size: 12.5px;
     }
-    .pill-save { background: #10b981; color: #022c22; font-weight: 900; font-size: 11.5px; padding: 2px 8px; border-radius: 999px; }
+    .pill-save { background: #10b981; color: #022c22; font-weight: 900; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
 
     .toast { margin-top: 8px; font-size: 12px; color: #6ee7b7; min-height: 18px; font-weight: 700; }
     .cta-box {
-      margin-top: 14px;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(56, 189, 248, 0.16));
+      margin-top: 12px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(56, 189, 248, 0.16));
       border: 1.5px solid #f59e0b;
-      border-radius: 14px;
-      padding: 14px 16px;
-      font-size: 12.5px;
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 11.5px;
     }
-    .cta-box strong { display: block; color: #fde68a; font-size: 14px; margin-bottom: 4px; }
+    .cta-box strong { display: block; color: #fde68a; font-size: 13px; margin-bottom: 4px; }
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
     .hidden { display: none !important; }
     footer { margin-top: 20px; font-size: 11.5px; color: var(--muted); text-align: center; }
   </style>
@@ -176,22 +224,22 @@
   <div class="wrap">
     <header>
       <div class="badges">
-        <span class="badge badge-green">🔒 完全ローカル・立ち絵も背景も外部送信ゼロ</span>
-        <span class="badge">Mac / Win / iPad ブラウザ完結</span>
-        <span class="badge badge-amber">無料Webデモ版（全8種プレビュー＆雨/霧PNG＆個別軽量化）</span>
+        <span class="badge badge-green">完全ローカル・立ち絵＆背景の外部送信ゼロ</span>
+        <span class="badge">v2.0｜多層ぼかし＆玉ボケ透過フィルター＋透過エッジ比較圧縮</span>
+        <span class="badge badge-amber">Webプレビュー版（全8種プレビュー＆白フチ比較軽量化体験OK）</span>
       </div>
-      <h1>ココフィルター工房｜TRPG透過フィルター生成＆1MB一括軽量化スタジオ</h1>
-      <p>ココフォリアのスクリーンパネルに重ねる雨・霧・ホラー血痕・和風等8種の透過PNGフィルター生成と、重い立ち絵・背景の一括1MB以下軽量化をこれ1本で完結</p>
+      <h1>ココフィルター工房 v2｜TRPG透過フィルター生成＆1MB一括軽量化</h1>
+      <p>多層ぼかし・玉ボケ・ノイズ質感で仕上げた8種の透過PNGフィルター生成と、白フチ・ジャギを目視チェックしながら1MB以下へ圧縮する立ち絵軽量化を1本に統合。</p>
     </header>
 
     <div class="mode-tabs">
       <button type="button" class="mode-tab active" data-mtab="filter">
         🌧 ① 雰囲気透過フィルター生成（全8種）
-        <span>雨・霧・ホラー血痕・和風・サイバー等を透過PNG/一括ZIP生成</span>
+        <span>多層ぼかし・玉ボケ・質感描画の透過PNG＆全8種一括ZIP生成</span>
       </button>
       <button type="button" class="mode-tab" data-mtab="compress">
-        🪶 ② 立ち絵・背景 1MB以下 一括軽量化
-        <span>ココフォリア容量制限対策！複数画像を自動WebP/PNG圧縮</span>
+        🪶 ② 立ち絵・背景 1MB以下 一括軽量化＆白フチ検証
+        <span>透過エッジ劣化・白フチを黒/白背景で比較確認しながらWebP/PNG自動最適化</span>
       </button>
     </div>
 
@@ -199,13 +247,13 @@
     <div class="panel-view active" id="view-filter">
       <div class="grid-main">
         <section class="card">
-          <h2>🖼 リアルタイム合成プレビュー</h2>
+          <h2><span>🖼 リアルタイム合成プレビュー</span><span class="sub-pill" id="filter-desc-pill">斜め雨筋＋ボケ水滴</span></h2>
           <div class="canvas-stage">
             <canvas id="filter-canvas" width="1280" height="720"></canvas>
           </div>
           <div class="btn-row">
             <button type="button" class="btn btn-green" id="btn-dl-overlay" data-testid="btn-dl-overlay" style="flex:1;">⬇ 透過フィルターPNGを保存（背景なし）</button>
-            <button type="button" class="btn btn-purple" id="btn-dl-composite">🖼 背景合成済みPNGを保存</button>
+            <button type="button" class="btn btn-purple" id="btn-dl-composite">🖼 背景合成済みPNG</button>
             <button type="button" class="btn btn-amber" id="btn-dl-all-zip" data-testid="btn-dl-all-zip">📦 全8種一括ZIP</button>
           </div>
           <div class="toast" id="toast-filter"></div>
@@ -213,7 +261,7 @@
 
         <section class="card">
           <h2>🎨 エフェクト＆出力設定</h2>
-          <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px;">雰囲気フィルター（8種）</div>
+          <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px;">雰囲気フィルター（全8種プレビュー自由）</div>
           <div class="filter-grid" id="filter-grid"></div>
 
           <div class="grid2">
@@ -231,41 +279,44 @@
           </div>
 
           <div class="btn-row" style="margin-top:4px;margin-bottom:10px;">
-            <button type="button" class="btn btn-ghost" id="btn-reseed" style="flex:1;">🎲 雨・霧・粒子の配置を変える</button>
-            <button type="button" class="btn btn-ghost" id="btn-toggle-bg">プレビュー背景 ON/OFF</button>
+            <button type="button" class="btn btn-ghost" id="btn-reseed" style="flex:1;">🎲 配置ランダム変更</button>
+            <button type="button" class="btn btn-ghost" id="btn-toggle-bg">背景 ON/OFF</button>
           </div>
 
           <div class="field">
-            <span>確認用の背景画像を重ねて試す（任意）</span>
+            <span>手元の背景画像を重ねてプレビュー（任意）</span>
             <div style="display:flex;gap:6px;">
               <label class="btn btn-ghost" style="flex:1;cursor:pointer;">
                 📁 背景画像を選択
                 <input type="file" id="in-bg-img" accept="image/*" style="display:none;" />
               </label>
-              <button type="button" class="btn btn-ghost" id="btn-clear-bg">デフォルトに戻す</button>
+              <button type="button" class="btn btn-ghost" id="btn-clear-bg">見本に戻す</button>
             </div>
           </div>
 
           <div class="cta-box ">
-            <strong>🔓 完全版（先着3名モニター ¥500）で全8種＆一括ZIP解放</strong>
-            <p style="margin:0 0 10px;color:#fef3c7;">無料お試し版は「雨・霧の2種PNG保存＋画像1枚ずつ軽量化」が無制限で使えます。完全版では<strong>ホラー血痕・和風・セピア・サイバー・黄昏・雪の全8種解放＆全種一括ZIP＆複数画像の一括軽量化ZIP</strong>が使えます。</p>
-            <a class="btn btn-amber btn-full" href="https://ruby-tools.booth.pm/items/9533324" target="_blank" rel="noopener noreferrer" id="btn-booth-pro">BOOTHで完全版を見る（¥500）→</a>
+            <strong>🔓 完全版（¥500）＆ TRPG部屋づくり2大セット（¥800）</strong>
+            <p style="margin:0;color:#fef3c7;">プレビューでは全8種を自由に確認できます。完全版では<strong>ホラー血痕・和風・セピア・サイバー・黄昏・雪の全8種PNG解放＋全8種一括ZIP＋複数画像の一括軽量化ZIP</strong>が使えます。</p>
+            <div class="cta-actions">
+              <a class="btn btn-amber" href="https://ruby-tools.booth.pm/items/9533324" target="_blank" rel="noopener noreferrer" id="btn-booth-pro" style="flex:1;">BOOTHで無料版DL / 完全版を見る →</a>
+              <a class="btn btn-pink" href="https://ruby-tools.booth.pm/items/9534595" target="_blank" rel="noopener noreferrer">200円お得セット（¥800）</a>
+            </div>
           </div>
         </section>
       </div>
     </div>
 
-    <!-- VIEW 2: 一括軽量化 -->
+    <!-- VIEW 2: 一括軽量化＋白フチ・透過エッジ比較 -->
     <div class="panel-view" id="view-compress">
       <section class="card">
-        <h2>🪶 立ち絵・背景 1MB以下 一括軽量化（透過維持WebP / PNG）</h2>
+        <h2><span>🪶 立ち絵・背景 1MB以下 一括軽量化（透過維持WebP / PNG）</span><span class="sub-pill">外部サーバー送信ゼロ</span></h2>
         <label class="dropzone" id="drop-comp">
           <input type="file" id="file-comp" accept="image/*" multiple />
           <div style="font-size:15px;font-weight:800;margin-bottom:4px;">📁 立ち絵・背景画像をまとめてドラッグ＆ドロップ（複数枚OK）</div>
-          <div style="font-size:12.5px;color:var(--muted);">すべてブラウザ内で自動リサイズ＆1MB以下へ最適化（外部送信ゼロ）</div>
+          <div style="font-size:12px;color:var(--muted);">秘匿立ち絵も外部サイトへ送信せず手元で自動最適化・透過エッジ＆白フチをその場で目視チェック</div>
         </label>
 
-        <div class="grid2" style="margin-top:14px;">
+        <div class="grid2" style="margin-top:12px;">
           <label class="field">最大横幅リサイズ
             <select id="comp-maxw">
               <option value="1920">1920px（背景・HD推奨）</option>
@@ -277,23 +328,46 @@
           <label class="field">出力形式
             <select id="comp-format">
               <option value="image/webp" selected>WebP（透過維持＆最軽量・ココフォリア推奨）</option>
-              <option value="image/png">PNG（透過維持）</option>
+              <option value="image/png">PNG（透過維持・劣化なし）</option>
               <option value="image/jpeg">JPEG（背景用・超軽量）</option>
             </select>
           </label>
         </div>
 
         <div class="btn-row">
-          <button type="button" class="btn btn-ghost" id="btn-comp-sample" data-testid="btn-comp-sample">🧪 サンプル高解像度画像（2枚）で軽量化テスト</button>
+          <button type="button" class="btn btn-ghost" id="btn-comp-sample" data-testid="btn-comp-sample">🧪 サンプル透過立ち絵＆背景（2枚）で軽量化テスト</button>
           <button type="button" class="btn btn-amber" id="btn-comp-zip">📦 軽量化した全画像をまとめてZIP保存（完全版）</button>
         </div>
         <div class="toast" id="toast-comp"></div>
+
+        <!-- 透過エッジ劣化・白フチ目視比較パネル -->
+        <div class="edge-checker hidden" id="edge-checker">
+          <div class="edge-header">
+            <span>🔍 透過エッジ・白フチ＆画質比較プレビュー（クリックで対象切替）</span>
+            <div class="bg-chips">
+              <button type="button" class="bg-chip active" data-ebg="checker">透過チェッカー</button>
+              <button type="button" class="bg-chip" data-ebg="black">黒背景（白フチ確認）</button>
+              <button type="button" class="bg-chip" data-ebg="white">白背景（黒フチ確認）</button>
+            </div>
+          </div>
+          <div class="compare-grid">
+            <div class="compare-pane bg-checker" id="cmp-before-pane">
+              <img id="cmp-before-img" alt="圧縮前" />
+              <div class="compare-cap" id="cmp-before-cap">圧縮前</div>
+            </div>
+            <div class="compare-pane bg-checker" id="cmp-after-pane">
+              <img id="cmp-after-img" alt="圧縮後" />
+              <div class="compare-cap" id="cmp-after-cap">圧縮後</div>
+            </div>
+          </div>
+        </div>
+
         <div class="comp-list" id="comp-list"></div>
       </section>
     </div>
 
     <footer>
-      ココフィルター工房（CocoFilter Studio）｜非公式TRPG支援ツール・すべての画像処理はお使いのブラウザ内のみで完結します
+      ココフィルター工房 v2.0（非公式TRPG支援ツール）｜配布本体は100%プログラム／Canvas描画・外部CDN依存ゼロ・すべての画像処理はお使いのブラウザ内のみで完結します
     </footer>
   </div>
 
@@ -451,6 +525,8 @@
     'use strict';
     const Core = window.CocoFilterCore;
     const IS_FULL = false;
+    const IS_WEB_DEMO = true;
+    const BOOTH_URL = 'https://ruby-tools.booth.pm/items/9533324';
     const $ = (id) => document.getElementById(id);
 
     let activeFilter = 'rain';
@@ -458,12 +534,11 @@
     let seed = 42;
     let showPreviewBg = true;
     let customBgImg = null;
-    let compressedFiles = []; // { name, origSize, newSize, blob, dataUrl }
+    let compressedFiles = [];
 
     function track(n, p) { if (typeof window.gtag === 'function') window.gtag('event', n, p || {}); }
-    function toast(id, msg) { $(id).textContent = msg; setTimeout(() => { if ($(id).textContent === msg) $(id).textContent = ''; }, 3400); }
+    function toast(id, msg) { $(id).textContent = msg; setTimeout(() => { if ($(id).textContent === msg) $(id).textContent = ''; }, 3600); }
 
-    // Mode tabs
     document.querySelectorAll('.mode-tab').forEach((b) => {
       b.addEventListener('click', () => {
         document.querySelectorAll('.mode-tab').forEach((x) => x.classList.toggle('active', x === b));
@@ -477,153 +552,330 @@
       Object.values(Core.FILTERS).forEach((f) => {
         const b = document.createElement('button');
         b.type = 'button';
-        const locked = !IS_FULL && !f.free;
-        b.className = 'filter-btn' + (activeFilter === f.id ? ' active' : '') + (locked ? ' locked' : '');
-        b.textContent = (locked ? '🔒 ' : '') + f.name;
+        b.className = 'filter-btn' + (activeFilter === f.id ? ' active' : '');
         b.dataset.filterId = f.id;
+        const tagHtml = IS_FULL
+          ? '<span class="ftag free">解放</span>'
+          : (f.free ? '<span class="ftag free">無料保存</span>' : '<span class="ftag pro">試用OK</span>');
+        b.innerHTML = `<span>${f.name}</span>${tagHtml}`;
         b.addEventListener('click', () => {
           activeFilter = f.id;
           renderFilterButtons();
           renderPreview();
-          if (locked) toast('toast-filter', 'プレビュー表示中（このフィルターのPNG保存は完全版¥500で解放されます）');
+          if (!IS_FULL && !f.free) toast('toast-filter', 'プレビュー切替OK！（このフィルターのPNG保存は完全版¥500で解放）');
         });
         grid.appendChild(b);
       });
     }
 
+    // Designer-grade atmospheric TRPG room scene (replaces simple boxes!)
     function drawDefaultScene(ctx, W, H) {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#1e293b');
-      g.addColorStop(0.55, '#334155');
-      g.addColorStop(1, '#0f172a');
-      ctx.fillStyle = g;
+      // Rich twilight manor study / gothic hall backdrop
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#0c1226');
+      sky.addColorStop(0.48, '#1b2644');
+      sky.addColorStop(0.76, '#1f1e33');
+      sky.addColorStop(1, '#0d0c16');
+      ctx.fillStyle = sky;
       ctx.fillRect(0, 0, W, H);
-      // Stylized moon & city silhouette for crisp filter preview
-      ctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
-      ctx.beginPath(); ctx.arc(W * 0.78, H * 0.24, Math.min(W, H) * 0.09, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#090d16';
-      const blds = [0.06, 0.14, 0.24, 0.36, 0.48, 0.62, 0.74, 0.86];
-      blds.forEach((x, idx) => {
-        const bw = W * 0.11;
-        const bh = H * (0.28 + ((idx * 37) % 24) / 100);
-        ctx.fillRect(W * x, H - bh, bw, bh);
-      });
+
+      // Soft distant misty mountain ridges
+      ctx.fillStyle = '#131a30';
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.68);
+      ctx.quadraticCurveTo(W * 0.22, H * 0.50, W * 0.45, H * 0.62);
+      ctx.quadraticCurveTo(W * 0.72, H * 0.46, W, H * 0.64);
+      ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+      ctx.fill();
+
+      // Atmospheric moon halo & arched window light beam
+      const mx = W * 0.72, my = H * 0.28;
+      const halo = ctx.createRadialGradient(mx, my, W * 0.02, mx, my, W * 0.34);
+      halo.addColorStop(0, 'rgba(224, 242, 254, 0.92)');
+      halo.addColorStop(0.16, 'rgba(186, 230, 253, 0.42)');
+      halo.addColorStop(0.5, 'rgba(99, 102, 241, 0.14)');
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, W, H);
+
+      // Gothic arched window silhouette on left & right edges
+      ctx.fillStyle = 'rgba(8, 10, 20, 0.78)';
+      ctx.fillRect(0, 0, W * 0.14, H);
+      ctx.fillRect(W * 0.86, 0, W * 0.14, H);
+      ctx.fillRect(0, H * 0.76, W, H * 0.24);
+
+      // Warm study lantern glow on lower-left desk
+      const lx = W * 0.24, ly = H * 0.73;
+      const lantern = ctx.createRadialGradient(lx, ly, 4, lx, ly, W * 0.24);
+      lantern.addColorStop(0, 'rgba(254, 215, 170, 0.92)');
+      lantern.addColorStop(0.22, 'rgba(249, 115, 22, 0.42)');
+      lantern.addColorStop(0.6, 'rgba(180, 83, 9, 0.12)');
+      lantern.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = lantern;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle floating dust motes in window light
+      const r0 = Core.mulberry32(777);
+      for (let i = 0; i < 36; i++) {
+        const px = r0() * W;
+        const py = r0() * H;
+        const pr = (1 + r0() * 3) * (W / 1280);
+        ctx.fillStyle = `rgba(226, 232, 240, ${0.15 + r0() * 0.25})`;
+        ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+      }
     }
 
+    // v2 DESIGNER-GRADE MULTI-LAYER PROCEDURAL FILTER RENDERER
     function drawFilterEffect(ctx, filterId, W, H, alpha, rngSeed) {
       const rand = Core.mulberry32(rngSeed);
+      const scale = W / 1280;
       ctx.save();
 
       if (filterId === 'rain') {
-        ctx.fillStyle = `rgba(15, 35, 70, ${0.28 * alpha})`;
+        // 1. Atmospheric indigo rain veil + lower street mist
+        const veil = ctx.createLinearGradient(0, 0, 0, H);
+        veil.addColorStop(0, `rgba(12, 26, 56, ${0.34 * alpha})`);
+        veil.addColorStop(0.65, `rgba(18, 38, 72, ${0.18 * alpha})`);
+        veil.addColorStop(1, `rgba(148, 197, 255, ${0.28 * alpha})`);
+        ctx.fillStyle = veil;
         ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = `rgba(186, 230, 253, ${0.58 * alpha})`;
-        ctx.lineCap = 'round';
-        const count = Math.round(240 * alpha);
-        for (let i = 0; i < count; i++) {
+
+        // 2. Soft blurred distant rain streaks
+        for (let i = 0; i < Math.round(140 * alpha); i++) {
           const x = rand() * W;
           const y = rand() * H;
-          const len = (24 + rand() * 55) * (W / 1280);
-          ctx.lineWidth = (1 + rand() * 1.8) * (W / 1280);
-          ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.lineTo(x - len * 0.22, y + len);
-          ctx.stroke();
+          const len = (26 + rand() * 48) * scale;
+          const dx = -len * 0.24;
+          const g = ctx.createLinearGradient(x, y, x + dx, y + len);
+          g.addColorStop(0, 'rgba(186, 230, 253, 0)');
+          g.addColorStop(0.65, `rgba(186, 230, 253, ${(0.18 + rand() * 0.16) * alpha})`);
+          g.addColorStop(1, 'rgba(224, 242, 254, 0)');
+          ctx.strokeStyle = g;
+          ctx.lineWidth = (1.6 + rand() * 1.4) * scale;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx, y + len); ctx.stroke();
+        }
+
+        // 3. Crisp tapered foreground rain streaks
+        for (let i = 0; i < Math.round(110 * alpha); i++) {
+          const x = rand() * W;
+          const y = rand() * H;
+          const len = (50 + rand() * 90) * scale;
+          const dx = -len * 0.24;
+          const g = ctx.createLinearGradient(x, y, x + dx, y + len);
+          g.addColorStop(0, 'rgba(224, 242, 254, 0)');
+          g.addColorStop(0.75, `rgba(224, 242, 254, ${(0.42 + rand() * 0.34) * alpha})`);
+          g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.strokeStyle = g;
+          ctx.lineWidth = (1.2 + rand() * 1.6) * scale;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx, y + len); ctx.stroke();
+        }
+
+        // 4. Out-of-focus lens raindrop bokeh beads
+        for (let i = 0; i < 22; i++) {
+          const bx = rand() * W;
+          const by = rand() * H;
+          const br = (10 + rand() * 26) * scale;
+          const bg = ctx.createRadialGradient(bx - br * 0.2, by - br * 0.2, 1, bx, by, br);
+          bg.addColorStop(0, `rgba(224, 242, 254, ${0.32 * alpha})`);
+          bg.addColorStop(0.6, `rgba(125, 211, 252, ${0.14 * alpha})`);
+          bg.addColorStop(1, 'rgba(125, 211, 252, 0)');
+          ctx.fillStyle = bg;
+          ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
         }
       } else if (filterId === 'mist') {
-        const bg = ctx.createLinearGradient(0, H * 0.25, 0, H);
-        bg.addColorStop(0, 'rgba(226, 232, 240, 0)');
-        bg.addColorStop(1, `rgba(226, 232, 240, ${0.65 * alpha})`);
+        // Multi-layered theatrical ground mist & edge vignette
+        const bg = ctx.createLinearGradient(0, H * 0.15, 0, H);
+        bg.addColorStop(0, 'rgba(203, 213, 225, 0)');
+        bg.addColorStop(0.55, `rgba(203, 213, 225, ${0.22 * alpha})`);
+        bg.addColorStop(1, `rgba(226, 232, 240, ${0.68 * alpha})`);
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, W, H);
-        for (let i = 0; i < 28; i++) {
+
+        for (let i = 0; i < 54; i++) {
           const cx = rand() * W;
-          const cy = H * (0.45 + rand() * 0.55);
-          const rad = (110 + rand() * 220) * (W / 1280);
-          const rg = ctx.createRadialGradient(cx, cy, 10, cx, cy, rad);
-          rg.addColorStop(0, `rgba(241, 245, 249, ${0.26 * alpha})`);
+          const cy = H * (0.35 + rand() * 0.68);
+          const rad = (130 + rand() * 260) * scale;
+          const rg = ctx.createRadialGradient(cx, cy, rad * 0.08, cx, cy, rad);
+          rg.addColorStop(0, `rgba(241, 245, 249, ${(0.12 + rand() * 0.14) * alpha})`);
+          rg.addColorStop(0.55, `rgba(203, 213, 225, ${0.07 * alpha})`);
           rg.addColorStop(1, 'rgba(241, 245, 249, 0)');
           ctx.fillStyle = rg;
           ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
         }
       } else if (filterId === 'horror') {
-        const vg = ctx.createRadialGradient(W / 2, H / 2, W * 0.22, W / 2, H / 2, W * 0.68);
+        // Deep organic crimson-black vignette + multi-drop splatters & veins
+        const vg = ctx.createRadialGradient(W / 2, H / 2, W * 0.2, W / 2, H / 2, W * 0.66);
         vg.addColorStop(0, 'rgba(0,0,0,0)');
-        vg.addColorStop(0.65, `rgba(69, 10, 10, ${0.42 * alpha})`);
-        vg.addColorStop(1, `rgba(10, 0, 0, ${0.88 * alpha})`);
+        vg.addColorStop(0.58, `rgba(69, 10, 10, ${0.44 * alpha})`);
+        vg.addColorStop(1, `rgba(8, 0, 2, ${0.92 * alpha})`);
         ctx.fillStyle = vg;
         ctx.fillRect(0, 0, W, H);
-        for (let i = 0; i < 42; i++) {
-          const edge = rand() < 0.5 ? (rand() < 0.5 ? rand() * W * 0.2 : W - rand() * W * 0.2) : rand() * W;
-          const y = rand() < 0.5 ? rand() * H * 0.22 : H - rand() * H * 0.22;
-          const r = (6 + rand() * 28) * (W / 1280);
-          ctx.fillStyle = `rgba(185, 28, 28, ${(0.4 + rand() * 0.45) * alpha})`;
-          ctx.beginPath(); ctx.arc(edge, y, r, 0, Math.PI * 2); ctx.fill();
+
+        // Organic splatter clusters around edges (never plain circles!)
+        for (let i = 0; i < 18; i++) {
+          const side = i % 4;
+          const cx = side === 0 ? rand() * W * 0.22 : (side === 1 ? W - rand() * W * 0.22 : rand() * W);
+          const cy = side === 2 ? rand() * H * 0.22 : (side === 3 ? H - rand() * H * 0.22 : rand() * H);
+          const baseR = (10 + rand() * 24) * scale;
+          // Soft crimson stain aura
+          const sg = ctx.createRadialGradient(cx, cy, 2, cx, cy, baseR * 2.4);
+          sg.addColorStop(0, `rgba(153, 27, 27, ${0.58 * alpha})`);
+          sg.addColorStop(0.55, `rgba(127, 29, 29, ${0.26 * alpha})`);
+          sg.addColorStop(1, 'rgba(127, 29, 29, 0)');
+          ctx.fillStyle = sg;
+          ctx.beginPath(); ctx.arc(cx, cy, baseR * 2.4, 0, Math.PI * 2); ctx.fill();
+          // Fine satellite droplets + drip streak
+          for (let d = 0; d < 9; d++) {
+            const ang = rand() * Math.PI * 2;
+            const dist = baseR * (0.4 + rand() * 1.9);
+            const dr = (1.5 + rand() * 5) * scale;
+            ctx.fillStyle = `rgba(185, 28, 28, ${(0.45 + rand() * 0.4) * alpha})`;
+            ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist, dr, 0, Math.PI * 2); ctx.fill();
+          }
+          // Vertical blood drip
+          const dripLen = (28 + rand() * 75) * scale;
+          const dg = ctx.createLinearGradient(cx, cy, cx, cy + dripLen);
+          dg.addColorStop(0, `rgba(153, 27, 27, ${0.65 * alpha})`);
+          dg.addColorStop(1, 'rgba(153, 27, 27, 0)');
+          ctx.strokeStyle = dg;
+          ctx.lineWidth = (2 + rand() * 3.5) * scale;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + dripLen); ctx.stroke();
         }
       } else if (filterId === 'wafu') {
-        const b = Math.round(W * 0.025);
+        // Warm Japanese kasumi mist bands + crimson/gold ornamental frame + polygonal shimmering gold foil
+        const kasumi1 = ctx.createLinearGradient(0, 0, W * 0.5, 0);
+        kasumi1.addColorStop(0, `rgba(254, 243, 199, ${0.24 * alpha})`);
+        kasumi1.addColorStop(1, 'rgba(254, 243, 199, 0)');
+        ctx.fillStyle = kasumi1;
+        ctx.fillRect(0, H * 0.08, W * 0.55, H * 0.14);
+
+        const b = Math.round(W * 0.024);
         ctx.strokeStyle = `rgba(185, 28, 28, ${0.85 * alpha})`;
-        ctx.lineWidth = Math.max(4, b * 0.45);
+        ctx.lineWidth = Math.max(4, b * 0.42);
         ctx.strokeRect(b, b, W - b * 2, H - b * 2);
-        ctx.strokeStyle = `rgba(217, 119, 6, ${0.9 * alpha})`;
-        ctx.lineWidth = Math.max(2, b * 0.18);
-        ctx.strokeRect(b + 12, b + 12, W - (b + 12) * 2, H - (b + 12) * 2);
-        for (let i = 0; i < 55; i++) {
+        ctx.strokeStyle = `rgba(245, 158, 11, ${0.9 * alpha})`;
+        ctx.lineWidth = Math.max(2, b * 0.16);
+        ctx.strokeRect(b + 12 * scale, b + 12 * scale, W - (b + 12 * scale) * 2, H - (b + 12 * scale) * 2);
+
+        // Varied polygonal gold leaf flakes + soft warm glow
+        for (let i = 0; i < 68; i++) {
+          const gx = rand() * W;
+          const gy = rand() * H;
+          const s = (5 + rand() * 14) * scale;
           ctx.save();
-          ctx.translate(rand() * W, rand() * H);
-          ctx.rotate(rand() * Math.PI);
-          const s = (6 + rand() * 14) * (W / 1280);
-          ctx.fillStyle = `rgba(251, 191, 36, ${(0.35 + rand() * 0.5) * alpha})`;
-          ctx.fillRect(-s / 2, -s / 2, s, s * 0.7);
+          ctx.translate(gx, gy);
+          ctx.rotate(rand() * Math.PI * 2);
+          ctx.fillStyle = `rgba(253, 224, 71, ${(0.35 + rand() * 0.55) * alpha})`;
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.5, -s * 0.35);
+          ctx.lineTo(s * 0.45, -s * 0.5);
+          ctx.lineTo(s * 0.55, s * 0.3);
+          ctx.lineTo(-s * 0.35, s * 0.45);
+          ctx.closePath();
+          ctx.fill();
           ctx.restore();
         }
       } else if (filterId === 'sepia') {
-        ctx.fillStyle = `rgba(146, 64, 14, ${0.34 * alpha})`;
+        // Warm nostalgic film wash + corner light leak + fine film grain + soft vignette
+        ctx.fillStyle = `rgba(146, 64, 14, ${0.30 * alpha})`;
         ctx.fillRect(0, 0, W, H);
-        const vg = ctx.createRadialGradient(W / 2, H / 2, W * 0.28, W / 2, H / 2, W * 0.7);
+        const leak = ctx.createRadialGradient(W * 0.08, H * 0.12, 10, W * 0.08, H * 0.12, W * 0.45);
+        leak.addColorStop(0, `rgba(251, 146, 60, ${0.36 * alpha})`);
+        leak.addColorStop(1, 'rgba(251, 146, 60, 0)');
+        ctx.fillStyle = leak;
+        ctx.fillRect(0, 0, W, H);
+        const vg = ctx.createRadialGradient(W / 2, H / 2, W * 0.25, W / 2, H / 2, W * 0.72);
         vg.addColorStop(0, 'rgba(0,0,0,0)');
-        vg.addColorStop(1, `rgba(41, 21, 5, ${0.65 * alpha})`);
+        vg.addColorStop(1, `rgba(38, 18, 4, ${0.68 * alpha})`);
         ctx.fillStyle = vg;
         ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = `rgba(254, 243, 199, ${0.22 * alpha})`;
-        for (let i = 0; i < 12; i++) {
+        for (let i = 0; i < 420; i++) {
+          ctx.fillStyle = `rgba(254, 243, 199, ${(0.08 + rand() * 0.16) * alpha})`;
+          ctx.fillRect(rand() * W, rand() * H, 2 * scale, 2 * scale);
+        }
+        for (let i = 0; i < 8; i++) {
           const x = rand() * W;
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+          ctx.strokeStyle = `rgba(254, 243, 199, ${0.18 * alpha})`;
+          ctx.lineWidth = 1.2 * scale;
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + (rand() - 0.5) * 6, H); ctx.stroke();
         }
       } else if (filterId === 'cyber') {
-        ctx.fillStyle = `rgba(6, 182, 212, ${0.12 * alpha})`;
+        // Dual cyan/magenta chromatic edge + subtle CRT scanlines + tactical HUD brackets & telemetry ticks
+        const edge = ctx.createLinearGradient(0, 0, W, H);
+        edge.addColorStop(0, `rgba(6, 182, 212, ${0.16 * alpha})`);
+        edge.addColorStop(0.5, 'rgba(0,0,0,0)');
+        edge.addColorStop(1, `rgba(236, 72, 153, ${0.16 * alpha})`);
+        ctx.fillStyle = edge;
         ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = `rgba(0, 0, 0, ${0.22 * alpha})`;
-        for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 2);
-        const m = 28 * (W / 1280);
-        const corner = 72 * (W / 1280);
+        ctx.fillStyle = `rgba(0, 0, 0, ${0.20 * alpha})`;
+        for (let y = 0; y < H; y += Math.max(4, Math.round(5 * scale))) ctx.fillRect(0, y, W, Math.max(1, Math.round(1.5 * scale)));
+        const m = 30 * scale, corner = 76 * scale;
+        ctx.shadowColor = '#22d3ee';
+        ctx.shadowBlur = 12 * scale;
         ctx.strokeStyle = `rgba(34, 211, 238, ${0.9 * alpha})`;
-        ctx.lineWidth = 4 * (W / 1280);
+        ctx.lineWidth = 3.5 * scale;
         [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(([x, y, dx, dy]) => {
           ctx.beginPath(); ctx.moveTo(x, y + dy * corner); ctx.lineTo(x, y); ctx.lineTo(x + dx * corner, y); ctx.stroke();
         });
+        // Telemetry scale ticks along top/bottom center
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = `rgba(34, 211, 238, ${0.55 * alpha})`;
+        for (let t = -8; t <= 8; t++) {
+          const tx = W / 2 + t * 24 * scale;
+          const th = (t % 4 === 0 ? 12 : 6) * scale;
+          ctx.fillRect(tx, m, 2 * scale, th);
+        }
       } else if (filterId === 'sunset') {
+        // Multi-stop dramatic dusk wash + sun flare bloom + sunlit bokeh motes
         const sg = ctx.createLinearGradient(0, 0, 0, H);
-        sg.addColorStop(0, `rgba(234, 88, 12, ${0.42 * alpha})`);
-        sg.addColorStop(0.55, `rgba(244, 63, 94, ${0.28 * alpha})`);
-        sg.addColorStop(1, `rgba(49, 46, 129, ${0.46 * alpha})`);
+        sg.addColorStop(0, `rgba(124, 45, 18, ${0.34 * alpha})`);
+        sg.addColorStop(0.45, `rgba(234, 88, 12, ${0.32 * alpha})`);
+        sg.addColorStop(0.78, `rgba(251, 191, 36, ${0.28 * alpha})`);
+        sg.addColorStop(1, `rgba(88, 28, 135, ${0.36 * alpha})`);
         ctx.fillStyle = sg;
         ctx.fillRect(0, 0, W, H);
+        const flare = ctx.createRadialGradient(W * 0.78, H * 0.25, 10, W * 0.78, H * 0.25, W * 0.45);
+        flare.addColorStop(0, `rgba(254, 240, 138, ${0.55 * alpha})`);
+        flare.addColorStop(0.35, `rgba(251, 146, 60, ${0.25 * alpha})`);
+        flare.addColorStop(1, 'rgba(251, 146, 60, 0)');
+        ctx.fillStyle = flare;
+        ctx.fillRect(0, 0, W, H);
+        for (let i = 0; i < 32; i++) {
+          const px = rand() * W, py = rand() * H, r = (6 + rand() * 20) * scale;
+          const pg = ctx.createRadialGradient(px, py, 1, px, py, r);
+          pg.addColorStop(0, `rgba(254, 240, 138, ${0.42 * alpha})`);
+          pg.addColorStop(1, 'rgba(251, 146, 60, 0)');
+          ctx.fillStyle = pg;
+          ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+        }
       } else if (filterId === 'snow') {
-        for (let i = 0; i < 110; i++) {
-          const x = rand() * W, y = rand() * H, r = (3 + rand() * 14) * (W / 1280);
-          const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
-          const isWarm = i % 4 === 0;
-          rg.addColorStop(0, isWarm ? `rgba(253, 224, 71, ${0.85 * alpha})` : `rgba(255, 255, 255, ${0.9 * alpha})`);
-          rg.addColorStop(1, 'rgba(255, 255, 255, 0)');
-          ctx.fillStyle = rg;
+        // 3-depth-layer ethereal bokeh snow & firefly light orbs
+        for (let i = 0; i < 24; i++) {
+          const x = rand() * W, y = rand() * H, r = (18 + rand() * 40) * scale;
+          const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+          g.addColorStop(0, `rgba(224, 242, 254, ${0.28 * alpha})`);
+          g.addColorStop(0.55, `rgba(186, 230, 253, ${0.12 * alpha})`);
+          g.addColorStop(1, 'rgba(186, 230, 253, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        }
+        for (let i = 0; i < 72; i++) {
+          const x = rand() * W, y = rand() * H, r = (3 + rand() * 10) * scale;
+          const warm = rand() < 0.28;
+          const g = ctx.createRadialGradient(x, y, 0.5, x, y, r);
+          g.addColorStop(0, warm ? `rgba(254, 240, 138, ${0.88 * alpha})` : `rgba(255, 255, 255, ${0.9 * alpha})`);
+          g.addColorStop(0.5, warm ? `rgba(251, 191, 36, ${0.35 * alpha})` : `rgba(224, 242, 254, ${0.35 * alpha})`);
+          g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = g;
           ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
         }
       }
+
       ctx.restore();
     }
 
-    function renderToCanvas(canvas, filterId, includeBg) {
+    function renderToCanvas(canvas, includeBg, addDemoWatermark) {
       const sz = Core.SIZES[$('in-size').value] || Core.SIZES.hd;
       canvas.width = sz.width;
       canvas.height = sz.height;
@@ -631,112 +883,179 @@
       ctx.clearRect(0, 0, sz.width, sz.height);
       if (includeBg) {
         if (customBgImg) {
-          const s = Math.max(sz.width / customBgImg.width, sz.height / customBgImg.height);
-          const dw = customBgImg.width * s, dh = customBgImg.height * s;
+          const sc = Math.max(sz.width / customBgImg.width, sz.height / customBgImg.height);
+          const dw = customBgImg.width * sc;
+          const dh = customBgImg.height * sc;
           ctx.drawImage(customBgImg, (sz.width - dw) / 2, (sz.height - dh) / 2, dw, dh);
         } else {
           drawDefaultScene(ctx, sz.width, sz.height);
         }
       }
-      drawFilterEffect(ctx, filterId, sz.width, sz.height, intensity, seed);
+      drawFilterEffect(ctx, activeFilter, sz.width, sz.height, intensity, seed);
+      if (addDemoWatermark) {
+        ctx.save();
+        ctx.translate(sz.width / 2, sz.height / 2);
+        ctx.rotate(-0.25);
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.font = `900 ${Math.round(sz.width * 0.055)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('WEB DEMO SAMPLE', 0, 0);
+        ctx.restore();
+      }
     }
 
     function renderPreview() {
-      renderToCanvas($('filter-canvas'), activeFilter, showPreviewBg);
+      const f = Core.FILTERS[activeFilter];
+      if (f && $('filter-desc-pill')) $('filter-desc-pill').textContent = f.desc;
+      renderToCanvas($('filter-canvas'), showPreviewBg, IS_WEB_DEMO);
     }
 
     $('in-intensity').addEventListener('input', () => {
       intensity = Number($('in-intensity').value) / 100;
-      $('lbl-int').textContent = Math.round(intensity * 100) + '%';
+      $('lbl-int').textContent = $('in-intensity').value + '%';
       renderPreview();
     });
     $('in-size').addEventListener('change', renderPreview);
-    $('btn-reseed').addEventListener('click', () => { seed = Math.floor(Math.random() * 100000); renderPreview(); });
+    $('btn-reseed').addEventListener('click', () => { seed = Math.floor(Math.random() * 99999); renderPreview(); });
     $('btn-toggle-bg').addEventListener('click', () => { showPreviewBg = !showPreviewBg; renderPreview(); });
-
     $('in-bg-img').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
-      const rd = new FileReader();
-      rd.onload = () => {
+      const reader = new FileReader();
+      reader.onload = () => {
         const img = new Image();
         img.onload = () => { customBgImg = img; showPreviewBg = true; renderPreview(); };
-        img.src = String(rd.result);
+        img.src = String(reader.result);
       };
-      rd.readAsDataURL(f);
+      reader.readAsDataURL(f);
       e.target.value = '';
     });
     $('btn-clear-bg').addEventListener('click', () => { customBgImg = null; showPreviewBg = true; renderPreview(); });
 
-    function downloadCanvas(includeBg) {
+    function downloadFilterPng(includeBg) {
       const f = Core.FILTERS[activeFilter];
-      if (!IS_FULL && !f.free) {
-        return toast('toast-filter', 'このフィルターのPNG保存は完全版（¥500）で解放されます。「雨」か「霧」でお試しください！');
+      if (!IS_FULL && !IS_WEB_DEMO && !f.free) {
+        toast('toast-filter', 'このフィルターの保存は完全版（¥500）で解放されます！「雨」「霧」でお試しください。');
+        return;
       }
       const off = document.createElement('canvas');
-      renderToCanvas(off, activeFilter, includeBg);
-      track('cocofilter_export', { filter: activeFilter, includeBg });
+      renderToCanvas(off, includeBg, IS_WEB_DEMO);
+      track('cocofilter_png_export', { filter: activeFilter, composite: includeBg });
       const a = document.createElement('a');
       a.href = off.toDataURL('image/png');
-      a.download = `cocofilter_${activeFilter}_${includeBg ? 'scene' : 'overlay'}.png`;
+      a.download = `cocofilter_${activeFilter}_${includeBg ? 'composite' : 'transparent'}.png`;
       a.click();
-      toast('toast-filter', `${f.name}（${includeBg ? '背景合成' : '透過フィルター'}）をPNG保存しました！`);
+      toast('toast-filter', IS_WEB_DEMO ? 'サンプルPNG（透かし入）を保存しました。透かしなし版はBOOTH¥0へ！' : (includeBg ? '背景合成済みPNGを保存しました！' : '純粋な透過PNGフィルターを保存しました！'));
     }
 
-    $('btn-dl-overlay').addEventListener('click', () => downloadCanvas(false));
-    $('btn-dl-composite').addEventListener('click', () => downloadCanvas(true));
+    $('btn-dl-overlay').addEventListener('click', () => downloadFilterPng(false));
+    $('btn-dl-composite').addEventListener('click', () => downloadFilterPng(true));
 
-    $('btn-dl-all-zip').addEventListener('click', () => {
-      if (!IS_FULL) return toast('toast-filter', '全8種フィルターの一括ZIP書き出しは完全版（¥500）で解放されます！');
-      const off = document.createElement('canvas');
-      const files = [];
-      Object.values(Core.FILTERS).forEach((f, idx) => {
-        renderToCanvas(off, f.id, false);
-        const bin = atob(off.toDataURL('image/png').split(',')[1]);
-        const bytes = new Uint8Array(bin.length);
-        for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
-        files.push({ name: `${String(idx + 1).padStart(2, '0')}_${f.id}_overlay.png`, data: bytes });
+    if (IS_WEB_DEMO) {
+      $('btn-dl-all-zip').textContent = '🎁 BOOTHで¥0版/完全版を見る →';
+      $('btn-dl-all-zip').addEventListener('click', () => { track('cocofilter_demo_to_booth'); window.open(BOOTH_URL, '_blank', 'noopener'); });
+    } else {
+      $('btn-dl-all-zip').addEventListener('click', () => {
+        if (!IS_FULL) {
+          toast('toast-filter', '全8種の一括ZIP生成は完全版（¥500）で解放されます！');
+          return;
+        }
+        const off = document.createElement('canvas');
+        const prev = activeFilter;
+        const files = [];
+        Object.values(Core.FILTERS).forEach((f, idx) => {
+          activeFilter = f.id;
+          renderToCanvas(off, false, false);
+          const b64 = off.toDataURL('image/png').split(',')[1];
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+          files.push({ name: `${String(idx + 1).padStart(2, '0')}_filter_${f.id}.png`, data: bytes });
+        });
+        activeFilter = prev;
+        const zipBytes = Core.buildZipBytes(files);
+        const blob = new Blob([zipBytes], { type: 'application/zip' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'cocofilter_all8_transparent.zip';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast('toast-filter', '全8種の透過PNGフィルターを一括ZIP保存しました！');
       });
-      const zip = Core.buildZipBytes(files);
-      const url = URL.createObjectURL(new Blob([zip], { type: 'application/zip' }));
-      const a = document.createElement('a');
-      a.href = url; a.download = 'cocofilter_all_8_overlays.zip'; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast('toast-filter', '全8種の透過PNGフィルターを一括ZIPで書き出しました！');
+    }
+
+    // ========== VIEW 2: 1MB IMAGE COMPRESSOR + ALPHA EDGE INSPECTOR ==========
+    function showComparison(item) {
+      if (!item) return;
+      $('edge-checker').classList.remove('hidden');
+      $('cmp-before-img').src = item.origUrl;
+      $('cmp-after-img').src = item.dataUrl;
+      $('cmp-before-cap').textContent = `圧縮前：${Core.formatBytes(item.origSize)}`;
+      $('cmp-after-cap').textContent = `圧縮後：${Core.formatBytes(item.newSize)}（${item.width}×${item.height}）`;
+    }
+
+    document.querySelectorAll('[data-ebg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-ebg]').forEach((c) => c.classList.remove('active'));
+        btn.classList.add('active');
+        ['cmp-before-pane', 'cmp-after-pane'].forEach((pid) => {
+          const el = $(pid);
+          el.classList.remove('bg-checker', 'bg-black', 'bg-white');
+          el.classList.add('bg-' + btn.dataset.ebg);
+        });
+      });
     });
 
-    // ---------- Tab 2: Batch Compressor ----------
-    async function compressOneImage(name, dataUrl, origBytes) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = async () => {
-          const maxW = Number($('comp-maxw').value);
-          const fmt = $('comp-format').value;
-          const dim = Core.computeTargetDimensions(img.width, img.height, maxW);
-          const c = document.createElement('canvas');
-          c.width = dim.width; c.height = dim.height;
-          const ctx = c.getContext('2d');
-          ctx.drawImage(img, 0, 0, dim.width, dim.height);
+    async function compressImageBlob(name, origBlob) {
+      const maxW = Number($('comp-maxw').value) || 0;
+      const mime = $('comp-format').value || 'image/webp';
+      const ext = mime === 'image/webp' ? 'webp' : (mime === 'image/png' ? 'png' : 'jpg');
 
-          let quality = 0.88;
-          let blob = await new Promise((r) => c.toBlob(r, fmt, quality));
-          // Auto-step quality down to stay under 950KB when using lossy format
-          while (blob && blob.size > 950 * 1024 && quality > 0.45 && fmt !== 'image/png') {
-            quality -= 0.1;
-            blob = await new Promise((r) => c.toBlob(r, fmt, quality));
-          }
-          const ext = fmt === 'image/webp' ? 'webp' : (fmt === 'image/jpeg' ? 'jpg' : 'png');
-          const base = name.replace(/\.[^.]+$/, '');
-          const outName = `${base}_lite.${ext}`;
-          resolve({ name: outName, origSize: origBytes, newSize: blob.size, dims: `${dim.width}×${dim.height}`, blob });
-        };
-        img.src = dataUrl;
+      const origUrl = URL.createObjectURL(origBlob);
+      const img = await new Promise((res, rej) => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = rej;
+        im.src = origUrl;
       });
+      const dim = Core.computeTargetDimensions(img.width, img.height, maxW);
+      const c = document.createElement('canvas');
+      c.width = dim.width;
+      c.height = dim.height;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      if (mime === 'image/jpeg') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, dim.width, dim.height);
+      }
+      ctx.drawImage(img, 0, 0, dim.width, dim.height);
+
+      let quality = 0.88;
+      let outBlob = await new Promise((r) => c.toBlob(r, mime, quality));
+      while (outBlob && outBlob.size > 950 * 1024 && quality > 0.35 && mime !== 'image/png') {
+        quality -= 0.1;
+        outBlob = await new Promise((r) => c.toBlob(r, mime, quality));
+      }
+      const cleanBase = name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_\-\u3040-\u30ff\u4e00-\u9faf]+/g, '_');
+      return {
+        name: `${cleanBase}_light.${ext}`,
+        origSize: origBlob.size,
+        newSize: outBlob.size,
+        width: dim.width,
+        height: dim.height,
+        blob: outBlob,
+        origUrl,
+        dataUrl: URL.createObjectURL(outBlob),
+      };
     }
 
     function renderCompList() {
-      const list = $('comp-list');
-      list.innerHTML = '';
+      const wrap = $('comp-list');
+      wrap.innerHTML = '';
+      if (compressedFiles.length) showComparison(compressedFiles[0]);
       compressedFiles.forEach((item) => {
         const pct = Core.calcReductionPercent(item.origSize, item.newSize);
         const row = document.createElement('div');
@@ -744,68 +1063,85 @@
         row.innerHTML = `
           <div>
             <strong>${item.name}</strong>
-            <div style="font-size:12px;color:var(--muted);">${item.dims} ｜ ${Core.formatBytes(item.origSize)} → <strong>${Core.formatBytes(item.newSize)}</strong> <span class="pill-save">-${Math.max(0, pct)}%</span></div>
+            <span style="margin-left:8px;color:#94a3b8;font-size:12px;">${item.width}×${item.height}</span>
+            <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">
+              ${Core.formatBytes(item.origSize)} → <strong>${Core.formatBytes(item.newSize)}</strong>
+              <span class="pill-save" style="margin-left:6px;">${pct >= 0 ? '-' + pct + '%' : '+' + Math.abs(pct) + '%'}</span>
+            </div>
           </div>
-          <button type="button" class="btn btn-green" style="padding:6px 12px;font-size:12px;">⬇ 保存</button>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-ghost btn-cmp-view" style="padding:6px 10px;font-size:11.5px;">🔍 比較表示</button>
+            <a class="btn btn-green" style="padding:6px 12px;font-size:12px;" href="${item.dataUrl}" download="${item.name}">⬇ 保存</a>
+          </div>
         `;
-        row.querySelector('button').addEventListener('click', () => {
-          const url = URL.createObjectURL(item.blob);
-          const a = document.createElement('a');
-          a.href = url; a.download = item.name; a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-        });
-        list.appendChild(row);
+        row.querySelector('.btn-cmp-view').addEventListener('click', () => showComparison(item));
+        wrap.appendChild(row);
       });
     }
 
-    async function handleFiles(fileList) {
+    async function handleCompressFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      toast('toast-comp', `${fileList.length}枚の画像をローカル軽量化しています…`);
       compressedFiles = [];
-      for (const f of Array.from(fileList)) {
-        const dataUrl = await new Promise((r) => { const rd = new FileReader(); rd.onload = () => r(String(rd.result)); rd.readAsDataURL(f); });
-        compressedFiles.push(await compressOneImage(f.name, dataUrl, f.size));
+      for (const f of fileList) {
+        const res = await compressImageBlob(f.name, f);
+        compressedFiles.push(res);
       }
-      track('cocofilter_compress', { count: compressedFiles.length });
       renderCompList();
-      toast('toast-comp', `${compressedFiles.length}枚の画像を軽量化しました！`);
+      track('cocofilter_compress_run', { count: compressedFiles.length });
+      toast('toast-comp', `${compressedFiles.length}枚の軽量化が完了！上の比較パネルで透過エッジ・白フチを確認できます`);
     }
 
-    const drop = $('drop-comp');
-    drop.addEventListener('dragover', (e) => { e.preventDefault(); });
-    drop.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files); });
-    $('file-comp').addEventListener('change', (e) => { if (e.target.files?.length) handleFiles(e.target.files); e.target.value = ''; });
+    $('file-comp').addEventListener('change', (e) => { handleCompressFiles(e.target.files); e.target.value = ''; });
+    const dropEl = $('drop-comp');
+    dropEl.addEventListener('dragover', (e) => { e.preventDefault(); dropEl.style.background = 'rgba(56,189,248,0.18)'; });
+    dropEl.addEventListener('dragleave', () => { dropEl.style.background = 'rgba(56,189,248,0.08)'; });
+    dropEl.addEventListener('drop', (e) => { e.preventDefault(); dropEl.style.background = 'rgba(56,189,248,0.08)'; handleCompressFiles(e.dataTransfer.files); });
 
+    // Sample generator: 1 transparent portrait-style sprite + 1 high-res room backdrop
     $('btn-comp-sample').addEventListener('click', async () => {
-      const c = document.createElement('canvas');
-      c.width = 2000; c.height = 1400;
-      const ctx = c.getContext('2d');
-      drawDefaultScene(ctx, 2000, 1400);
-      drawFilterEffect(ctx, 'rain', 2000, 1400, 0.8, 7);
-      const url1 = c.toDataURL('image/png');
-      const sz1 = Math.round((url1.length * 3) / 4);
-      drawFilterEffect(ctx, 'horror', 2000, 1400, 0.8, 9);
-      const url2 = c.toDataURL('image/png');
-      const sz2 = Math.round((url2.length * 3) / 4);
-      compressedFiles = [
-        await compressOneImage('sample_trpg_bg_01.png', url1, sz1),
-        await compressOneImage('sample_trpg_horror_02.png', url2, sz2),
-      ];
-      renderCompList();
-      toast('toast-comp', 'サンプル高解像度画像2枚を自動軽量化しました！');
+      const c1 = document.createElement('canvas'); c1.width = 1600; c1.height = 1600;
+      const ctx1 = c1.getContext('2d');
+      ctx1.clearRect(0, 0, 1600, 1600);
+      // Draw stylized transparent standing emblem/silhouette for white-halo edge test
+      const grad = ctx1.createLinearGradient(400, 200, 1200, 1500);
+      grad.addColorStop(0, '#be123c'); grad.addColorStop(1, '#312e81');
+      ctx1.fillStyle = grad;
+      ctx1.beginPath(); ctx1.arc(800, 440, 220, 0, Math.PI * 2); ctx1.fill();
+      ctx1.beginPath(); ctx1.roundRect(420, 680, 760, 820, 180); ctx1.fill();
+      ctx1.strokeStyle = '#fde047'; ctx1.lineWidth = 18;
+      ctx1.beginPath(); ctx1.arc(800, 440, 232, 0, Math.PI * 2); ctx1.stroke();
+      const b1 = await new Promise((r) => c1.toBlob(r, 'image/png'));
+
+      const c2 = document.createElement('canvas'); c2.width = 2400; c2.height = 1350;
+      const ctx2 = c2.getContext('2d');
+      drawDefaultScene(ctx2, 2400, 1350);
+      drawFilterEffect(ctx2, 'rain', 2400, 1350, 0.85, 99);
+      const b2 = await new Promise((r) => c2.toBlob(r, 'image/png'));
+
+      await handleCompressFiles([
+        new File([b1], 'sample_tachie_transparent.png', { type: 'image/png' }),
+        new File([b2], 'sample_room_bg_2400px.png', { type: 'image/png' }),
+      ]);
     });
 
     $('btn-comp-zip').addEventListener('click', async () => {
-      if (!IS_FULL) return toast('toast-comp', '複数枚の一括ZIP保存は完全版（¥500）で解放されます（1枚ずつ保存は無料版でも無制限です）');
-      if (!compressedFiles.length) return toast('toast-comp', '先に画像をドロップまたはサンプル実行してください');
+      if (!IS_FULL) { toast('toast-comp', '複数枚の一括ZIP保存は完全版（¥500）で解放されます！個別保存は無料無制限です'); return; }
+      if (!compressedFiles.length) { toast('toast-comp', '先に画像をドロップまたはサンプル実行してください'); return; }
       const files = [];
       for (const item of compressedFiles) {
-        files.push({ name: item.name, data: new Uint8Array(await item.blob.arrayBuffer()) });
+        const buf = await item.blob.arrayBuffer();
+        files.push({ name: item.name, data: new Uint8Array(buf) });
       }
-      const zip = Core.buildZipBytes(files);
-      const url = URL.createObjectURL(new Blob([zip], { type: 'application/zip' }));
+      const zipBytes = Core.buildZipBytes(files);
+      const blob = new Blob([zipBytes], { type: 'application/zip' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = 'cocofilter_compressed_images.zip'; a.click();
+      a.href = url;
+      a.download = `cocofilter_compressed_${files.length}files.zip`;
+      a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast('toast-comp', `全${files.length}枚をZIP保存しました！`);
+      toast('toast-comp', `${files.length}枚の軽量化画像をまとめてZIP保存しました！`);
     });
 
     if ($('btn-booth-pro')) $('btn-booth-pro').addEventListener('click', () => track('cocofilter_pro_click'));

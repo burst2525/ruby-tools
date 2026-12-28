@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ココカード工房｜TRPG秘匿HO・NPC・手がかりカード一括作成＆ココフォリア駒JSONメーカー</title>
-  <meta name="description" content="TRPG・ココフォリアの秘匿HOカード・NPC紹介・手がかり証拠品カードを高解像度PNG一括生成＆Ctrl+Vで貼れる駒JSON出力。完全ローカル単体HTML・5テーマ対応。" />
+  <title>ココカード工房 v2｜TRPG 秘匿HO・NPC・証拠品カード一括作成＆ココフォリア駒JSONメーカー</title>
+  <meta name="description" content="TRPG・ココフォリアの秘匿HO・NPC・証拠品カードを高解像度PNG一括生成＆駒JSON出力。長文HO自動フィット・紙質感＆装飾枠・5テーマ完全ローカル対応。" />
   <script>
     if (location.protocol === 'https:') {
       window.dataLayer = window.dataLayer || [];
@@ -14,81 +14,92 @@
       s.src = 'https://www.googletagmanager.com/gtag/js?id=G-JGW872XRDG';
       document.head.appendChild(s);
       gtag('js', new Date());
-      gtag('config', 'G-JGW872XRDG', { page_title: 'ココカード工房 無料Webデモ版' });
+      gtag('config', 'G-JGW872XRDG', { page_title: 'ココカード工房 v2 無料Webデモ版' });
     }
   </script>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #0b1120;
-      --border: #334155;
+      --bg: #0b0d17;
+      --panel: #15192b;
+      --panel-2: #0d1020;
+      --border: #2a314d;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #8b5cf6;
-      --accent-hover: #7c3aed;
+      --accent: #e11d48;
+      --accent-2: #8b5cf6;
       --green: #10b981;
       --amber: #f59e0b;
-      --radius: 14px;
+      --radius: 15px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: radial-gradient(circle at 14% 0%, #321024 0%, #0b0d17 55%);
       color: var(--text);
       line-height: 1.55;
+      min-height: 100vh;
     }
-    .wrap { max-width: 1220px; margin: 0 auto; padding: 18px 16px 48px; }
+    .wrap { max-width: 1260px; margin: 0 auto; padding: 16px 16px 48px; }
     header {
-      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4c1d95 100%);
-      border: 1px solid rgba(167, 139, 250, 0.35);
+      background: linear-gradient(135deg, #2d0c1e 0%, #3b124c 55%, #1e1b4b 100%);
+      border: 1px solid rgba(244, 63, 94, 0.38);
       border-radius: 18px;
-      padding: 20px 24px;
+      padding: 18px 22px;
       margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
     }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-    .badge { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.14); }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+    .badge { font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.14); }
     .badge-green { background: #10b981; color: #022c22; }
     .badge-amber { background: #fde68a; color: #78350f; }
-    h1 { margin: 0 0 4px; font-size: clamp(20px, 2.8vw, 26px); }
-    .sub { margin: 0; font-size: 13px; color: #cbd5e1; }
+    h1 { margin: 0 0 4px; font-size: clamp(19px, 2.6vw, 25px); }
+    .sub { margin: 0; font-size: 12.5px; color: #e2e8f0; }
+
+    /* PC: 3-column with sticky right preview | Mobile: Preview FIRST at top! */
     .layout {
       display: grid;
-      grid-template-columns: 230px minmax(0, 1fr) 390px;
+      grid-template-columns: 220px minmax(0, 1fr) 410px;
       gap: 14px;
       align-items: start;
     }
-    @media (max-width: 1020px) {
+    .preview-col { position: sticky; top: 14px; }
+    @media (max-width: 1040px) {
       .layout { grid-template-columns: 1fr; }
+      .preview-col { position: static; order: -1; }
     }
+
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.3);
     }
-    .card h2 { margin: 0 0 12px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .deck-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; max-height: 420px; overflow-y: auto; }
+    .card h2 { margin: 0 0 10px; font-size: 14.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sub-pill { font-size: 11px; font-weight: 700; color: #cbd5e1; background: rgba(255,255,255,0.08); padding: 2px 9px; border-radius: 999px; }
+
+    .deck-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; max-height: 360px; overflow-y: auto; }
     .deck-item {
       border: 1.5px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
       border-radius: 10px;
-      padding: 9px 10px;
+      padding: 8px 10px;
       cursor: pointer;
       text-align: left;
       width: 100%;
     }
-    .deck-item.active { border-color: var(--accent); background: rgba(139, 92, 246, 0.16); }
-    .deck-item strong { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .deck-item.active { border-color: #f43f5e; background: rgba(244, 63, 94, 0.16); }
+    .deck-item strong { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .deck-item span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
     .btn {
       appearance: none;
       border: 1px solid transparent;
       border-radius: 10px;
-      padding: 9px 13px;
-      font-size: 13px;
+      padding: 9px 12px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
@@ -97,18 +108,17 @@
       gap: 6px;
       text-decoration: none;
     }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-green { background: var(--green); color: #022c22; }
-    .btn-green:hover { background: #059669; color: #fff; }
-    .btn-amber { background: var(--amber); color: #1c1917; }
+    .btn-primary { background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; }
+    .btn-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; }
+    .btn-green { background: linear-gradient(135deg, #34d399, #10b981); color: #022c22; }
+    .btn-amber { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1c1917; }
     .btn-ghost { background: var(--panel-2); color: var(--text); border-color: var(--border); }
-    .btn-ghost:hover { border-color: #64748b; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; }
     .btn-full { width: 100%; }
+
     .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
-    label.field, div.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 10px; min-width: 0; }
+    label.field, div.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 9px; min-width: 0; }
     input[type="text"], select, textarea {
       width: 100%;
       min-width: 0;
@@ -118,56 +128,68 @@
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 13px;
+      padding: 7px 10px;
+      font-size: 12.5px;
     }
-    textarea { min-height: 110px; resize: vertical; }
-    .theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 6px; margin-bottom: 12px; }
+    textarea { min-height: 118px; resize: vertical; }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 7px; margin-bottom: 12px; }
     .theme-btn {
       border: 1.5px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
       border-radius: 9px;
-      padding: 8px 6px;
+      padding: 8px 8px;
       font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
-      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
     }
-    .theme-btn.active { border-color: #a78bfa; background: rgba(139, 92, 246, 0.25); }
-    .theme-btn.locked { opacity: 0.65; }
+    .theme-btn.active { border-color: #fb7185; background: rgba(244, 63, 94, 0.22); }
+    .theme-tag { font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; flex-shrink: 0; }
+    .theme-tag.free { background: rgba(16,185,129,0.22); color: #6ee7b7; }
+    .theme-tag.pro { background: rgba(251,191,36,0.2); color: #fde68a; }
+
     .preview-stage {
-      background: #020617;
+      background: radial-gradient(circle at 50% 30%, #1e293b 0%, #05070e 100%);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
       text-align: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     canvas#preview-canvas {
       max-width: 100%;
-      max-height: 500px;
+      max-height: 490px;
       height: auto;
       border-radius: 8px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.65);
     }
-    .actions-stack { display: flex; flex-direction: column; gap: 8px; }
-    .toast {
+    .actions-stack { display: flex; flex-direction: column; gap: 7px; }
+    .hint-note {
       margin-top: 8px;
-      font-size: 12px;
-      color: #6ee7b7;
-      min-height: 18px;
-      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.32);
+      font-size: 11px;
+      color: #ddd6fe;
+      line-height: 1.5;
     }
+    .toast { margin-top: 7px; font-size: 12px; color: #6ee7b7; min-height: 18px; font-weight: 700; }
     .cta-box {
-      margin-top: 14px;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(139, 92, 246, 0.16));
+      margin-top: 10px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(225, 29, 72, 0.16));
       border: 1.5px solid #f59e0b;
-      border-radius: 14px;
-      padding: 14px 16px;
-      font-size: 12.5px;
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 11.5px;
     }
-    .cta-box strong { display: block; color: #fde68a; font-size: 14px; margin-bottom: 4px; }
+    .cta-box strong { display: block; color: #fde68a; font-size: 13px; margin-bottom: 4px; }
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
     .hidden { display: none !important; }
     footer { margin-top: 20px; font-size: 11.5px; color: var(--muted); text-align: center; }
   </style>
@@ -176,26 +198,26 @@
   <div class="wrap">
     <header>
       <div class="badges">
-        <span class="badge badge-green">🔒 完全ローカル・立ち絵も外部送信ゼロ</span>
-        <span class="badge">Mac / Win / iPad ブラウザ完結</span>
-        <span class="badge badge-amber">無料Webデモ版（全5テーマプレビュー＆モダンPNG保存OK）</span>
+        <span class="badge badge-green">完全ローカル・立ち絵＆秘匿文も外部送信ゼロ</span>
+        <span class="badge">v2.0｜紙質感＆装飾枠・長文HO自動フィット・5テーマ</span>
+        <span class="badge badge-amber">Webプレビュー版（全5テーマ・サンプルPNG体験OK）</span>
       </div>
-      <h1>ココカード工房｜TRPG 秘匿HO・NPC・手がかりカード＆駒JSONメーカー</h1>
-      <p class="sub">テキストと立ち絵を入れるだけで、5テーマの高解像度カード画像を一括ZIP生成＆ココフォリアにCtrl+Vできる駒JSONを自動作成</p>
+      <h1>ココカード工房 v2｜TRPG 秘匿HO・NPC・証拠品カード＆駒JSONメーカー</h1>
+      <p class="sub">テキストと立ち絵を入れるだけでCanvaより速く雰囲気あるHO/NPCカードを一括ZIP生成。長文秘匿HO（300〜1,000字）も自動サイズ調整で崩れません。</p>
     </header>
 
     <div class="layout">
       <!-- 左：カード一覧（デッキ） -->
       <aside class="card">
-        <h2>カード一覧 <span id="deck-count" style="font-size:12px;color:var(--muted);">4枚</span></h2>
+        <h2>カード一覧 <span id="deck-count" class="sub-pill">4枚</span></h2>
         <div class="deck-list" id="deck-list"></div>
         <div class="actions-stack">
           <button type="button" class="btn btn-primary btn-sm btn-full" id="btn-add-card">＋ 新しいカードを追加</button>
           <button type="button" class="btn btn-ghost btn-sm btn-full" id="btn-dup-card">選択中カードを複製</button>
           <button type="button" class="btn btn-ghost btn-sm btn-full" id="btn-del-card">選択中カードを削除</button>
-          <button type="button" class="btn btn-ghost btn-sm btn-full" id="btn-load-sample" data-testid="btn-load-sample">サンプル4枚セットを読込</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-full" id="btn-load-sample" data-testid="btn-load-sample">サンプル4枚を読込</button>
         </div>
-        <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+        <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;" />
         <div class="actions-stack">
           <button type="button" class="btn btn-ghost btn-sm btn-full" id="btn-save-proj">💾 プロジェクトJSON保存</button>
           <label class="btn btn-ghost btn-sm btn-full" style="cursor:pointer;">
@@ -207,9 +229,9 @@
 
       <!-- 中央：編集フォーム -->
       <main class="card">
-        <h2>カード内容・デザイン編集</h2>
+        <h2><span>✏️ カード内容・デザイン編集</span><span class="sub-pill" id="char-count-pill">本文 0文字</span></h2>
 
-        <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px;">デザインテーマ（5種）</div>
+        <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px;">デザインテーマ（全5種プレビュー自由）</div>
         <div class="theme-grid" id="theme-grid"></div>
 
         <div class="grid2">
@@ -243,7 +265,7 @@
           <input type="text" id="in-title" placeholder="タイトルまたはキャラクター名" />
         </label>
 
-        <label class="field">本文（改行そのまま反映）
+        <label class="field">本文（長文300〜1,000字も自動文字サイズ調整で収まります）
           <textarea id="in-body" placeholder="ハンドアウト本文やNPC紹介文を入力"></textarea>
         </label>
 
@@ -252,10 +274,10 @@
             <input type="text" id="in-footer" placeholder="秘匿ハンドアウト｜KP以外への共有厳禁" />
           </label>
           <div class="field">
-            <span>立ち絵 / 証拠品画像（任意・ローカル処理）</span>
+            <span>立ち絵 / 証拠品画像（未選択時は雰囲気アートを自動描画）</span>
             <div style="display:flex;gap:6px;">
               <label class="btn btn-ghost btn-sm" style="flex:1;cursor:pointer;">
-                🖼 画像を選択
+                🖼 立ち絵を選択
                 <input type="file" id="in-image" accept="image/*" style="display:none;" />
               </label>
               <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-img">解除</button>
@@ -275,7 +297,7 @@
         </div>
 
         <hr style="border:none;border-top:1px solid var(--border);margin:10px 0 12px;" />
-        <div style="font-size:12.5px;font-weight:800;color:#a78bfa;margin-bottom:8px;">🎲 ココフォリア駒JSON 連動項目（任意）</div>
+        <div style="font-size:12.5px;font-weight:800;color:#c4b5fd;margin-bottom:6px;">🎲 ココフォリア駒JSON 連動項目（テキスト・ステータス・チャパレ）</div>
         <div class="grid2">
           <label class="field">ステータス（例：HP:12 / MP:14 / SAN:65）
             <input type="text" id="in-stats" placeholder="HP:12 / MP:14 / SAN:65" />
@@ -286,29 +308,35 @@
         </div>
       </main>
 
-      <!-- 右：リアルタイムプレビュー＆出力 -->
-      <aside class="card">
-        <h2>リアルタイムプレビュー</h2>
+      <!-- 右（スマホは最上部）：常時追従リアルタイムプレビュー＆出力 -->
+      <aside class="card preview-col">
+        <h2><span>🎨 リアルタイムプレビュー</span><span class="sub-pill" id="font-fit-pill">自動調整済</span></h2>
         <div class="preview-stage">
           <canvas id="preview-canvas" width="900" height="1260"></canvas>
         </div>
         <div class="actions-stack">
           <button type="button" class="btn btn-green btn-full" id="btn-dl-png" data-testid="btn-dl-png">⬇ このカードを高解像度PNG保存</button>
-          <button type="button" class="btn btn-primary btn-full" id="btn-dl-zip" data-testid="btn-dl-zip">📦 全カードをまとめて一括ZIP保存</button>
-          <button type="button" class="btn btn-ghost btn-full" id="btn-copy-ccfolia" data-testid="btn-copy-ccfolia">📋 ココフォリア駒JSONをコピー（部屋でCtrl+V）</button>
+          <button type="button" class="btn btn-purple btn-full" id="btn-dl-zip" data-testid="btn-dl-zip">📦 全カードをまとめて一括ZIP保存</button>
+          <button type="button" class="btn btn-ghost btn-full" id="btn-copy-ccfolia" data-testid="btn-copy-ccfolia">📋 ココフォリア駒JSONをコピー（Ctrl+V）</button>
+        </div>
+        <div class="hint-note">
+          <strong>※ 駒JSONの仕様について：</strong>ココフォリアの仕様上、ローカル画像はJSONへ直接埋め込めません。駒JSONで「名前・秘匿メモ・HP/MP/SAN・チャパレ」を一括作成し、立ち絵・カード画像のみココフォリア画面へドロップ登録してください。
         </div>
         <div class="toast" id="toast"></div>
 
         <div class="cta-box " id="free-cta-box">
-          <strong>🔓 完全版（先着3名モニター ¥500）で全機能解放</strong>
-          <p style="margin:0 0 10px;color:#fef3c7;">無料お試し版は「モダン捜査資料テーマ・単体PNG保存（クレジット入）」まで体験可能。完全版では<strong>全5テーマ（ホラー/和風/サイバー/洋書）・クレジット削除・複数枚一括ZIP保存・プロジェクトJSON保存</strong>がすべて無制限になります。</p>
-          <a class="btn btn-amber btn-full" href="https://ruby-tools.booth.pm/items/9526121" target="_blank" rel="noopener noreferrer" id="btn-booth-pro">BOOTHで完全版を見る（¥500）→</a>
+          <strong>🔓 完全版（¥500）＆ TRPG部屋づくり2大セット（¥800）</strong>
+          <p style="margin:0;color:#fef3c7;">プレビューでは全5テーマを自由に試せます。完全版では<strong>全5テーマ高解像度PNG保存・クレジット削除・全カード一括ZIP・プロジェクトJSON保存</strong>がすべて解放されます。</p>
+          <div class="cta-actions">
+            <a class="btn btn-amber" href="https://ruby-tools.booth.pm/items/9526121" target="_blank" rel="noopener noreferrer" id="btn-booth-pro" style="flex:1;">BOOTHで無料版DL / 完全版を見る →</a>
+            <a class="btn btn-primary" href="https://ruby-tools.booth.pm/items/9534595" target="_blank" rel="noopener noreferrer">200円お得セット（¥800）</a>
+          </div>
         </div>
       </aside>
     </div>
 
     <footer>
-      ココカード工房（非公式TRPG支援ツール）｜画像・テキストはすべてお使いのブラウザ内のみで処理され、外部サーバーへ送信されません。
+      ココカード工房 v2.0（非公式TRPG支援ツール）｜配布本体は100%プログラム／Canvas描画・外部CDN依存ゼロ・立ち絵や秘匿テキストの外部送信なし
     </footer>
   </div>
 
@@ -659,6 +687,8 @@
     'use strict';
     const Core = window.CocoCardCore;
     const IS_FULL = false;
+    const IS_WEB_DEMO = true;
+    const BOOTH_URL = 'https://ruby-tools.booth.pm/items/9526121';
     const $ = (id) => document.getElementById(id);
 
     let deck = JSON.parse(JSON.stringify(Core.SAMPLE_DECK));
@@ -671,7 +701,24 @@
 
     function showToast(msg) {
       $('toast').textContent = msg;
-      setTimeout(() => { if ($('toast').textContent === msg) $('toast').textContent = ''; }, 3500);
+      setTimeout(() => { if ($('toast').textContent === msg) $('toast').textContent = ''; }, 3600);
+    }
+
+    function fallbackCopy(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+      }
+      return Promise.resolve(legacyCopy(text));
+    }
+    function legacyCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_e) {}
+      ta.remove();
     }
 
     function getActive() { return deck[activeIdx]; }
@@ -683,15 +730,17 @@
       Object.values(Core.THEMES).forEach((t) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        const locked = !IS_FULL && !t.free;
-        btn.className = 'theme-btn' + (active.theme === t.id ? ' active' : '') + (locked ? ' locked' : '');
-        btn.textContent = (locked ? '🔒 ' : '') + t.name;
+        btn.className = 'theme-btn' + (active.theme === t.id ? ' active' : '');
         btn.dataset.themeId = t.id;
+        const tagHtml = IS_FULL
+          ? '<span class="theme-tag free">解放</span>'
+          : (t.free ? '<span class="theme-tag free">無料保存</span>' : '<span class="theme-tag pro">試用OK</span>');
+        btn.innerHTML = `<span>${t.name}</span>${tagHtml}`;
         btn.addEventListener('click', () => {
           active.theme = t.id;
           renderThemeButtons();
           drawCard(active, $('preview-canvas'));
-          if (locked) showToast('プレビュー表示中（このテーマのPNG保存は完全版で解放されます）');
+          if (!IS_FULL && !t.free) showToast('プレビュー切替OK！（このテーマのPNG保存は完全版¥500で解放）');
         });
         wrap.appendChild(btn);
       });
@@ -730,6 +779,7 @@
       $('in-offset').value = c.imageOffsetY || 0;
       $('lbl-scale').textContent = Math.round((c.imageScale || 1) * 100) + '%';
       $('lbl-offset').textContent = (c.imageOffsetY || 0) + 'px';
+      $('char-count-pill').textContent = `本文 ${(c.body || '').length}文字`;
       renderDeckList();
       renderThemeButtons();
       drawCard(c, $('preview-canvas'));
@@ -746,6 +796,116 @@
       });
     }
 
+    // Designer-grade built-in atmospheric visual when no custom portrait is uploaded yet
+    function drawDefaultArtwork(ctx, x, y, w, h, theme, cardType) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+
+      // Atmospheric layered sky/backdrop
+      const g = ctx.createLinearGradient(x, y, x + w, y + h);
+      if (theme.id === 'horror') {
+        g.addColorStop(0, '#1a060a'); g.addColorStop(0.55, '#2b0d14'); g.addColorStop(1, '#09070b');
+      } else if (theme.id === 'cyber') {
+        g.addColorStop(0, '#041226'); g.addColorStop(0.5, '#0b2545'); g.addColorStop(1, '#1a0b2e');
+      } else if (theme.id === 'wafu') {
+        g.addColorStop(0, '#2a1612'); g.addColorStop(0.55, '#4c1d1b'); g.addColorStop(1, '#1b1110');
+      } else if (theme.id === 'antique') {
+        g.addColorStop(0, '#2b1e14'); g.addColorStop(0.55, '#463222'); g.addColorStop(1, '#1c140e');
+      } else {
+        g.addColorStop(0, '#0f172a'); g.addColorStop(0.55, '#1e3a5f'); g.addColorStop(1, '#0b1120');
+      }
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, w, h);
+
+      // Soft radial spotlight / moon glow
+      const mx = x + w * 0.72, my = y + h * 0.34;
+      const rad = ctx.createRadialGradient(mx, my, 8, mx, my, Math.max(w, h) * 0.55);
+      rad.addColorStop(0, theme.id === 'horror' ? 'rgba(220,38,38,0.45)' : (theme.id === 'cyber' ? 'rgba(34,211,238,0.42)' : 'rgba(251,191,36,0.34)'));
+      rad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rad;
+      ctx.fillRect(x, y, w, h);
+
+      // Decorative geometric emblem / silhouette depending on cardType
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 2;
+      const cx = x + w * 0.5, cy = y + h * 0.52;
+      const er = Math.min(w, h) * 0.32;
+      ctx.beginPath(); ctx.arc(cx, cy, er, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, er * 0.82, 0, Math.PI * 2); ctx.stroke();
+
+      if (cardType === 'clue') {
+        // Vintage clock/relic dial ticks
+        for (let a = 0; a < 12; a++) {
+          const ang = (a / 12) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ang) * er * 0.7, cy + Math.sin(ang) * er * 0.7);
+          ctx.lineTo(cx + Math.cos(ang) * er * 0.82, cy + Math.sin(ang) * er * 0.82);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(251,191,36,0.8)';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + er * 0.45, cy - er * 0.25); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - er * 0.15, cy - er * 0.58); ctx.stroke();
+      } else {
+        // Stylized mystery character bust silhouette
+        ctx.fillStyle = 'rgba(255,255,255,0.16)';
+        ctx.beginPath(); ctx.arc(cx, cy - er * 0.26, er * 0.34, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + er * 0.68, er * 0.72, er * 0.52, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Subtle atmospheric particles
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      for (let i = 0; i < 18; i++) {
+        const px = x + ((i * 73 + 19) % 100) / 100 * w;
+        const py = y + ((i * 41 + 11) % 100) / 100 * h;
+        ctx.beginPath(); ctx.arc(px, py, (i % 3) + 1.2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Bottom subtle prompt pill
+      ctx.fillStyle = 'rgba(15,23,42,0.72)';
+      ctx.fillRect(x + w - 238, y + h - 36, 226, 26);
+      ctx.fillStyle = 'rgba(248,250,252,0.88)';
+      ctx.font = '700 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🖼 立ち絵・証拠品画像を選択で差替', x + w - 125, y + h - 23);
+
+      ctx.restore();
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, w, h);
+    }
+
+    function drawCornerOrnaments(ctx, pad, cw, ch, color) {
+      const L = 26;
+      const x1 = pad + 14, y1 = pad + 14, x2 = pad + cw - 14, y2 = pad + ch - 14;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      const corners = [
+        [x1, y1, 1, 1], [x2, y1, -1, 1], [x1, y2, 1, -1], [x2, y2, -1, -1],
+      ];
+      corners.forEach(([cx, cy, dx, dy]) => {
+        ctx.beginPath();
+        ctx.moveTo(cx + dx * L, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + dy * L);
+        ctx.stroke();
+      });
+    }
+
+    function drawPaperTexture(ctx, W, H, isDark) {
+      ctx.save();
+      ctx.fillStyle = isDark ? 'rgba(255,255,255,0.025)' : 'rgba(120,80,40,0.032)';
+      for (let i = 0; i < 650; i++) {
+        const px = ((i * 197 + 31) % 997) / 997 * W;
+        const py = ((i * 353 + 73) % 991) / 991 * H;
+        ctx.fillRect(px, py, (i % 3) + 1, (i % 2) + 1);
+      }
+      ctx.restore();
+    }
+
     async function drawCard(card, canvas) {
       const sizeSpec = Core.CARD_SIZES[card.size] || Core.CARD_SIZES.portrait;
       const theme = Core.THEMES[card.theme] || Core.THEMES.modern;
@@ -754,173 +914,214 @@
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext('2d');
+      const isDark = theme.id === 'horror' || theme.id === 'cyber';
 
       const fontMain = theme.fontSerif
-        ? '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif'
-        : '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif';
+        ? '"Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", serif'
+        : '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif';
 
-      // Background gradient
+      // Background gradient + tactile grain
       const bgGrad = ctx.createLinearGradient(0, 0, W, H);
       bgGrad.addColorStop(0, theme.bgTop);
       bgGrad.addColorStop(1, theme.bgBottom);
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
+      drawPaperTexture(ctx, W, H, isDark);
 
-      // Theme-specific subtle pattern
+      // Theme-specific atmospheric accents
       if (theme.id === 'cyber') {
-        ctx.strokeStyle = 'rgba(6, 182, 212, 0.10)';
+        ctx.strokeStyle = 'rgba(6, 182, 212, 0.12)';
         ctx.lineWidth = 1;
         for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
         for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
       } else if (theme.id === 'horror') {
-        ctx.fillStyle = 'rgba(220, 38, 38, 0.08)';
-        ctx.beginPath(); ctx.arc(W * 0.85, H * 0.14, W * 0.28, 0, Math.PI * 2); ctx.fill();
+        const rg = ctx.createRadialGradient(W * 0.85, H * 0.12, 20, W * 0.85, H * 0.12, W * 0.42);
+        rg.addColorStop(0, 'rgba(220, 38, 38, 0.22)');
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, W, H);
       } else if (theme.id === 'wafu') {
-        ctx.fillStyle = 'rgba(185, 28, 28, 0.08)';
-        ctx.fillRect(0, 0, 28, H);
-        ctx.fillRect(W - 28, 0, 28, H);
+        ctx.fillStyle = 'rgba(185, 28, 28, 0.14)';
+        ctx.fillRect(0, 0, 26, H);
+        ctx.fillRect(W - 26, 0, 26, H);
       }
 
       // Inner card panel
-      const pad = Math.round(Math.min(W, H) * 0.048);
+      const pad = Math.round(Math.min(W, H) * 0.044);
       const cw = W - pad * 2;
       const ch = H - pad * 2;
       ctx.fillStyle = theme.cardBg;
       ctx.fillRect(pad, pad, cw, ch);
+      drawPaperTexture(ctx, W, H, isDark);
 
-      // Double ornamental border
+      // Ornamental double border + corner brackets
       ctx.strokeStyle = theme.border;
       ctx.lineWidth = 3;
       ctx.strokeRect(pad, pad, cw, ch);
       ctx.strokeStyle = theme.accent;
       ctx.lineWidth = 1.5;
       ctx.strokeRect(pad + 10, pad + 10, cw - 20, ch - 20);
+      drawCornerOrnaments(ctx, pad, cw, ch, theme.accent2);
 
-      // Top accent bar
+      // Top accent ribbon
       ctx.fillStyle = theme.accent;
-      ctx.fillRect(pad + 10, pad + 10, cw - 20, 12);
+      ctx.fillRect(pad + 10, pad + 10, cw - 20, 11);
 
       // Stamp badge (top-right rotated)
       ctx.save();
-      ctx.translate(W - pad - 115, pad + 78);
-      ctx.rotate(-0.14);
+      ctx.translate(W - pad - 115, pad + 72);
+      ctx.rotate(-0.12);
       ctx.strokeStyle = theme.accent2;
       ctx.lineWidth = 3;
-      ctx.strokeRect(-90, -24, 180, 48);
+      ctx.strokeRect(-92, -22, 184, 44);
       ctx.fillStyle = theme.accent2;
-      ctx.font = `900 18px ${fontMain}`;
+      ctx.font = `900 17px ${fontMain}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(theme.stamp, 0, 1);
       ctx.restore();
 
-      const innerX = pad + 42;
-      let cursorY = pad + 64;
-      const innerW = cw - 84;
+      const innerX = pad + 40;
+      let cursorY = pad + 56;
+      const innerW = cw - 80;
       const isLandscape = card.size === 'landscape';
+      const bodyLen = (card.body || '').length;
 
-      // Optional portrait/clue image
+      // Portrait / Clue visual frame (shrinks gracefully if HO text is ultra-long 400+ chars!)
       const img = await loadImage(card.imageDataUrl);
       let textX = innerX;
       let textW = innerW;
-
-      if (img) {
-        if (isLandscape) {
-          const imgW = Math.round(innerW * 0.36);
-          const imgH = ch - 130;
-          drawFramedImage(ctx, img, innerX, pad + 56, imgW, imgH, card.imageScale || 1, card.imageOffsetY || 0, theme);
-          textX = innerX + imgW + 32;
-          textW = innerW - imgW - 32;
+      if (isLandscape) {
+        const imgW = Math.round(innerW * 0.35);
+        const imgH = ch - 124;
+        if (img) {
+          drawFramedImage(ctx, img, innerX, pad + 52, imgW, imgH, card.imageScale || 1, card.imageOffsetY || 0, theme);
         } else {
-          const imgH = Math.round(ch * 0.34);
-          drawFramedImage(ctx, img, innerX, cursorY, innerW, imgH, card.imageScale || 1, card.imageOffsetY || 0, theme);
-          cursorY += imgH + 28;
+          drawDefaultArtwork(ctx, innerX, pad + 52, imgW, imgH, theme, card.cardType);
         }
+        textX = innerX + imgW + 28;
+        textW = innerW - imgW - 28;
+      } else {
+        const imgRatio = bodyLen > 500 ? 0.22 : (bodyLen > 280 ? 0.27 : 0.33);
+        const imgH = Math.round(ch * imgRatio);
+        if (img) {
+          drawFramedImage(ctx, img, innerX, cursorY, innerW, imgH, card.imageScale || 1, card.imageOffsetY || 0, theme);
+        } else {
+          drawDefaultArtwork(ctx, innerX, cursorY, innerW, imgH, theme, card.cardType);
+        }
+        cursorY += imgH + 22;
       }
 
       // Badge pill
       if (card.badge) {
-        ctx.font = `800 22px ${fontMain}`;
-        const bw = Math.min(textW - 140, ctx.measureText(card.badge).width + 36);
+        ctx.font = `800 21px ${fontMain}`;
+        const bw = Math.min(textW - 120, ctx.measureText(card.badge).width + 34);
         ctx.fillStyle = theme.accent;
-        ctx.fillRect(textX, cursorY, bw, 42);
+        ctx.fillRect(textX, cursorY, bw, 38);
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(card.badge, textX + 18, cursorY + 21, bw - 32);
-        cursorY += 62;
+        ctx.fillText(card.badge, textX + 16, cursorY + 19, bw - 30);
+        cursorY += 54;
       }
 
       // Title
+      const titleFontSize = bodyLen > 450 ? 28 : (isLandscape ? 32 : 35);
       ctx.fillStyle = theme.text;
-      ctx.font = `900 ${isLandscape ? 34 : 38}px ${fontMain}`;
+      ctx.font = `900 ${titleFontSize}px ${fontMain}`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       const titleLines = Core.wrapTextLines(ctx, card.title || '無題カード', textW);
-      titleLines.slice(0, 3).forEach((line) => {
+      titleLines.slice(0, 2).forEach((line) => {
         ctx.fillText(line, textX, cursorY);
-        cursorY += isLandscape ? 44 : 50;
+        cursorY += Math.round(titleFontSize * 1.28);
       });
-      cursorY += 8;
+      cursorY += 6;
 
       // Subtitle
       if (card.subtitle) {
         ctx.fillStyle = theme.accent;
-        ctx.font = `700 22px ${fontMain}`;
+        ctx.font = `700 20px ${fontMain}`;
         const subLines = Core.wrapTextLines(ctx, card.subtitle, textW);
         subLines.slice(0, 2).forEach((line) => {
           ctx.fillText(line, textX, cursorY);
-          cursorY += 32;
+          cursorY += 28;
         });
-        cursorY += 10;
+        cursorY += 8;
       }
 
       // Divider
       ctx.strokeStyle = theme.border;
       ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(textX, cursorY);
-      ctx.lineTo(textX + textW, cursorY);
-      ctx.stroke();
-      cursorY += 22;
+      ctx.beginPath(); ctx.moveTo(textX, cursorY); ctx.lineTo(textX + textW, cursorY); ctx.stroke();
+      cursorY += 18;
 
-      // Body
-      ctx.fillStyle = theme.text;
-      ctx.font = `500 ${isLandscape ? 22 : 25}px ${fontMain}`;
-      const lineH = isLandscape ? 34 : 39;
-      const bodyLines = Core.wrapTextLines(ctx, card.body || '', textW);
-      const maxBodyY = H - pad - 108;
-      for (const line of bodyLines) {
-        if (cursorY + lineH > maxBodyY) break;
-        ctx.fillText(line, textX, cursorY);
-        cursorY += lineH;
+      // Auto-Fit Body Text (handles 300–1,000 character long secret HOs without overflow!)
+      const maxBodyY = H - pad - (card.statsText ? 96 : 68);
+      const availH = Math.max(80, maxBodyY - cursorY);
+      const candidateSizes = isLandscape ? [22, 20, 18, 16, 14, 13] : [24, 22, 20, 18, 16, 15, 13.5, 12.5];
+      let chosenSize = candidateSizes[candidateSizes.length - 1];
+      let chosenLines = [];
+      let chosenLineH = 20;
+
+      for (const sz of candidateSizes) {
+        ctx.font = `500 ${sz}px ${fontMain}`;
+        const lh = Math.round(sz * 1.48);
+        const lines = Core.wrapTextLines(ctx, card.body || '', textW);
+        if (lines.length * lh <= availH) {
+          chosenSize = sz;
+          chosenLines = lines;
+          chosenLineH = lh;
+          break;
+        }
+        chosenLines = lines;
+        chosenLineH = lh;
       }
 
-      // Stats strip (if any)
+      ctx.fillStyle = theme.text;
+      ctx.font = `500 ${chosenSize}px ${fontMain}`;
+      for (const line of chosenLines) {
+        if (cursorY + chosenLineH > maxBodyY + 4) break;
+        ctx.fillText(line, textX, cursorY);
+        cursorY += chosenLineH;
+      }
+      if ($('font-fit-pill')) {
+        $('font-fit-pill').textContent = `本文 ${chosenSize}px 自動調整`;
+      }
+
+      // Stats strip
       if (card.statsText) {
         ctx.fillStyle = theme.muted;
-        ctx.font = `700 19px ${fontMain}`;
-        ctx.fillText(card.statsText, textX, H - pad - 88, textW);
+        ctx.font = `700 18px ${fontMain}`;
+        ctx.textAlign = 'left';
+        ctx.fillText(card.statsText, textX, H - pad - 86, textW);
       }
 
       // Footer
       ctx.strokeStyle = theme.border;
       ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(pad + 32, H - pad - 56);
-      ctx.lineTo(W - pad - 32, H - pad - 56);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad + 30, H - pad - 54); ctx.lineTo(W - pad - 30, H - pad - 54); ctx.stroke();
       ctx.fillStyle = theme.muted;
-      ctx.font = `700 18px ${fontMain}`;
+      ctx.font = `700 17px ${fontMain}`;
       ctx.textAlign = 'left';
-      ctx.fillText(card.footerNote || '', pad + 36, H - pad - 42);
+      ctx.fillText(card.footerNote || '', pad + 34, H - pad - 40);
 
-      // Free edition watermark
-      if (!IS_FULL) {
+      // Watermark (Web Demo or Free Edition)
+      if (IS_WEB_DEMO) {
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.rotate(-0.45);
+        ctx.fillStyle = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.09)';
+        ctx.font = '900 72px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('WEB DEMO SAMPLE', 0, 0);
+        ctx.restore();
+      } else if (!IS_FULL) {
         ctx.fillStyle = theme.muted;
-        ctx.font = `700 16px ${fontMain}`;
+        ctx.font = `700 15px ${fontMain}`;
         ctx.textAlign = 'right';
-        ctx.fillText('Made with CocoCard (Free)', W - pad - 36, H - pad - 40);
+        ctx.fillText('Made with CocoCard (Free)', W - pad - 34, H - pad - 38);
       }
     }
 
@@ -943,13 +1144,13 @@
       ctx.strokeRect(x, y, w, h);
     }
 
-    // Bind form inputs
     const bindInput = (id, key, transform) => {
       $(id).addEventListener('input', () => {
         const c = getActive();
         c[key] = transform ? transform($(id).value) : $(id).value;
         if (id === 'in-scale') $('lbl-scale').textContent = Math.round(c[key] * 100) + '%';
         if (id === 'in-offset') $('lbl-offset').textContent = c[key] + 'px';
+        if (id === 'in-body') $('char-count-pill').textContent = `本文 ${(c.body || '').length}文字`;
         renderDeckList();
         drawCard(c, $('preview-canvas'));
       });
@@ -982,7 +1183,6 @@
       drawCard(getActive(), $('preview-canvas'));
     });
 
-    // Deck buttons
     $('btn-add-card').addEventListener('click', () => {
       deck.push({
         id: 'card_' + Date.now(),
@@ -1024,11 +1224,47 @@
       showToast('サンプル4枚セットを読み込みました！');
     });
 
-    // PNG Download
+    if (IS_WEB_DEMO) {
+      $('btn-dl-png').textContent = '⬇ サンプルPNG保存（透かしなし版はBOOTH¥0）';
+      $('btn-dl-zip').textContent = '🎁 BOOTHで無料お試し版（¥0）/ 完全版を見る →';
+      $('btn-dl-zip').addEventListener('click', () => {
+        track('cococard_demo_to_booth');
+        window.open(BOOTH_URL, '_blank', 'noopener');
+      });
+    } else {
+      $('btn-dl-zip').addEventListener('click', async () => {
+        if (!IS_FULL) {
+          showToast('複数枚の一括ZIP書き出しは完全版（¥500）で解放されます！');
+          return;
+        }
+        const offscreen = document.createElement('canvas');
+        const files = [];
+        for (let i = 0; i < deck.length; i++) {
+          const c = deck[i];
+          await drawCard(c, offscreen);
+          const dataUrl = offscreen.toDataURL('image/png');
+          const bin = atob(dataUrl.split(',')[1]);
+          const bytes = new Uint8Array(bin.length);
+          for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+          const num = String(i + 1).padStart(2, '0');
+          files.push({ name: `${num}_${Core.sanitizeFilename(c.badge || c.title)}.png`, data: bytes });
+        }
+        const zipBytes = Core.buildZipBytes(files);
+        const blob = new Blob([zipBytes], { type: 'application/zip' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `cococard_pack_${deck.length}cards.zip`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`全${deck.length}枚をZIPで一括書き出ししました！`);
+      });
+    }
+
     $('btn-dl-png').addEventListener('click', async () => {
       const c = getActive();
       const theme = Core.THEMES[c.theme] || Core.THEMES.modern;
-      if (!IS_FULL && !theme.free) {
+      if (!IS_FULL && !IS_WEB_DEMO && !theme.free) {
         showToast('このテーマのPNG保存は完全版（¥500）で解放されます。「モダン捜査資料」でお試しください！');
         return;
       }
@@ -1038,63 +1274,22 @@
       a.href = $('preview-canvas').toDataURL('image/png');
       a.download = `${Core.sanitizeFilename(c.badge || c.title)}.png`;
       a.click();
-      showToast('PNG画像をダウンロードしました！');
+      showToast(IS_WEB_DEMO ? 'サンプルPNG（透かし入り）を保存しました。透かしなし版はBOOTH¥0へ！' : 'PNG画像をダウンロードしました！');
     });
 
-    // Batch ZIP Download
-    $('btn-dl-zip').addEventListener('click', async () => {
-      if (!IS_FULL) {
-        showToast('複数枚の一括ZIP書き出しは完全版（¥500）で解放されます！');
-        return;
-      }
-      const offscreen = document.createElement('canvas');
-      const files = [];
-      for (let i = 0; i < deck.length; i++) {
-        const c = deck[i];
-        await drawCard(c, offscreen);
-        const dataUrl = offscreen.toDataURL('image/png');
-        const bin = atob(dataUrl.split(',')[1]);
-        const bytes = new Uint8Array(bin.length);
-        for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
-        const num = String(i + 1).padStart(2, '0');
-        files.push({ name: `${num}_${Core.sanitizeFilename(c.badge || c.title)}.png`, data: bytes });
-      }
-      const zipBytes = Core.buildZipBytes(files);
-      const blob = new Blob([zipBytes], { type: 'application/zip' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `cococard_pack_${deck.length}cards.zip`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(`全${deck.length}枚をZIPで一括書き出ししました！`);
-    });
-
-    // Cocofolia JSON Copy
     $('btn-copy-ccfolia').addEventListener('click', async () => {
       const jsonStr = Core.buildCocofoliaJson(getActive());
       track('cococard_json_copy');
-      try {
-        await navigator.clipboard.writeText(jsonStr);
-        showToast('ココフォリア駒JSONをコピーしました！盤面上で Ctrl+V してください');
-      } catch (_e) {
-        const ta = document.createElement('textarea');
-        ta.value = jsonStr;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        showToast('ココフォリア駒JSONをコピーしました！');
-      }
+      await fallbackCopy(jsonStr);
+      showToast('ココフォリア駒JSONをコピーしました！盤面で Ctrl+V してください');
     });
 
-    // Project JSON Save / Load
     $('btn-save-proj').addEventListener('click', () => {
       if (!IS_FULL) {
         showToast('プロジェクトJSON保存は完全版（¥500）で解放されます！');
         return;
       }
-      const blob = new Blob([JSON.stringify({ version: '1.0', deck }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ version: '2.0', deck }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1124,9 +1319,7 @@
       e.target.value = '';
     });
 
-    if ($('btn-booth-pro')) {
-      $('btn-booth-pro').addEventListener('click', () => track('cococard_pro_click'));
-    }
+    if ($('btn-booth-pro')) $('btn-booth-pro').addEventListener('click', () => track('cococard_pro_click'));
 
     syncFormFromActive();
   })();
