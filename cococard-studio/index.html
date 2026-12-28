@@ -1234,7 +1234,7 @@
     } else {
       $('btn-dl-zip').addEventListener('click', async () => {
         if (!IS_FULL) {
-          showToast('複数枚の一括ZIP書き出しは完全版（¥500）で解放されます！');
+          showToast('複数枚の一括ZIP書き出しは完全版（¥300）で解放されます！');
           return;
         }
         const offscreen = document.createElement('canvas');
@@ -1265,7 +1265,7 @@
       const c = getActive();
       const theme = Core.THEMES[c.theme] || Core.THEMES.modern;
       if (!IS_FULL && !IS_WEB_DEMO && !theme.free) {
-        showToast('このテーマのPNG保存は完全版（¥500）で解放されます。「モダン捜査資料」でお試しください！');
+        showToast('このテーマのPNG保存は完全版（¥300）で解放されます。「モダン捜査資料」でお試しください！');
         return;
       }
       await drawCard(c, $('preview-canvas'));
@@ -1286,7 +1286,7 @@
 
     $('btn-save-proj').addEventListener('click', () => {
       if (!IS_FULL) {
-        showToast('プロジェクトJSON保存は完全版（¥500）で解放されます！');
+        showToast('プロジェクトJSON保存は完全版（¥300）で解放されます！');
         return;
       }
       const blob = new Blob([JSON.stringify({ version: '2.0', deck }, null, 2)], { type: 'application/json' });

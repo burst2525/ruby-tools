@@ -1108,14 +1108,14 @@
       $('in-prize-img').addEventListener('change', (ev) => {
         const f = ev.target.files && ev.target.files[0];
         if (!f) return;
-        if (!IS_FULL) { showToast('カスタム景品画像は完全版（¥500）で有効になります'); return; }
+        if (!IS_FULL) { showToast('カスタム景品画像は完全版（¥300）で有効になります'); return; }
         customPrizeImgUrl = URL.createObjectURL(f);
         showToast('カスタム景品画像をセットしました（SSRガチャ結果に表示）');
       });
       $('in-custom-se').addEventListener('change', (ev) => {
         const f = ev.target.files && ev.target.files[0];
         if (!f) return;
-        if (!IS_FULL) { showToast('カスタム効果音は完全版（¥500）で有効になります'); return; }
+        if (!IS_FULL) { showToast('カスタム効果音は完全版（¥300）で有効になります'); return; }
         customSeUrl = URL.createObjectURL(f);
         showToast('カスタム当選SEをセットしました');
       });

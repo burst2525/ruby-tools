@@ -936,7 +936,7 @@
     function downloadFilterPng(includeBg) {
       const f = Core.FILTERS[activeFilter];
       if (!IS_FULL && !IS_WEB_DEMO && !f.free) {
-        toast('toast-filter', 'このフィルターの保存は完全版（¥500）で解放されます！「雨」「霧」でお試しください。');
+        toast('toast-filter', 'このフィルターの保存は完全版（¥300）で解放されます！「雨」「霧」でお試しください。');
         return;
       }
       const off = document.createElement('canvas');
@@ -958,7 +958,7 @@
     } else {
       $('btn-dl-all-zip').addEventListener('click', () => {
         if (!IS_FULL) {
-          toast('toast-filter', '全8種の一括ZIP生成は完全版（¥500）で解放されます！');
+          toast('toast-filter', '全8種の一括ZIP生成は完全版（¥300）で解放されます！');
           return;
         }
         const off = document.createElement('canvas');
@@ -1126,7 +1126,7 @@
     });
 
     $('btn-comp-zip').addEventListener('click', async () => {
-      if (!IS_FULL) { toast('toast-comp', '複数枚の一括ZIP保存は完全版（¥500）で解放されます！個別保存は無料無制限です'); return; }
+      if (!IS_FULL) { toast('toast-comp', '複数枚の一括ZIP保存は完全版（¥300）で解放されます！個別保存は無料無制限です'); return; }
       if (!compressedFiles.length) { toast('toast-comp', '先に画像をドロップまたはサンプル実行してください'); return; }
       const files = [];
       for (const item of compressedFiles) {
