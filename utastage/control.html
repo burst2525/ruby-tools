@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>UtaStage コントローラー｜歌枠セットリスト＆タイムスタンプ管理</title>
+<style>
+  :root {
+    --bg: #f8f7fc;
+    --card: #ffffff;
+    --line: #e9e5f5;
+    --text: #271f3b;
+    --muted: #6b6382;
+    --primary: #ec4899;
+    --primary2: #8b5cf6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+  .topbar {
+    background: #ffffff;
+    border-bottom: 1px solid var(--line);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .logo {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary2));
+    color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 15px;
+  }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 900; }
+  .pill { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+  .pill-pro { background: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8; }
+  .pill-free { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 14px;
+    padding: 14px;
+    max-width: 1380px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 15px;
+    box-shadow: 0 2px 10px rgba(139, 92, 246, 0.05);
+  }
+  .sec-title {
+    font-size: 12px; font-weight: 900; color: var(--muted);
+    margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .sep { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+  input[type="text"], textarea, select {
+    width: 100%; border: 1.5px solid #e2dcf0; border-radius: 10px;
+    padding: 7px 10px; font-size: 12.5px; font-family: inherit; color: var(--text);
+  }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); }
+
+  .btn {
+    border: 1.5px solid #e2dcf0; background: #fff; color: var(--text);
+    border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 800;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .btn:hover { background: #fdf2f8; border-color: #f9a8d4; }
+  .btn-main { background: linear-gradient(90deg, var(--primary), var(--primary2)); border-color: transparent; color: #fff; }
+  .btn-main:hover { opacity: 0.92; color: #fff; }
+  .btn-sm { padding: 5px 9px; font-size: 11px; }
+
+  .song-row {
+    display: flex; align-items: center; gap: 7px; padding: 7px 9px;
+    border: 1.5px solid var(--line); border-radius: 11px; margin-bottom: 6px; background: #fff;
+  }
+  .song-row.active { border-color: var(--primary); background: #fdf2f8; }
+  .song-row .meta { flex: 1; min-width: 0; }
+  .song-row .t { font-weight: 800; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .song-row .a { font-size: 11px; color: var(--muted); }
+  .ts-badge { font-size: 10.5px; font-weight: 800; color: var(--primary2); background: #f5f3ff; padding: 2px 6px; border-radius: 6px; }
+
+  .preview-frame-box {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid var(--line);
+    background: linear-gradient(135deg, #fce7f3 0%, #e0e7ff 50%, #ccfbf1 100%);
+    position: relative;
+    height: 620px;
+  }
+  .preview-frame-box iframe {
+    width: 100%; height: 100%; border: 0; display: block;
+  }
+
+  .skin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .skin-btn {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 6px;
+    background: #fff; cursor: pointer; text-align: center; font-size: 11px; font-weight: 800;
+  }
+  .skin-btn.active { border-color: var(--primary); background: #fdf2f8; color: #be185d; }
+  .skin-btn.locked { opacity: 0.55; }
+
+  .palette-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-bottom: 10px; }
+  .pal-dot {
+    height: 26px; border-radius: 8px; border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; position: relative;
+  }
+  .pal-dot.active { box-shadow: 0 0 0 2.5px var(--text); transform: scale(1.08); }
+  .pal-dot.locked::after { content: "🔒"; font-size: 9px; position: absolute; inset: 0; display: grid; place-items: center; }
+
+  .fx-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .status-bar { margin-top: 8px; font-size: 11.5px; font-weight: 800; color: var(--primary2); min-height: 18px; }
+  .req-chip {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px; border-radius: 9px; background: #f5f3ff; border: 1px solid #ddd6fe; margin-bottom: 5px; font-size: 11.5px; font-weight: 700;
+  }
+  .req-chip .req-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .req-chip .req-actions { display: inline-flex; gap: 4px; flex-shrink: 0; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">♪</div>
+    <h1>UtaStage コントローラー｜歌枠セトリ＆ライブ演出</h1>
+    <span class="pill pill-free">無料版（3色・最大5曲・動作確認OK）</span>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a class="btn btn-sm btn-main " href="https://ruby-tools.booth.pm/items/9597087" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">✨ 製品版（発売記念¥500）を見る</a>
+    <button class="btn btn-sm" id="btnStartTimer">⏱ 配信スタート打刻</button>
+    <button class="btn btn-sm btn-main" id="btnCopyTs">📋 YouTubeタイムスタンプをコピー</button>
+  </div>
+</header>
+
+<main class="grid">
+  <!-- LEFT: SETLIST & REQUEST QUEUE -->
+  <section class="panel">
+    <div class="sec-title"><span>1. 歌枠タイトル＆曲リスト</span><span id="streamClock" style="color:var(--primary);">00:00:00</span></div>
+    <input type="text" id="inTitle" placeholder="今日の歌枠セットリスト" style="margin-bottom:10px;">
+
+    <div style="display:flex;gap:6px;margin-bottom:8px;">
+      <button class="btn btn-sm" id="btnPrev" style="flex:1;">⏮ 前の曲</button>
+      <button class="btn btn-sm btn-main" id="btnNext" style="flex:1.6;">▶ 次の曲へ進む</button>
+    </div>
+
+    <div id="songRows"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin-top:8px;">
+      <input type="text" id="addTitle" placeholder="曲名">
+      <input type="text" id="addArtist" placeholder="アーティスト">
+      <button class="btn btn-sm btn-main" id="btnAddSong">＋追加</button>
+    </div>
+
+    <hr class="sep">
+    <div class="sec-title">
+      <span>2. わんコメ自動リクエスト（!req 曲名）</span>
+      <button class="btn btn-sm" id="btnClearReq">クリア</button>
+    </div>
+    <div id="reqList"></div>
+
+    <hr class="sep">
+    <div class="sec-title"><span>3. YouTube概要欄用 タイムスタンプ出力</span></div>
+    <textarea id="tsPreview" rows="5" readonly></textarea>
+    <div class="status-bar" id="statusBar">OBSドックで開くと配信画面とリアルタイム同期します（v1.0.2）。</div>
+  </section>
+
+  <!-- RIGHT: LIVE PREVIEW & PASTEL DESIGN CUSTOMIZER -->
+  <section class="panel">
+    <div class="sec-title">
+      <span>ライブプレビュー（OBS背景透過イメージ）</span>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--text);">
+          サイズ <input type="range" id="inScale" min="60" max="160" step="5" value="100" style="width:92px;accent-color:var(--primary);">
+          <span id="lblScale" style="min-width:34px;color:var(--primary);">100%</span>
+        </label>
+        <button class="btn btn-sm" id="btnPosLeft">左配置</button>
+        <button class="btn btn-sm" id="btnPosRight">右配置</button>
+      </div>
+    </div>
+
+    <div class="preview-frame-box">
+      <iframe id="previewFrame" src="index.html"></iframe>
+    </div>
+
+    <div class="fx-row">
+      <button class="btn btn-sm" id="btnTestClap">👏 拍手＆音符テスト（8888）</button>
+      <button class="btn btn-sm" id="btnTestPen">✨ サイリウム＆ハートテスト</button>
+      <button class="btn btn-sm btn-main" id="btnTestGift">🎉 スパチャお祝いテスト</button>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;margin-left:auto;">
+        <input type="checkbox" id="chkFx" checked> 演出ON
+      </label>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;">
+        <input type="checkbox" id="chkReq" checked> リクエスト表示
+      </label>
+    </div>
+
+    <hr class="sep">
+    <div class="sec-title"><span>デザインスキン（全4種）</span></div>
+    <div class="skin-grid" id="skinGrid"></div>
+
+    <div class="sec-title"><span>カラーパレット（全20色＋推しカラー自由指定）</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;cursor:pointer;" title="推しカラー自由指定（製品版）">
+          🎨 <input type="color" id="inCustomColor" value="#f472b6" style="width:24px;height:24px;border:1px solid #cbd5e1;border-radius:6px;padding:0;cursor:pointer;">
+        </label>
+        <select id="selFont" style="width:180px;padding:4px 8px;font-size:11.5px;"></select>
+      </div>
+    </div>
+    <div class="palette-grid" id="paletteGrid"></div>
+  </section>
+</main>
+
+<script>
+/* UtaStage v1.0 - Pure Zero-Dependency Core (OBS Overlay + OBS Dock + OneComme v9.2) */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.UtaStageCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const STORAGE_KEY = 'utastage_state_v1';
+  const CHANNEL_NAME = 'utastage_sync_v1';
+
+  const SKINS = [
+    { id: 'glass', name: 'パステルガラス', proOnly: false, desc: '透け感グラス＋音符イコライザー' },
+    { id: 'phone', name: 'スマホ音楽プレーヤー', proOnly: true, desc: '配信画面に映えるスマホ風UI' },
+    { id: 'night', name: '月と星・夜空', proOnly: true, desc: 'きらめく星空と三日月の幻想UI' },
+    { id: 'minimal', name: 'ミニマル白モダン', proOnly: true, desc: 'どんな配信画面にも馴染む清潔白' },
+  ];
+
+  const PALETTES = [
+    { id: 'sakura', name: 'さくらミルク', accent: '#f472b6', accent2: '#fb7185', soft: '#fdf2f8', text: '#3b1d2e', proOnly: false },
+    { id: 'soda', name: 'ミントソーダ', accent: '#38bdf8', accent2: '#2dd4bf', soft: '#f0f9ff', text: '#0f2d3f', proOnly: false },
+    { id: 'lavender', name: 'ラベンダー', accent: '#a78bfa', accent2: '#f472b6', soft: '#f5f3ff', text: '#2e1b4d', proOnly: false },
+    { id: 'peach', name: 'ピーチクリーム', accent: '#fb923c', accent2: '#f472b6', soft: '#fff7ed', text: '#431e0f', proOnly: true },
+    { id: 'matcha', name: 'まっちゃラテ', accent: '#34d399', accent2: '#84cc16', soft: '#ecfdf5', text: '#143326', proOnly: true },
+    { id: 'berry', name: 'ベリーショコラ', accent: '#e11d48', accent2: '#f59e0b', soft: '#fff1f2', text: '#450a19', proOnly: true },
+    { id: 'lemon', name: 'ハニーレモン', accent: '#f59e0b', accent2: '#fb7185', soft: '#fffbeb', text: '#422806', proOnly: true },
+    { id: 'sky', name: 'あおぞらホワイト', accent: '#3b82f6', accent2: '#60a5fa', soft: '#eff6ff', text: '#122645', proOnly: true },
+    { id: 'lilac', name: 'ライラック霧', accent: '#c084fc', accent2: '#818cf8', soft: '#faf5ff', text: '#341a4d', proOnly: true },
+    { id: 'coral', name: 'コーラルピンク', accent: '#fb7185', accent2: '#fda4af', soft: '#fff1f2', text: '#4a1521', proOnly: true },
+    { id: 'aqua', name: 'アクアドロップ', accent: '#06b6d4', accent2: '#38bdf8', soft: '#ecfeff', text: '#0d323d', proOnly: true },
+    { id: 'rose', name: 'くすみローズ', accent: '#be6a85', accent2: '#d896aa', soft: '#fbf4f6', text: '#3f202a', proOnly: true },
+    { id: 'greige', name: 'くすみグレージュ', accent: '#8b7d72', accent2: '#b6a89c', soft: '#f7f5f2', text: '#2e2925', proOnly: true },
+    { id: 'indigo', name: 'よぞらインディゴ', accent: '#6366f1', accent2: '#a855f7', soft: '#eef2ff', text: '#1e1b4b', proOnly: true },
+    { id: 'gold', name: 'シャンパンゴールド', accent: '#d97706', accent2: '#eab308', soft: '#fefce8', text: '#422b08', proOnly: true },
+    { id: 'cherry', name: 'チェリーポップ', accent: '#ec4899', accent2: '#8b5cf6', soft: '#fdf2f8', text: '#42122d', proOnly: true },
+    { id: 'emerald', name: 'エメラルド', accent: '#10b981', accent2: '#14b8a6', soft: '#ecfdf5', text: '#0c3528', proOnly: true },
+    { id: 'sunset', name: 'ゆうやけオレンジ', accent: '#f97316', accent2: '#ec4899', soft: '#fff7ed', text: '#451d0b', proOnly: true },
+    { id: 'starlight', name: 'スターライト紫', accent: '#8b5cf6', accent2: '#38bdf8', soft: '#f5f3ff', text: '#23164a', proOnly: true },
+    { id: 'mono', name: 'モノトーンシック', accent: '#334155', accent2: '#64748b', soft: '#f8fafc', text: '#0f172a', proOnly: true },
+  ];
+
+  const FONTS = [
+    { id: 'maru', name: '丸ゴシック（かわいい）', css: '"Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif', proOnly: false },
+    { id: 'gothic', name: 'ゴシック（くっきり）', css: '"Hiragino Sans", "Yu Gothic", sans-serif', proOnly: true },
+    { id: 'mincho', name: '明朝体（おしとやか）', css: '"Hiragino Mincho ProN", "Yu Mincho", serif', proOnly: true },
+    { id: 'pop', name: '英語おしゃれ見出し', css: '"Avenir Next", "Hiragino Maru Gothic ProN", sans-serif', proOnly: true },
+  ];
+
+  const DEFAULT_STATE = {
+    title: '今日の歌枠セットリスト',
+    skin: 'glass',
+    palette: 'sakura',
+    customAccent: '',
+    font: 'maru',
+    position: 'left',     // left | right
+    scale: 100,           // 60..160 (%)
+    opacity: 92,
+    fxEnabled: true,
+    penlightEnabled: true,
+    showRequests: true,
+    streamStartEpochMs: null,
+    currentIndex: 1,
+    songs: [
+      { id: 's1', title: 'アイドル', artist: 'YOASOBI', status: 'done', timestampSec: 125 },
+      { id: 's2', title: '夜に駆ける', artist: 'YOASOBI', status: 'now', timestampSec: 412 },
+      { id: 's3', title: '怪獣の花唄', artist: 'Vaundy', status: 'queue', timestampSec: null },
+      { id: 's4', title: '晩餐歌', artist: 'tuki.', status: 'queue', timestampSec: null },
+      { id: 's5', title: '丸の内サディスティック', artist: '椎名林檎', status: 'queue', timestampSec: null },
+    ],
+    requests: [
+      { id: 'r1', user: 'みかんさん', song: '残酷な天使のテーゼ' },
+      { id: 'r2', user: 'そらさん', song: '点描の唄' },
+    ],
+    fxKeywordsClap: '888,８８８,👏,パチパチ,最高,うまい,神',
+    fxKeywordsPenlight: 'ペンラ,サイリウム,✨,💖,🩷,💙,💚,かわいい,応援',
+    reqPrefix: '!req',
+  };
+
+  function formatTimestamp(sec) {
+    if (sec == null || !Number.isFinite(sec) || sec < 0) return '00:00:00';
+    const s = Math.floor(sec);
+    const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    return `${hh}:${mm}:${ss}`;
+  }
+
+  function buildYoutubeTimestamps(state) {
+    const lines = [];
+    const header = state.title ? `🎵 ${state.title}` : '🎵 セットリスト';
+    lines.push(header);
+    const played = (state.songs || []).filter((s) => s.status === 'done' || s.status === 'now');
+    played.forEach((s, idx) => {
+      const ts = formatTimestamp(s.timestampSec != null ? s.timestampSec : idx * 240);
+      const artist = s.artist ? ` / ${s.artist}` : '';
+      lines.push(`${ts} ${s.title}${artist}`);
+    });
+    return lines.join('\n');
+  }
+
+  function parseCsvList(str) {
+    return String(str || '')
+      .split(/[,、\n]/)
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+  }
+
+  function stripCommentHtml(raw) {
+    return String(raw || '')
+      .replace(/<img[^>]*alt=["']([^"']+)["'][^>]*>/gi, '$1')
+      .replace(/<[^>]+>/g, '')
+      .trim();
+  }
+
+  function classifyComment(commentText, hasGift, state, isPro) {
+    const txt = stripCommentHtml(commentText);
+    const low = txt.toLowerCase();
+    const res = { fx: null, requestSong: null, ownerCmd: null };
+
+    if (hasGift) {
+      res.fx = 'gift';
+      return res;
+    }
+
+    // Check song request command (Pro feature)
+    const pref = String(state.reqPrefix || '!req').trim().toLowerCase();
+    const escPref = pref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (isPro && pref && (low.startsWith(pref + ' ') || low.startsWith(pref + '　') || low.startsWith('リクエスト ') || low.startsWith('リクエスト　'))) {
+      const stripped = txt.replace(new RegExp(`^(${escPref}|リクエスト)[\\s　]+`, 'i'), '').trim();
+      if (stripped) {
+        res.requestSong = stripped.slice(0, 60);
+        res.fx = 'penlight';
+        return res;
+      }
+    }
+
+    const claps = parseCsvList(state.fxKeywordsClap);
+    if (claps.some((k) => low.includes(k))) {
+      res.fx = 'clap';
+      return res;
+    }
+    const pens = parseCsvList(state.fxKeywordsPenlight);
+    if (pens.some((k) => low.includes(k))) {
+      res.fx = 'penlight';
+      return res;
+    }
+    return res;
+  }
+
+  function getPalette(state, isPro) {
+    const found = PALETTES.find((p) => p.id === state.palette) || PALETTES[0];
+    const base = (!isPro && found.proOnly) ? PALETTES[0] : found;
+    if (isPro && state.customAccent && /^#[0-9a-fA-F]{6}$/.test(state.customAccent)) {
+      return Object.assign({}, base, { accent: state.customAccent });
+    }
+    return base;
+  }
+
+  function getSkin(state, isPro) {
+    const found = SKINS.find((s) => s.id === state.skin) || SKINS[0];
+    return (!isPro && found.proOnly) ? SKINS[0] : found;
+  }
+
+  function getFont(state, isPro) {
+    const found = FONTS.find((f) => f.id === state.font) || FONTS[0];
+    return (!isPro && found.proOnly) ? FONTS[0] : found;
+  }
+
+  function advanceToSong(state, targetIndex, nowMs) {
+    const next = JSON.parse(JSON.stringify(state));
+    if (!next.songs || !next.songs.length) return next;
+    const idx = Math.max(0, Math.min(next.songs.length - 1, targetIndex));
+    if (!next.streamStartEpochMs) next.streamStartEpochMs = nowMs || Date.now();
+    const elapsedSec = Math.max(0, Math.floor(((nowMs || Date.now()) - next.streamStartEpochMs) / 1000));
+    next.songs.forEach((s, i) => {
+      if (i < idx) {
+        s.status = 'done';
+        if (s.timestampSec == null) s.timestampSec = i * 240;
+      } else if (i === idx) {
+        s.status = 'now';
+        if (s.timestampSec == null) s.timestampSec = elapsedSec;
+      } else {
+        s.status = 'queue';
+      }
+    });
+    next.currentIndex = idx;
+    return next;
+  }
+
+  function startStreamSession(state, nowMs) {
+    const next = JSON.parse(JSON.stringify(state));
+    next.streamStartEpochMs = nowMs || Date.now();
+    next.currentIndex = 0;
+    (next.songs || []).forEach((s, i) => {
+      s.status = i === 0 ? 'now' : 'queue';
+      s.timestampSec = i === 0 ? 0 : null;
+    });
+    return next;
+  }
+
+  return {
+    STORAGE_KEY,
+    CHANNEL_NAME,
+    SKINS,
+    PALETTES,
+    FONTS,
+    DEFAULT_STATE,
+    formatTimestamp,
+    buildYoutubeTimestamps,
+    stripCommentHtml,
+    classifyComment,
+    getPalette,
+    getSkin,
+    getFont,
+    advanceToSong,
+    startStreamSession,
+  };
+});
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const IS_PRO = false;
+  const Core = window.UtaStageCore;
+  const $ = (id) => document.getElementById(id);
+
+  let state = loadState();
+  let lastSavedRaw = '';
+  try { lastSavedRaw = localStorage.getItem(Core.STORAGE_KEY) || ''; } catch (_) {}
+  let bc = null;
+  try { bc = new BroadcastChannel(Core.CHANNEL_NAME); } catch (_) {}
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(Core.STORAGE_KEY);
+      if (raw) return Object.assign(JSON.parse(JSON.stringify(Core.DEFAULT_STATE)), JSON.parse(raw));
+    } catch (_) {}
+    return JSON.parse(JSON.stringify(Core.DEFAULT_STATE));
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function pushState(msg) {
+    try {
+      lastSavedRaw = JSON.stringify(state);
+      localStorage.setItem(Core.STORAGE_KEY, lastSavedRaw);
+    } catch (_) {}
+    if (bc) bc.postMessage({ type: 'state', state });
+    // Also sync preview iframe via postMessage (works on file:// and http:// alike)
+    try {
+      const win = $('previewFrame').contentWindow;
+      if (win) win.postMessage({ channel: Core.CHANNEL_NAME, type: 'state', state }, '*');
+    } catch (_) {}
+    renderAll();
+    if (msg) $('statusBar').textContent = msg;
+  }
+
+  function fireFx(fx, label) {
+    const payload = { id: Date.now() + '_' + Math.random().toString(36).slice(2, 7), fx, label: label || '' };
+    state.lastFx = payload;
+    try {
+      lastSavedRaw = JSON.stringify(state);
+      localStorage.setItem(Core.STORAGE_KEY, lastSavedRaw);
+      localStorage.setItem('utastage_fx_v1', JSON.stringify(payload));
+    } catch (_) {}
+    if (bc) bc.postMessage({ type: 'fx', id: payload.id, fx, label });
+    try {
+      const win = $('previewFrame').contentWindow;
+      if (win) win.postMessage({ channel: Core.CHANNEL_NAME, type: 'fx', id: payload.id, fx, label }, '*');
+    } catch (_) {}
+    $('statusBar').textContent = `演出（${fx}）をOBSへ送信しました！`;
+  }
+
+  function renderAll() {
+    if (document.activeElement !== $('inTitle')) $('inTitle').value = state.title || '';
+    $('inScale').value = String(state.scale || 100);
+    $('lblScale').textContent = `${state.scale || 100}%`;
+    $('chkFx').checked = state.fxEnabled !== false;
+    $('chkReq').checked = state.showRequests !== false;
+
+    // Songs
+    const wrap = $('songRows');
+    wrap.innerHTML = '';
+    (state.songs || []).forEach((s, idx) => {
+      const row = document.createElement('div');
+      row.className = 'song-row' + (idx === state.currentIndex ? ' active' : '');
+      const ts = s.timestampSec != null ? Core.formatTimestamp(s.timestampSec) : '--:--:--';
+      row.innerHTML = `
+        <button class="btn btn-sm" data-play="${idx}">${idx === state.currentIndex ? '♪' : idx + 1}</button>
+        <div class="meta"><div class="t">${escapeHtml(s.title)}</div><div class="a">${escapeHtml(s.artist || '')}</div></div>
+        <span class="ts-badge">${ts}</span>
+        <button class="btn btn-sm" data-del="${idx}">×</button>`;
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll('[data-play]').forEach((b) => {
+      b.onclick = () => {
+        state = Core.advanceToSong(state, Number(b.dataset.play), Date.now());
+        pushState(`現在の曲を「${state.songs[state.currentIndex].title}」へ切り替えました。`);
+      };
+    });
+    wrap.querySelectorAll('[data-del]').forEach((b) => {
+      b.onclick = () => {
+        state.songs.splice(Number(b.dataset.del), 1);
+        state.currentIndex = Math.max(0, Math.min(state.currentIndex, state.songs.length - 1));
+        pushState('曲を削除しました。');
+      };
+    });
+
+    // Requests
+    const rEl = $('reqList');
+    rEl.innerHTML = '';
+    const reqs = state.requests || [];
+    if (!reqs.length) {
+      rEl.innerHTML = '<div style="font-size:11.5px;color:var(--muted);">わんコメの「!req 曲名」コメントがここに届きます。</div>';
+    } else {
+      reqs.forEach((r, idx) => {
+        const div = document.createElement('div');
+        div.className = 'req-chip';
+        div.innerHTML = `<span class="req-label" title="${escapeHtml(r.song)}（${escapeHtml(r.user)}）">${escapeHtml(r.song)}（${escapeHtml(r.user)}）</span><span class="req-actions"><button class="btn btn-sm" data-addreq="${idx}">セトリへ追加</button><button class="btn btn-sm" data-delreq="${idx}" title="このリクエストを削除">×</button></span>`;
+        rEl.appendChild(div);
+      });
+      rEl.querySelectorAll('[data-addreq]').forEach((b) => {
+        b.onclick = () => {
+          if (!IS_PRO && state.songs.length >= 5) {
+            $('statusBar').textContent = '無料版は最大5曲までです（不要な曲を×で消すか製品版をご利用ください）。';
+            return;
+          }
+          const i = Number(b.dataset.addreq);
+          const item = state.requests.splice(i, 1)[0];
+          state.songs.push({ id: 's_' + Date.now(), title: item.song, artist: `Req: ${item.user}`, status: 'queue', timestampSec: null });
+          pushState(`リクエスト「${item.song}」をセトリへ追加しました！`);
+        };
+      });
+      rEl.querySelectorAll('[data-delreq]').forEach((b) => {
+        b.onclick = () => {
+          const i = Number(b.dataset.delreq);
+          const removed = state.requests.splice(i, 1)[0];
+          pushState(`リクエスト「${removed ? removed.song : ''}」を削除しました。`);
+        };
+      });
+    }
+
+    // Timestamps
+    $('tsPreview').value = IS_PRO
+      ? Core.buildYoutubeTimestamps(state)
+      : '【無料版】YouTube概要欄用タイムスタンプ自動生成は製品版で解放されます。';
+
+    // Skins
+    const sg = $('skinGrid');
+    sg.innerHTML = '';
+    Core.SKINS.forEach((sk) => {
+      const locked = !IS_PRO && sk.proOnly;
+      const btn = document.createElement('button');
+      btn.className = 'skin-btn' + (state.skin === sk.id ? ' active' : '') + (locked ? ' locked' : '');
+      btn.textContent = (locked ? '🔒 ' : '') + sk.name;
+      btn.onclick = () => {
+        if (locked) { $('statusBar').textContent = `「${sk.name}」スキンは製品版（全4スキン）で解放されます。`; return; }
+        state.skin = sk.id;
+        pushState(`スキンを「${sk.name}」へ変更しました。`);
+      };
+      sg.appendChild(btn);
+    });
+
+    // Palettes
+    const pg = $('paletteGrid');
+    pg.innerHTML = '';
+    Core.PALETTES.forEach((p) => {
+      const locked = !IS_PRO && p.proOnly;
+      const b = document.createElement('button');
+      b.className = 'pal-dot' + (state.palette === p.id ? ' active' : '') + (locked ? ' locked' : '');
+      b.style.background = `linear-gradient(135deg,${p.accent},${p.accent2})`;
+      b.title = p.name + (locked ? '（製品版）' : '');
+      b.onclick = () => {
+        if (locked) { $('statusBar').textContent = `「${p.name}」は製品版（全20色）で解放されます。`; return; }
+        state.palette = p.id;
+        state.customAccent = '';
+        pushState(`カラーを「${p.name}」へ変更しました。`);
+      };
+      pg.appendChild(b);
+    });
+
+    // Fonts
+    const sf = $('selFont');
+    if (!sf.options.length) {
+      Core.FONTS.forEach((f) => {
+        const op = document.createElement('option');
+        op.value = f.id;
+        op.textContent = (!IS_PRO && f.proOnly ? '🔒 ' : '') + f.name;
+        sf.appendChild(op);
+      });
+    }
+    sf.value = Core.getFont(state, IS_PRO).id;
+    const curPal = Core.getPalette(state, IS_PRO);
+    if (curPal && /^#[0-9a-fA-F]{6}$/.test(curPal.accent)) $('inCustomColor').value = curPal.accent;
+  }
+
+  $('inTitle').oninput = (e) => { state.title = e.target.value; pushState(); };
+  $('btnPrev').onclick = () => {
+    if (!state.songs || !state.songs.length) { $('statusBar').textContent = '曲を追加してください。'; return; }
+    state = Core.advanceToSong(state, Math.max(0, state.currentIndex - 1), Date.now());
+    pushState('前の曲へ戻しました。');
+  };
+  $('btnNext').onclick = () => {
+    if (!state.songs || !state.songs.length) { $('statusBar').textContent = '曲を追加してください。'; return; }
+    state = Core.advanceToSong(state, Math.min(state.songs.length - 1, state.currentIndex + 1), Date.now());
+    pushState(`次の曲「${state.songs[state.currentIndex].title}」へ進めました！`);
+  };
+  function addSongFromInputs() {
+    const t = $('addTitle').value.trim();
+    if (!t) return;
+    if (!IS_PRO && state.songs.length >= 5) {
+      $('statusBar').textContent = '無料版は最大5曲までです（製品版は無制限）。';
+      return;
+    }
+    state.songs.push({ id: 's_' + Date.now(), title: t, artist: $('addArtist').value.trim(), status: 'queue', timestampSec: null });
+    $('addTitle').value = '';
+    $('addArtist').value = '';
+    pushState(`「${t}」をセトリへ追加しました。`);
+  }
+  $('btnAddSong').onclick = addSongFromInputs;
+  $('addTitle').onkeydown = (e) => {
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      $('addArtist').focus();
+    }
+  };
+  $('addArtist').onkeydown = (e) => {
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      addSongFromInputs();
+      $('addTitle').focus();
+    }
+  };
+  $('btnClearReq').onclick = () => { state.requests = []; pushState('リクエスト一覧をクリアしました。'); };
+  $('btnStartTimer').onclick = () => {
+    state = Core.startStreamSession(state, Date.now());
+    pushState('配信スタート時刻を00:00:00で打刻＆タイムスタンプを初期化しました！曲切替ごとに自動記録します。');
+  };
+  $('btnCopyTs').onclick = async () => {
+    if (!IS_PRO) { $('statusBar').textContent = 'YouTubeタイムスタンプ自動生成は製品版限定です。'; return; }
+    const txt = Core.buildYoutubeTimestamps(state);
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(txt);
+        ok = true;
+      }
+    } catch (_) {}
+    if (!ok) {
+      try {
+        $('tsPreview').select();
+        ok = document.execCommand('copy');
+      } catch (_) {}
+    }
+    $('statusBar').textContent = ok
+      ? 'YouTube概要欄用タイムスタンプをクリップボードへコピーしました！'
+      : 'タイムスタンプ欄を選択しました（Ctrl+C / Cmd+Cでコピー）。';
+  };
+  $('inScale').oninput = (e) => {
+    state.scale = Number(e.target.value) || 100;
+    $('lblScale').textContent = `${state.scale}%`;
+    pushState(`表示サイズを ${state.scale}% に変更しました。`);
+  };
+  $('btnPosLeft').onclick = () => { state.position = 'left'; pushState('左配置へ変更しました。'); };
+  $('btnPosRight').onclick = () => { state.position = 'right'; pushState('右配置へ変更しました。'); };
+  $('chkFx').onchange = (e) => { state.fxEnabled = e.target.checked; pushState(); };
+  $('chkReq').onchange = (e) => { state.showRequests = e.target.checked; pushState(); };
+  $('selFont').onchange = (e) => {
+    const f = Core.FONTS.find((x) => x.id === e.target.value);
+    if (!IS_PRO && f && f.proOnly) { $('statusBar').textContent = 'フォント切替は製品版（全4書体）で解放されます。'; renderAll(); return; }
+    state.font = e.target.value;
+    pushState(`フォントを「${f.name}」へ変更しました。`);
+  };
+
+  $('inCustomColor').oninput = (e) => {
+    if (!IS_PRO) { $('statusBar').textContent = '推しカラー自由指定は製品版で解放されます。'; return; }
+    state.customAccent = e.target.value;
+    pushState(`推しカラーを ${e.target.value} へ変更しました！`);
+  };
+  $('btnTestClap').onclick = () => fireFx('clap');
+  $('btnTestPen').onclick = () => fireFx('penlight');
+  $('btnTestGift').onclick = () => fireFx('gift', 'テストリスナーさん');
+  $('previewFrame').addEventListener('load', () => {
+    try {
+      const win = $('previewFrame').contentWindow;
+      if (win) win.postMessage({ channel: Core.CHANNEL_NAME, type: 'state', state }, '*');
+    } catch (_) {}
+  });
+
+  if (bc) {
+    bc.onmessage = (ev) => {
+      if (ev.data && ev.data.type === 'state' && ev.data.state) {
+        state = ev.data.state;
+        renderAll();
+      }
+    };
+  }
+
+  // Sync incoming viewer !req requests or OBS Interact edits back to Dock even when BroadcastChannel is isolated
+  function pullExternalState() {
+    try {
+      const raw = localStorage.getItem(Core.STORAGE_KEY);
+      if (!raw || raw === lastSavedRaw) return;
+      lastSavedRaw = raw;
+      state = Object.assign(JSON.parse(JSON.stringify(Core.DEFAULT_STATE)), JSON.parse(raw));
+      renderAll();
+    } catch (_) {}
+  }
+  window.addEventListener('storage', (ev) => { if (ev.key === Core.STORAGE_KEY) pullExternalState(); });
+  setInterval(pullExternalState, 500);
+
+  setInterval(() => {
+    if (state.streamStartEpochMs) {
+      const sec = Math.floor((Date.now() - state.streamStartEpochMs) / 1000);
+      $('streamClock').textContent = Core.formatTimestamp(sec);
+    }
+  }, 1000);
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

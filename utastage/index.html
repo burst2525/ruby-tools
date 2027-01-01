@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>UtaStage｜歌枠セットリスト＆ライブ演出オーバーレイ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+  }
+  /* Live FX Canvas (penlights, claps, notes, gift celebration) */
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+  }
+  /* Setlist Widget Container */
+  .stage-wrap {
+    position: fixed;
+    top: 22px;
+    left: 26px;
+    width: 410px;
+    z-index: 20;
+    transform-origin: top left;
+    transition: transform .2s ease, opacity .25s ease;
+  }
+  .stage-wrap.pos-right {
+    left: auto;
+    right: 26px;
+    transform-origin: top right;
+  }
+  .card {
+    border-radius: 26px;
+    padding: 20px 22px 18px;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.14);
+    transition: all .25s ease;
+  }
+
+  /* Skin 1: Pastel Glass */
+  .skin-glass .card {
+    background: rgba(255, 255, 255, 0.88);
+    border: 2.5px solid rgba(255, 255, 255, 0.96);
+    box-shadow: 0 14px 36px rgba(244, 114, 182, 0.18), inset 0 0 0 1.5px var(--accent-25);
+  }
+  /* Skin 2: Smartphone Music Player */
+  .skin-phone .card {
+    background: linear-gradient(180deg, #ffffff 0%, var(--soft) 100%);
+    border-radius: 36px;
+    border: 6px solid #ffffff;
+    box-shadow: 0 20px 48px rgba(15, 23, 42, 0.2), 0 0 0 2px var(--accent-35);
+    padding-top: 28px;
+  }
+  .skin-phone .card::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 82px;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(100, 116, 139, 0.24);
+  }
+  .phone-controls { display: none; }
+  .skin-phone .phone-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--accent-25);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .phone-icons { display: inline-flex; gap: 12px; font-size: 12px; letter-spacing: 0.05em; }
+  /* Skin 3: Moon & Stars Dreamy Night */
+  .skin-night .card {
+    background:
+      radial-gradient(circle at 86% 12%, rgba(253, 224, 71, 0.24) 0%, transparent 32%),
+      radial-gradient(circle at 14% 84%, rgba(167, 139, 250, 0.22) 0%, transparent 36%),
+      linear-gradient(160deg, rgba(20, 19, 54, 0.92) 0%, rgba(44, 24, 78, 0.9) 100%);
+    border: 2px solid rgba(253, 230, 138, 0.5);
+    color: #fffbeb !important;
+    box-shadow: 0 18px 46px rgba(15, 10, 40, 0.42), 0 0 24px var(--accent-35);
+  }
+  .skin-night .card::after {
+    content: "✦  ✧  ⋆";
+    position: absolute;
+    top: 7px;
+    right: 98px;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: rgba(253, 230, 138, 0.78);
+    pointer-events: none;
+  }
+  .skin-night .header-title,
+  .skin-night .song-title,
+  .skin-night .now-title { color: #ffffff !important; }
+  .skin-night .song-artist,
+  .skin-night .now-artist,
+  .skin-night .sub-label { color: #e2e8f0 !important; }
+  .skin-night .song-item { background: rgba(255, 255, 255, 0.08) !important; border-color: rgba(255,255,255,0.12) !important; }
+  .skin-night .now-card { background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06)) !important; border-color: rgba(253,230,138,0.5) !important; }
+  .skin-night .req-box { background: rgba(255,255,255,0.08) !important; border-color: rgba(255,255,255,0.14) !important; color: #f8fafc !important; }
+
+  /* Skin 4: Minimal White Modern (Scandinavian Crisp Editorial) */
+  .skin-minimal .card {
+    background: rgba(255, 255, 255, 0.97);
+    border-radius: 14px;
+    border: 1.5px solid #e2e8f0;
+    border-left: 6px solid var(--accent);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+  }
+  .skin-minimal .now-card {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+  }
+  .skin-minimal .song-item {
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #edf2f7;
+  }
+  .skin-minimal .req-box {
+    border-radius: 8px;
+    border-style: solid;
+    background: #f8fafc;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .header-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .header-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px var(--accent-35);
+  }
+  .header-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .count-pill {
+    background: var(--soft);
+    color: var(--accent);
+    border: 1.5px solid var(--accent-35);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  /* Now Playing Card */
+  .now-card {
+    background: linear-gradient(135deg, var(--soft) 0%, #ffffff 100%);
+    border: 2px solid var(--accent-35);
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .now-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .now-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+  }
+  .eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2.5px;
+    height: 12px;
+  }
+  .eq-bars span {
+    width: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+    animation: eqBounce 0.9s infinite ease-in-out;
+  }
+  .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
+  .eq-bars span:nth-child(3) { animation-delay: 0.4s; }
+  .eq-bars span:nth-child(4) { animation-delay: 0.1s; }
+  @keyframes eqBounce {
+    0%, 100% { height: 4px; }
+    50% { height: 12px; }
+  }
+  .now-title {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1.28;
+    word-break: break-word;
+  }
+  .now-artist {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #64748b;
+    margin-top: 3px;
+  }
+  .progress-bar {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.22);
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 45%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    animation: progSweep 8s ease-in-out infinite alternate;
+  }
+  @keyframes progSweep {
+    0% { width: 22%; }
+    100% { width: 88%; }
+  }
+
+  /* Song List */
+  .sub-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #64748b;
+    letter-spacing: 0.06em;
+    margin: 2px 0 6px 2px;
+  }
+  .song-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 300px;
+    padding: 2px;
+    overflow: hidden;
+  }
+  .song-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1.5px solid rgba(226, 232, 240, 0.85);
+    transition: border-color .2s, box-shadow .2s, background .2s;
+  }
+  .song-item.is-done { opacity: 0.72; }
+  .song-item.is-now {
+    border-color: var(--accent);
+    background: var(--soft);
+    box-shadow: 0 3px 10px var(--accent-25);
+  }
+  .song-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--soft);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .song-item.is-now .song-num {
+    background: var(--accent);
+    color: #fff;
+  }
+  .song-meta { flex: 1; min-width: 0; }
+  .song-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .song-artist {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .song-tag {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .tag-done { background: #f1f5f9; color: #64748b; }
+  .tag-now { background: var(--accent); color: #fff; }
+  .tag-next { background: var(--soft); color: var(--accent); }
+
+  /* Request Queue Pill */
+  .req-box {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--soft);
+    border: 1.5px dashed var(--accent-35);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .req-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Gift Celebration Toast */
+  .gift-toast {
+    position: fixed;
+    top: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-120px);
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 900;
+    padding: 12px 28px;
+    border-radius: 999px;
+    box-shadow: 0 14px 36px rgba(244, 114, 182, 0.35);
+    border: 3px solid #ffffff;
+    z-index: 30;
+    transition: transform .4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+  }
+  .gift-toast.show { transform: translateX(-50%) translateY(0); }
+
+  .watermark {
+    margin-top: 8px;
+    text-align: right;
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(100, 116, 139, 0.68);
+  }
+  .hidden { display: none !important; }
+
+  /* Built-in OBS Interact ("対話（操作）") Quick Control Drawer — completely invisible on stream unless hovered/opened! */
+  .dock-fab {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 90;
+    background: linear-gradient(90deg, #ec4899, #8b5cf6);
+    color: #fff;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(139, 92, 246, 0.35);
+    opacity: 0;
+    transition: opacity .2s ease, transform .15s ease;
+    font-family: inherit;
+  }
+  body:hover .dock-fab,
+  .dock-fab:focus,
+  .dock-fab.open { opacity: 0.96; }
+  .dock-fab:hover { transform: scale(1.04); }
+
+  .quick-panel {
+    position: fixed;
+    top: 62px;
+    right: 16px;
+    width: 340px;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    z-index: 95;
+    background: rgba(255, 255, 255, 0.96);
+    border: 2px solid #e9d5ff;
+    border-radius: 20px;
+    padding: 14px 16px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    color: #271f3b;
+    font-size: 12.5px;
+    display: none;
+  }
+  .quick-panel.open { display: block; }
+  .qp-hd { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 13.5px; margin-bottom: 10px; }
+  .qp-sec { font-size: 11px; font-weight: 900; color: #6b6382; margin: 10px 0 5px; }
+  .qp-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .qp-btn {
+    border: 1.5px solid #e2dcf0; background: #fff; color: #271f3b;
+    border-radius: 9px; padding: 6px 10px; font-size: 11.5px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+  .qp-btn:hover { background: #fdf2f8; border-color: #f9a8d4; }
+  .qp-btn.main { background: linear-gradient(90deg, #ec4899, #8b5cf6); color: #fff; border-color: transparent; }
+  .qp-btn.active { border-color: #ec4899; background: #fdf2f8; color: #be185d; }
+  .qp-btn.locked { opacity: 0.5; }
+  .qp-in {
+    width: 100%; border: 1.5px solid #e2dcf0; border-radius: 9px;
+    padding: 6px 8px; font-size: 12px; font-family: inherit;
+  }
+  .qp-pal { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+  .qp-dot { height: 22px; border-radius: 6px; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; }
+  .qp-dot.active { box-shadow: 0 0 0 2px #271f3b; }
+  .qp-msg { margin-top: 8px; font-size: 11px; font-weight: 800; color: #7c3aed; min-height: 15px; }
+</style>
+</head>
+<body>
+<canvas id="fxCanvas"></canvas>
+<div class="gift-toast" id="giftToast">✨ 応援ありがとう！ ✨</div>
+
+<div class="stage-wrap skin-glass" id="stageWrap">
+  <div class="card" id="cardRoot">
+    <div class="header">
+      <div class="header-left">
+        <div class="header-badge" id="hdrIcon">♪</div>
+        <div class="header-title" id="hdrTitle">今日の歌枠セットリスト</div>
+      </div>
+      <div class="count-pill" id="countPill">2 / 5 曲</div>
+    </div>
+
+    <div class="now-card">
+      <div class="now-top">
+        <span class="now-pill">NOW SINGING</span>
+        <div class="eq-bars"><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="now-title" id="nowTitle">夜に駆ける</div>
+      <div class="now-artist" id="nowArtist">YOASOBI</div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+      <div class="phone-controls"><span>01:42</span><span class="phone-icons">⏮  ▶  ⏭</span><span>LIVE</span></div>
+    </div>
+
+    <div class="sub-label">SETLIST</div>
+    <div class="song-list" id="songList"></div>
+
+    <div class="req-box" id="reqBox">
+      <span class="req-text" id="reqText">💌 リクエスト：残酷な天使のテーゼ（みかんさん）</span>
+      <span style="font-size:10px;opacity:.75;flex-shrink:0;" id="reqCount">2件</span>
+    </div>
+
+    <div class="watermark ">UtaStage / ruby-tools</div>
+  </div>
+</div>
+
+<!-- OBS Interact ("対話（操作）") Built-in Quick Panel (auto-hidden when not hovering!) -->
+<button class="dock-fab" id="qpToggle" type="button">⚙ 操作パネル</button>
+<div class="quick-panel" id="qpPanel">
+  <div class="qp-hd">
+    <span>♪ UtaStage クイック操作</span>
+    <button class="qp-btn" id="qpClose" type="button">✕ 閉じる</button>
+  </div>
+  <div class="qp-row" style="margin-bottom:8px;">
+    <button class="qp-btn" id="qpPrev" style="flex:1;" type="button">⏮ 前の曲</button>
+    <button class="qp-btn main" id="qpNext" style="flex:1.5;" type="button">▶ 次の曲へ進む</button>
+    <button class="qp-btn" id="qpDelCur" title="選択中の曲を削除" type="button">🗑 削除</button>
+  </div>
+  <div class="qp-row" style="margin-bottom:6px;">
+    <input class="qp-in" id="qpAddTitle" placeholder="曲名を追加" style="flex:1.2;">
+    <input class="qp-in" id="qpAddArtist" placeholder="歌手" style="flex:0.9;">
+    <button class="qp-btn main" id="qpAddBtn" type="button">＋</button>
+  </div>
+  <div class="qp-sec">サイズ・配置</div>
+  <div class="qp-row">
+    <input type="range" id="qpScale" min="60" max="160" step="5" value="100" style="flex:1;accent-color:#ec4899;">
+    <span id="qpScaleLbl" style="font-weight:900;color:#ec4899;min-width:36px;">100%</span>
+    <button class="qp-btn" id="qpPosL" type="button">左</button>
+    <button class="qp-btn" id="qpPosR" type="button">右</button>
+  </div>
+  <div class="qp-sec">デザインスキン（全4種）</div>
+  <div class="qp-row" id="qpSkins"></div>
+  <div class="qp-sec">カラー（全20色）</div>
+  <div class="qp-pal" id="qpPals"></div>
+  <div class="qp-sec">ライブ演出テスト</div>
+  <div class="qp-row">
+    <button class="qp-btn" id="qpFxClap" type="button">👏 拍手</button>
+    <button class="qp-btn" id="qpFxPen" type="button">✨ ペンラ</button>
+    <button class="qp-btn main" id="qpFxGift" type="button">🎉 スパチャ</button>
+  </div>
+  <div class="qp-sec">YouTubeタイムスタンプ</div>
+  <div class="qp-row">
+    <button class="qp-btn" id="qpStart" type="button">⏱ 開始打刻</button>
+    <button class="qp-btn main" id="qpCopyTs" style="flex:1;" type="button">📋 タイムスタンプをコピー</button>
+  </div>
+  <div class="qp-msg" id="qpMsg">OBS「対話（操作）」から直接操作できます。</div>
+</div>
+
+<!-- Load Official OneComme SDK via relative ../__origin/js/onesdk.js (works on BOTH local_file AND http://*:11180!) -->
+<script>
+  if (location.port === '11180' || location.pathname.indexOf('/templates/') !== -1) {
+    var s = document.createElement('script');
+    s.src = '../__origin/js/onesdk.js';
+    s.onerror = function () {};
+    document.head.appendChild(s);
+  }
+</script>
+<script>
+/* UtaStage v1.0 - Pure Zero-Dependency Core (OBS Overlay + OBS Dock + OneComme v9.2) */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.UtaStageCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const STORAGE_KEY = 'utastage_state_v1';
+  const CHANNEL_NAME = 'utastage_sync_v1';
+
+  const SKINS = [
+    { id: 'glass', name: 'パステルガラス', proOnly: false, desc: '透け感グラス＋音符イコライザー' },
+    { id: 'phone', name: 'スマホ音楽プレーヤー', proOnly: true, desc: '配信画面に映えるスマホ風UI' },
+    { id: 'night', name: '月と星・夜空', proOnly: true, desc: 'きらめく星空と三日月の幻想UI' },
+    { id: 'minimal', name: 'ミニマル白モダン', proOnly: true, desc: 'どんな配信画面にも馴染む清潔白' },
+  ];
+
+  const PALETTES = [
+    { id: 'sakura', name: 'さくらミルク', accent: '#f472b6', accent2: '#fb7185', soft: '#fdf2f8', text: '#3b1d2e', proOnly: false },
+    { id: 'soda', name: 'ミントソーダ', accent: '#38bdf8', accent2: '#2dd4bf', soft: '#f0f9ff', text: '#0f2d3f', proOnly: false },
+    { id: 'lavender', name: 'ラベンダー', accent: '#a78bfa', accent2: '#f472b6', soft: '#f5f3ff', text: '#2e1b4d', proOnly: false },
+    { id: 'peach', name: 'ピーチクリーム', accent: '#fb923c', accent2: '#f472b6', soft: '#fff7ed', text: '#431e0f', proOnly: true },
+    { id: 'matcha', name: 'まっちゃラテ', accent: '#34d399', accent2: '#84cc16', soft: '#ecfdf5', text: '#143326', proOnly: true },
+    { id: 'berry', name: 'ベリーショコラ', accent: '#e11d48', accent2: '#f59e0b', soft: '#fff1f2', text: '#450a19', proOnly: true },
+    { id: 'lemon', name: 'ハニーレモン', accent: '#f59e0b', accent2: '#fb7185', soft: '#fffbeb', text: '#422806', proOnly: true },
+    { id: 'sky', name: 'あおぞらホワイト', accent: '#3b82f6', accent2: '#60a5fa', soft: '#eff6ff', text: '#122645', proOnly: true },
+    { id: 'lilac', name: 'ライラック霧', accent: '#c084fc', accent2: '#818cf8', soft: '#faf5ff', text: '#341a4d', proOnly: true },
+    { id: 'coral', name: 'コーラルピンク', accent: '#fb7185', accent2: '#fda4af', soft: '#fff1f2', text: '#4a1521', proOnly: true },
+    { id: 'aqua', name: 'アクアドロップ', accent: '#06b6d4', accent2: '#38bdf8', soft: '#ecfeff', text: '#0d323d', proOnly: true },
+    { id: 'rose', name: 'くすみローズ', accent: '#be6a85', accent2: '#d896aa', soft: '#fbf4f6', text: '#3f202a', proOnly: true },
+    { id: 'greige', name: 'くすみグレージュ', accent: '#8b7d72', accent2: '#b6a89c', soft: '#f7f5f2', text: '#2e2925', proOnly: true },
+    { id: 'indigo', name: 'よぞらインディゴ', accent: '#6366f1', accent2: '#a855f7', soft: '#eef2ff', text: '#1e1b4b', proOnly: true },
+    { id: 'gold', name: 'シャンパンゴールド', accent: '#d97706', accent2: '#eab308', soft: '#fefce8', text: '#422b08', proOnly: true },
+    { id: 'cherry', name: 'チェリーポップ', accent: '#ec4899', accent2: '#8b5cf6', soft: '#fdf2f8', text: '#42122d', proOnly: true },
+    { id: 'emerald', name: 'エメラルド', accent: '#10b981', accent2: '#14b8a6', soft: '#ecfdf5', text: '#0c3528', proOnly: true },
+    { id: 'sunset', name: 'ゆうやけオレンジ', accent: '#f97316', accent2: '#ec4899', soft: '#fff7ed', text: '#451d0b', proOnly: true },
+    { id: 'starlight', name: 'スターライト紫', accent: '#8b5cf6', accent2: '#38bdf8', soft: '#f5f3ff', text: '#23164a', proOnly: true },
+    { id: 'mono', name: 'モノトーンシック', accent: '#334155', accent2: '#64748b', soft: '#f8fafc', text: '#0f172a', proOnly: true },
+  ];
+
+  const FONTS = [
+    { id: 'maru', name: '丸ゴシック（かわいい）', css: '"Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif', proOnly: false },
+    { id: 'gothic', name: 'ゴシック（くっきり）', css: '"Hiragino Sans", "Yu Gothic", sans-serif', proOnly: true },
+    { id: 'mincho', name: '明朝体（おしとやか）', css: '"Hiragino Mincho ProN", "Yu Mincho", serif', proOnly: true },
+    { id: 'pop', name: '英語おしゃれ見出し', css: '"Avenir Next", "Hiragino Maru Gothic ProN", sans-serif', proOnly: true },
+  ];
+
+  const DEFAULT_STATE = {
+    title: '今日の歌枠セットリスト',
+    skin: 'glass',
+    palette: 'sakura',
+    customAccent: '',
+    font: 'maru',
+    position: 'left',     // left | right
+    scale: 100,           // 60..160 (%)
+    opacity: 92,
+    fxEnabled: true,
+    penlightEnabled: true,
+    showRequests: true,
+    streamStartEpochMs: null,
+    currentIndex: 1,
+    songs: [
+      { id: 's1', title: 'アイドル', artist: 'YOASOBI', status: 'done', timestampSec: 125 },
+      { id: 's2', title: '夜に駆ける', artist: 'YOASOBI', status: 'now', timestampSec: 412 },
+      { id: 's3', title: '怪獣の花唄', artist: 'Vaundy', status: 'queue', timestampSec: null },
+      { id: 's4', title: '晩餐歌', artist: 'tuki.', status: 'queue', timestampSec: null },
+      { id: 's5', title: '丸の内サディスティック', artist: '椎名林檎', status: 'queue', timestampSec: null },
+    ],
+    requests: [
+      { id: 'r1', user: 'みかんさん', song: '残酷な天使のテーゼ' },
+      { id: 'r2', user: 'そらさん', song: '点描の唄' },
+    ],
+    fxKeywordsClap: '888,８８８,👏,パチパチ,最高,うまい,神',
+    fxKeywordsPenlight: 'ペンラ,サイリウム,✨,💖,🩷,💙,💚,かわいい,応援',
+    reqPrefix: '!req',
+  };
+
+  function formatTimestamp(sec) {
+    if (sec == null || !Number.isFinite(sec) || sec < 0) return '00:00:00';
+    const s = Math.floor(sec);
+    const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    return `${hh}:${mm}:${ss}`;
+  }
+
+  function buildYoutubeTimestamps(state) {
+    const lines = [];
+    const header = state.title ? `🎵 ${state.title}` : '🎵 セットリスト';
+    lines.push(header);
+    const played = (state.songs || []).filter((s) => s.status === 'done' || s.status === 'now');
+    played.forEach((s, idx) => {
+      const ts = formatTimestamp(s.timestampSec != null ? s.timestampSec : idx * 240);
+      const artist = s.artist ? ` / ${s.artist}` : '';
+      lines.push(`${ts} ${s.title}${artist}`);
+    });
+    return lines.join('\n');
+  }
+
+  function parseCsvList(str) {
+    return String(str || '')
+      .split(/[,、\n]/)
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+  }
+
+  function stripCommentHtml(raw) {
+    return String(raw || '')
+      .replace(/<img[^>]*alt=["']([^"']+)["'][^>]*>/gi, '$1')
+      .replace(/<[^>]+>/g, '')
+      .trim();
+  }
+
+  function classifyComment(commentText, hasGift, state, isPro) {
+    const txt = stripCommentHtml(commentText);
+    const low = txt.toLowerCase();
+    const res = { fx: null, requestSong: null, ownerCmd: null };
+
+    if (hasGift) {
+      res.fx = 'gift';
+      return res;
+    }
+
+    // Check song request command (Pro feature)
+    const pref = String(state.reqPrefix || '!req').trim().toLowerCase();
+    const escPref = pref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (isPro && pref && (low.startsWith(pref + ' ') || low.startsWith(pref + '　') || low.startsWith('リクエスト ') || low.startsWith('リクエスト　'))) {
+      const stripped = txt.replace(new RegExp(`^(${escPref}|リクエスト)[\\s　]+`, 'i'), '').trim();
+      if (stripped) {
+        res.requestSong = stripped.slice(0, 60);
+        res.fx = 'penlight';
+        return res;
+      }
+    }
+
+    const claps = parseCsvList(state.fxKeywordsClap);
+    if (claps.some((k) => low.includes(k))) {
+      res.fx = 'clap';
+      return res;
+    }
+    const pens = parseCsvList(state.fxKeywordsPenlight);
+    if (pens.some((k) => low.includes(k))) {
+      res.fx = 'penlight';
+      return res;
+    }
+    return res;
+  }
+
+  function getPalette(state, isPro) {
+    const found = PALETTES.find((p) => p.id === state.palette) || PALETTES[0];
+    const base = (!isPro && found.proOnly) ? PALETTES[0] : found;
+    if (isPro && state.customAccent && /^#[0-9a-fA-F]{6}$/.test(state.customAccent)) {
+      return Object.assign({}, base, { accent: state.customAccent });
+    }
+    return base;
+  }
+
+  function getSkin(state, isPro) {
+    const found = SKINS.find((s) => s.id === state.skin) || SKINS[0];
+    return (!isPro && found.proOnly) ? SKINS[0] : found;
+  }
+
+  function getFont(state, isPro) {
+    const found = FONTS.find((f) => f.id === state.font) || FONTS[0];
+    return (!isPro && found.proOnly) ? FONTS[0] : found;
+  }
+
+  function advanceToSong(state, targetIndex, nowMs) {
+    const next = JSON.parse(JSON.stringify(state));
+    if (!next.songs || !next.songs.length) return next;
+    const idx = Math.max(0, Math.min(next.songs.length - 1, targetIndex));
+    if (!next.streamStartEpochMs) next.streamStartEpochMs = nowMs || Date.now();
+    const elapsedSec = Math.max(0, Math.floor(((nowMs || Date.now()) - next.streamStartEpochMs) / 1000));
+    next.songs.forEach((s, i) => {
+      if (i < idx) {
+        s.status = 'done';
+        if (s.timestampSec == null) s.timestampSec = i * 240;
+      } else if (i === idx) {
+        s.status = 'now';
+        if (s.timestampSec == null) s.timestampSec = elapsedSec;
+      } else {
+        s.status = 'queue';
+      }
+    });
+    next.currentIndex = idx;
+    return next;
+  }
+
+  function startStreamSession(state, nowMs) {
+    const next = JSON.parse(JSON.stringify(state));
+    next.streamStartEpochMs = nowMs || Date.now();
+    next.currentIndex = 0;
+    (next.songs || []).forEach((s, i) => {
+      s.status = i === 0 ? 'now' : 'queue';
+      s.timestampSec = i === 0 ? 0 : null;
+    });
+    return next;
+  }
+
+  return {
+    STORAGE_KEY,
+    CHANNEL_NAME,
+    SKINS,
+    PALETTES,
+    FONTS,
+    DEFAULT_STATE,
+    formatTimestamp,
+    buildYoutubeTimestamps,
+    stripCommentHtml,
+    classifyComment,
+    getPalette,
+    getSkin,
+    getFont,
+    advanceToSong,
+    startStreamSession,
+  };
+});
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const IS_PRO = false;
+  const Core = window.UtaStageCore;
+
+  let state = loadState();
+  const seenCommentIds = new Set();
+  let initialBurstReady = false;
+  setTimeout(() => { initialBurstReady = true; }, 1200);
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(Core.STORAGE_KEY);
+      if (raw) return Object.assign(JSON.parse(JSON.stringify(Core.DEFAULT_STATE)), JSON.parse(raw));
+    } catch (_) {}
+    return JSON.parse(JSON.stringify(Core.DEFAULT_STATE));
+  }
+
+  function saveState(st) {
+    try { localStorage.setItem(Core.STORAGE_KEY, JSON.stringify(st)); } catch (_) {}
+  }
+
+  function hexAlpha(hex, a) {
+    const h = hex.replace('#', '');
+    const r = parseInt(h.slice(0, 2), 16) || 244;
+    const g = parseInt(h.slice(2, 4), 16) || 114;
+    const b = parseInt(h.slice(4, 6), 16) || 182;
+    return `rgba(${r},${g},${b},${a})`;
+  }
+
+  function applyVisualState() {
+    const pal = Core.getPalette(state, IS_PRO);
+    const skin = Core.getSkin(state, IS_PRO);
+    const font = Core.getFont(state, IS_PRO);
+    const wrap = document.getElementById('stageWrap');
+    wrap.className = `stage-wrap skin-${skin.id}` + (state.position === 'right' ? ' pos-right' : '');
+
+    // Auto-scale cleanly on 1920x1080 OBS canvases + user slider (60%~160%)
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 720;
+    const autoBase = (vw >= 1500 && vh >= 900) ? Math.min(vw / 1280, vh / 720) * 0.94 : 1;
+    const userPct = Math.max(60, Math.min(160, Number(state.scale) || 100)) / 100;
+    const finalScale = +(autoBase * userPct).toFixed(3);
+    wrap.style.transform = `scale(${finalScale})`;
+    wrap.style.top = Math.round(22 * autoBase) + 'px';
+    if (state.position === 'right') {
+      wrap.style.left = 'auto';
+      wrap.style.right = Math.round(26 * autoBase) + 'px';
+    } else {
+      wrap.style.right = 'auto';
+      wrap.style.left = Math.round(26 * autoBase) + 'px';
+    }
+
+    const r = document.documentElement.style;
+    r.setProperty('--accent', pal.accent);
+    r.setProperty('--accent2', pal.accent2);
+    r.setProperty('--soft', pal.soft);
+    r.setProperty('--text', pal.text);
+    r.setProperty('--accent-25', hexAlpha(pal.accent, 0.25));
+    r.setProperty('--accent-35', hexAlpha(pal.accent, 0.35));
+    document.body.style.fontFamily = font.css;
+    document.getElementById('cardRoot').style.opacity = String(Math.max(0.4, Math.min(1, (state.opacity || 92) / 100)));
+
+    document.getElementById('hdrIcon').textContent = skin.id === 'night' ? '🌙' : (skin.id === 'phone' ? '🎧' : '♪');
+    document.getElementById('hdrTitle').textContent = state.title || '今日の歌枠セットリスト';
+
+    const songs = (state.songs || []).slice(0, IS_PRO ? 50 : 5);
+    const nowIdx = Math.max(0, Math.min(songs.length - 1, state.currentIndex || 0));
+    const cur = songs[nowIdx] || { title: '曲を追加してください', artist: '' };
+    document.getElementById('nowTitle').textContent = cur.title;
+    document.getElementById('nowArtist').textContent = cur.artist || 'LIVE STAGE';
+    document.getElementById('countPill').textContent = `${nowIdx + 1} / ${Math.max(1, songs.length)} 曲`;
+
+    const listEl = document.getElementById('songList');
+    listEl.innerHTML = '';
+    // Show smart window of 5 songs centered around current song
+    const start = Math.max(0, Math.min(Math.max(0, songs.length - 5), nowIdx - 1));
+    const slice = songs.slice(start, start + 5);
+    slice.forEach((s, localIdx) => {
+      const idx = start + localIdx;
+      const item = document.createElement('div');
+      const isNow = idx === nowIdx;
+      const isDone = idx < nowIdx || s.status === 'done';
+      item.className = 'song-item' + (isNow ? ' is-now' : (isDone ? ' is-done' : ''));
+      const badgeTxt = isNow ? 'NOW' : (isDone ? '済' : 'NEXT');
+      const badgeCls = isNow ? 'tag-now' : (isDone ? 'tag-done' : 'tag-next');
+      item.innerHTML = `
+        <div class="song-num">${idx + 1}</div>
+        <div class="song-meta">
+          <div class="song-title">${escapeHtml(s.title)}</div>
+          ${s.artist ? `<div class="song-artist">${escapeHtml(s.artist)}</div>` : ''}
+        </div>
+        <span class="song-tag ${badgeCls}">${badgeTxt}</span>`;
+      listEl.appendChild(item);
+    });
+
+    const reqBox = document.getElementById('reqBox');
+    const reqs = state.requests || [];
+    if (state.showRequests && reqs.length > 0) {
+      reqBox.classList.remove('hidden');
+      const latest = reqs[reqs.length - 1];
+      document.getElementById('reqText').textContent = `💌 リクエスト：${latest.song}（${latest.user || 'リスナー'}）`;
+      document.getElementById('reqCount').textContent = `${reqs.length}件`;
+    } else {
+      reqBox.classList.add('hidden');
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  // ---------------------------------------------------------------------------
+  // 60fps Live Comment FX Engine (Penlights, Claps, Musical Notes, Celebration!)
+  // ---------------------------------------------------------------------------
+  const fxCanvas = document.getElementById('fxCanvas');
+  const fctx = fxCanvas.getContext('2d');
+  const particles = [];
+  const penlights = [];
+  const MAX_PARTICLES = 140;
+  const MAX_PENLIGHTS = 28;
+  let giftTimer = null;
+
+  function resizeFx() {
+    fxCanvas.width = window.innerWidth || 1280;
+    fxCanvas.height = window.innerHeight || 720;
+    applyVisualState();
+  }
+  window.addEventListener('resize', resizeFx);
+  resizeFx();
+
+  function triggerFx(type, label) {
+    if (!state.fxEnabled) return;
+    const pal = Core.getPalette(state, IS_PRO);
+    const w = fxCanvas.width;
+    const h = fxCanvas.height;
+
+    if (type === 'clap') {
+      const icons = ['👏', '♪', '♫', '✨', '🌸'];
+      const noteCols = [pal.accent, pal.accent2, '#f59e0b', '#38bdf8', '#a78bfa'];
+      for (let i = 0; i < 22; i++) {
+        particles.push({
+          x: w * (0.15 + Math.random() * 0.7),
+          y: h - 20 + Math.random() * 40,
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: -(6 + Math.random() * 7),
+          rot: (Math.random() - 0.5) * 0.4,
+          vrot: (Math.random() - 0.5) * 0.08,
+          size: 24 + Math.random() * 18,
+          icon: icons[i % icons.length],
+          color: noteCols[i % noteCols.length],
+          life: 1,
+          decay: 0.011 + Math.random() * 0.006,
+        });
+      }
+      if (particles.length > MAX_PARTICLES) particles.splice(0, particles.length - MAX_PARTICLES);
+    } else if (type === 'penlight') {
+      const cols = [pal.accent, pal.accent2, '#fbbf24', '#38bdf8', '#f472b6', '#a78bfa'];
+      const count = state.penlightEnabled ? 12 : 0;
+      for (let i = 0; i < count; i++) {
+        penlights.push({
+          x: w * (0.08 + (i / Math.max(1, count - 1)) * 0.84) + (Math.random() - 0.5) * 28,
+          phase: Math.random() * Math.PI * 2,
+          color: cols[i % cols.length],
+          life: 1,
+          decay: 0.0075,
+        });
+      }
+      if (penlights.length > MAX_PENLIGHTS) penlights.splice(0, penlights.length - MAX_PENLIGHTS);
+      for (let i = 0; i < 14; i++) {
+        particles.push({
+          x: w * (0.2 + Math.random() * 0.6),
+          y: h * (0.65 + Math.random() * 0.25),
+          vx: (Math.random() - 0.5) * 3,
+          vy: -(3.5 + Math.random() * 4.5),
+          rot: 0, vrot: 0.03,
+          size: 20 + Math.random() * 14,
+          icon: i % 2 === 0 ? '💖' : '✨',
+          life: 1,
+          decay: 0.013,
+        });
+      }
+      if (particles.length > MAX_PARTICLES) particles.splice(0, particles.length - MAX_PARTICLES);
+    } else if (type === 'gift') {
+      const toast = document.getElementById('giftToast');
+      toast.textContent = label ? `✨ ${label} 応援ありがとう！ ✨` : '✨ スパチャ＆ギフトありがとう！ ✨';
+      toast.classList.add('show');
+      clearTimeout(giftTimer);
+      giftTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+      triggerFx('clap');
+      triggerFx('penlight');
+    }
+  }
+
+  function animateFx(ts) {
+    const w = fxCanvas.width;
+    const h = fxCanvas.height;
+    fctx.clearRect(0, 0, w, h);
+
+    // Draw glowing waving penlights along bottom edge (scaled cleanly for 1080p!)
+    const penScale = Math.max(1, h / 720);
+    for (let i = penlights.length - 1; i >= 0; i--) {
+      const p = penlights[i];
+      p.life -= p.decay;
+      if (p.life <= 0) { penlights.splice(i, 1); continue; }
+      const alpha = Math.min(1, p.life * 2.2);
+      const angle = Math.sin(ts * 0.009 + p.phase) * 0.42;
+      fctx.save();
+      fctx.globalAlpha = alpha;
+      fctx.translate(p.x, h + 12 * penScale);
+      fctx.scale(penScale, penScale);
+      fctx.rotate(angle);
+      // Grip
+      fctx.fillStyle = '#ffffff';
+      fctx.fillRect(-5, -42, 10, 42);
+      // Glowing stick
+      fctx.shadowColor = p.color;
+      fctx.shadowBlur = 22;
+      fctx.fillStyle = p.color;
+      fctx.beginPath();
+      fctx.roundRect(-7, -158, 14, 120, 7);
+      fctx.fill();
+      fctx.fillStyle = 'rgba(255,255,255,0.65)';
+      fctx.beginPath();
+      fctx.roundRect(-2.5, -150, 5, 104, 3);
+      fctx.fill();
+      fctx.restore();
+    }
+
+    // Draw floating musical notes / claps / hearts
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.06;
+      p.rot += p.vrot;
+      p.life -= p.decay;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      fctx.save();
+      fctx.globalAlpha = Math.min(1, p.life * 1.6);
+      fctx.translate(p.x, p.y);
+      fctx.rotate(p.rot);
+      fctx.font = `900 ${Math.round(p.size)}px sans-serif`;
+      fctx.textAlign = 'center';
+      fctx.textBaseline = 'middle';
+      if (p.icon === '♪' || p.icon === '♫') {
+        fctx.lineWidth = 4;
+        fctx.strokeStyle = 'rgba(255,255,255,0.92)';
+        fctx.strokeText(p.icon, 0, 0);
+        fctx.fillStyle = p.color || '#f472b6';
+      }
+      fctx.fillText(p.icon, 0, 0);
+      fctx.restore();
+    }
+
+    requestAnimationFrame(animateFx);
+  }
+  requestAnimationFrame(animateFx);
+
+  // ---------------------------------------------------------------------------
+  // Real-time Sync with OBS Custom Dock (control.html) via BroadcastChannel + localStorage + polling guard
+  // ---------------------------------------------------------------------------
+  let bc = null;
+  let lastFxId = '';
+  try {
+    const initFxRaw = localStorage.getItem('utastage_fx_v1');
+    if (initFxRaw) lastFxId = JSON.parse(initFxRaw).id || '';
+    if (state && state.lastFx && state.lastFx.id) lastFxId = state.lastFx.id;
+  } catch (_) {}
+
+  function handleRemoteFx(msg) {
+    if (!msg || !msg.fx) return;
+    if (msg.id && msg.id === lastFxId) return;
+    if (msg.id) lastFxId = msg.id;
+    triggerFx(msg.fx, msg.label);
+  }
+
+  function applyExternalState(nextState) {
+    if (!nextState) return;
+    state = nextState;
+    applyVisualState();
+    if (state.lastFx && state.lastFx.id && state.lastFx.id !== lastFxId) {
+      handleRemoteFx(state.lastFx);
+    }
+  }
+
+  try {
+    bc = new BroadcastChannel(Core.CHANNEL_NAME);
+    bc.onmessage = (ev) => {
+      const msg = ev.data || {};
+      if (msg.type === 'state' && msg.state) {
+        applyExternalState(msg.state);
+      } else if (msg.type === 'fx') {
+        handleRemoteFx(msg);
+      }
+    };
+  } catch (_) {}
+
+  window.addEventListener('storage', (ev) => {
+    if (ev.key === Core.STORAGE_KEY && ev.newValue) {
+      try { applyExternalState(JSON.parse(ev.newValue)); } catch (_) {}
+    } else if (ev.key === 'utastage_fx_v1' && ev.newValue) {
+      try { handleRemoteFx(JSON.parse(ev.newValue)); } catch (_) {}
+    }
+  });
+
+  // Lightweight 200ms fallback for OBS CEF builds where Dock/Source isolate BroadcastChannel
+  setInterval(() => {
+    try {
+      const raw = localStorage.getItem('utastage_fx_v1');
+      if (raw) {
+        const msg = JSON.parse(raw);
+        if (msg && msg.id && msg.id !== lastFxId) handleRemoteFx(msg);
+      }
+      const stRaw = localStorage.getItem(Core.STORAGE_KEY);
+      if (stRaw) {
+        const stObj = JSON.parse(stRaw);
+        if (stObj && stObj.lastFx && stObj.lastFx.id && stObj.lastFx.id !== lastFxId) {
+          handleRemoteFx(stObj.lastFx);
+        }
+      }
+    } catch (_) {}
+  }, 200);
+
+  // Also accept postMessage from control.html iframe preview (works on file:// too!)
+  window.addEventListener('message', (ev) => {
+    const msg = ev.data || {};
+    if (msg.channel !== Core.CHANNEL_NAME) return;
+    if (msg.type === 'state' && msg.state) {
+      state = msg.state;
+      applyVisualState();
+    } else if (msg.type === 'fx') {
+      handleRemoteFx(msg);
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // Live OneComme v9.2.0 Integration (OneSDK + WebSocket Dual Fallback)
+  // ---------------------------------------------------------------------------
+  function handleIncomingComment(c) {
+    const data = c.data || c;
+    const cid = data.id || (data.name + ':' + data.comment + ':' + (data.timestamp || ''));
+    if (seenCommentIds.has(cid)) return;
+    seenCommentIds.add(cid);
+    if (seenCommentIds.size > 1000) {
+      const keep = Array.from(seenCommentIds).slice(-500);
+      seenCommentIds.clear();
+      keep.forEach((id) => seenCommentIds.add(id));
+    }
+    if (!initialBurstReady) return; // Guard against replaying past comments on OBS scene open!
+
+    const txt = data.comment || '';
+    const user = data.displayName || data.name || 'リスナー';
+    const hasGift = !!(data.hasGift || data.price || data.isGift);
+    const out = Core.classifyComment(txt, hasGift, state, IS_PRO);
+
+    if (out.requestSong && IS_PRO) {
+      state.requests = (state.requests || []).slice(-19);
+      state.requests.push({ id: 'r_' + Date.now(), user, song: out.requestSong });
+      saveState(state);
+      if (bc) bc.postMessage({ type: 'state', state });
+      applyVisualState();
+    }
+    if (out.fx) {
+      triggerFx(out.fx, out.fx === 'gift' ? user : '');
+    }
+  }
+
+  function connectOneComme() {
+    if (window.OneSDK && typeof window.OneSDK.setup === 'function') {
+      try {
+        if (typeof window.OneSDK.usePermission === 'function' && window.OneSDK.PERM) {
+          window.OneSDK.usePermission([window.OneSDK.PERM.COMMENT]);
+        }
+        window.OneSDK.setup({ mode: 'diff' });
+        window.OneSDK.subscribe({
+          action: 'comments',
+          callback: (comments) => {
+            if (Array.isArray(comments)) comments.forEach(handleIncomingComment);
+          },
+        });
+        window.OneSDK.connect();
+        return;
+      } catch (_) {}
+    }
+    // Native WebSocket fallback to OneComme v9.2 local/LAN server
+    if (location.port === '11180' || location.pathname.indexOf('/templates/') !== -1 || location.search.includes('onecomme=1')) {
+      try {
+        const wsHost = location.port === '11180' ? location.host : '127.0.0.1:11180';
+        const ws = new WebSocket('ws://' + wsHost + '/sub');
+        ws.onmessage = (ev) => {
+          try {
+            const p = JSON.parse(ev.data);
+            const list = (p.data && p.data.comments) || p.comments || [];
+            if (Array.isArray(list)) list.forEach(handleIncomingComment);
+          } catch (_) {}
+        };
+      } catch (_) {}
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Built-in OBS Interact ("対話（操作）") Quick Control Wiring
+  // ---------------------------------------------------------------------------
+  function initQuickPanel() {
+    const q = (id) => document.getElementById(id);
+    const panel = q('qpPanel');
+    const fab = q('qpToggle');
+    const setMsg = (m) => { q('qpMsg').textContent = m; };
+    const commit = (m) => {
+      saveState(state);
+      if (bc) bc.postMessage({ type: 'state', state });
+      applyVisualState();
+      renderQuickPanel();
+      if (m) setMsg(m);
+    };
+
+    function renderQuickPanel() {
+      q('qpScale').value = String(state.scale || 100);
+      q('qpScaleLbl').textContent = `${state.scale || 100}%`;
+      const skWrap = q('qpSkins');
+      skWrap.innerHTML = '';
+      Core.SKINS.forEach((sk) => {
+        const locked = !IS_PRO && sk.proOnly;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'qp-btn' + (state.skin === sk.id ? ' active' : '') + (locked ? ' locked' : '');
+        b.textContent = (locked ? '🔒' : '') + sk.name.slice(0, 6);
+        b.onclick = () => {
+          if (locked) { setMsg(`「${sk.name}」は製品版限定です。`); return; }
+          state.skin = sk.id;
+          commit(`スキンを「${sk.name}」に変更しました`);
+        };
+        skWrap.appendChild(b);
+      });
+      const palWrap = q('qpPals');
+      palWrap.innerHTML = '';
+      Core.PALETTES.forEach((p) => {
+        const locked = !IS_PRO && p.proOnly;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'qp-dot' + (state.palette === p.id ? ' active' : '');
+        b.style.background = `linear-gradient(135deg,${p.accent},${p.accent2})`;
+        b.style.opacity = locked ? '0.45' : '1';
+        b.title = p.name + (locked ? '（製品版）' : '');
+        b.onclick = () => {
+          if (locked) { setMsg(`「${p.name}」は製品版（全20色）限定です。`); return; }
+          state.palette = p.id;
+          state.customAccent = '';
+          commit(`カラーを「${p.name}」に変更しました`);
+        };
+        palWrap.appendChild(b);
+      });
+    }
+
+    fab.onclick = () => {
+      const open = panel.classList.toggle('open');
+      fab.classList.toggle('open', open);
+      if (open) renderQuickPanel();
+    };
+    q('qpClose').onclick = () => { panel.classList.remove('open'); fab.classList.remove('open'); };
+    q('qpPrev').onclick = () => {
+      if (!state.songs || !state.songs.length) { setMsg('曲が登録されていません。'); return; }
+      state = Core.advanceToSong(state, Math.max(0, (state.currentIndex || 0) - 1), Date.now());
+      commit('前の曲へ戻しました');
+    };
+    q('qpNext').onclick = () => {
+      if (!state.songs || !state.songs.length) { setMsg('曲が登録されていません。'); return; }
+      state = Core.advanceToSong(state, Math.min(state.songs.length - 1, (state.currentIndex || 0) + 1), Date.now());
+      commit(`次の曲「${state.songs[state.currentIndex].title}」へ進めました`);
+    };
+    q('qpDelCur').onclick = () => {
+      if (!state.songs || !state.songs.length) { setMsg('削除する曲がありません。'); return; }
+      const idx = Math.max(0, Math.min(state.songs.length - 1, state.currentIndex || 0));
+      const removed = state.songs.splice(idx, 1)[0];
+      state.currentIndex = Math.max(0, Math.min(state.currentIndex || 0, state.songs.length - 1));
+      commit(`「${removed.title}」を削除しました`);
+    };
+    function addQuickSong() {
+      const t = q('qpAddTitle').value.trim();
+      if (!t) return;
+      if (!IS_PRO && state.songs.length >= 5) { setMsg('無料版は最大5曲までです。'); return; }
+      state.songs.push({ id: 's_' + Date.now(), title: t, artist: q('qpAddArtist').value.trim(), status: 'queue', timestampSec: null });
+      q('qpAddTitle').value = ''; q('qpAddArtist').value = '';
+      commit(`「${t}」を追加しました`);
+    }
+    q('qpAddBtn').onclick = addQuickSong;
+    q('qpAddTitle').onkeydown = (e) => {
+      if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+        e.preventDefault();
+        q('qpAddArtist').focus();
+      }
+    };
+    q('qpAddArtist').onkeydown = (e) => {
+      if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+        e.preventDefault();
+        addQuickSong();
+        q('qpAddTitle').focus();
+      }
+    };
+    q('qpScale').oninput = (e) => { state.scale = Number(e.target.value) || 100; commit(`サイズ：${state.scale}%`); };
+    q('qpPosL').onclick = () => { state.position = 'left'; commit('左配置にしました'); };
+    q('qpPosR').onclick = () => { state.position = 'right'; commit('右配置にしました'); };
+    function fireQuickFx(fx, label) {
+      const payload = { id: Date.now() + '_' + Math.random().toString(36).slice(2, 7), fx, label: label || '' };
+      lastFxId = payload.id;
+      state.lastFx = payload;
+      try {
+        localStorage.setItem(Core.STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem('utastage_fx_v1', JSON.stringify(payload));
+      } catch (_) {}
+      if (bc) bc.postMessage({ type: 'fx', id: payload.id, fx, label: label || '' });
+      triggerFx(fx, label);
+      setMsg(`演出（${fx}）を発動・OBSへ同期しました！`);
+    }
+    q('qpFxClap').onclick = () => fireQuickFx('clap');
+    q('qpFxPen').onclick = () => fireQuickFx('penlight');
+    q('qpFxGift').onclick = () => fireQuickFx('gift', 'テストリスナーさん');
+    q('qpStart').onclick = () => {
+      state = Core.startStreamSession(state, Date.now());
+      commit('配信開始00:00:00で打刻＆タイムスタンプ初期化しました');
+    };
+    q('qpCopyTs').onclick = async () => {
+      if (!IS_PRO) { setMsg('タイムスタンプ出力は製品版限定です。'); return; }
+      const txt = Core.buildYoutubeTimestamps(state);
+      let ok = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(txt);
+          ok = true;
+        }
+      } catch (_) {}
+      if (!ok) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (_) {}
+      }
+      setMsg(ok ? 'YouTubeタイムスタンプをコピーしました！' : 'OBSドックのタイムスタンプ欄からコピーしてください。');
+    };
+    renderQuickPanel();
+  }
+
+  window.__UTASTAGE_TEST__ = {
+    isPro: IS_PRO,
+    getState: () => state,
+    setState: (patch) => { state = Object.assign(state, patch); applyVisualState(); },
+    triggerFx,
+  };
+
+  applyVisualState();
+  initQuickPanel();
+  setTimeout(connectOneComme, 350);
+})();
+</script>
+</body>
+</html>
