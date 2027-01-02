@@ -378,6 +378,21 @@
     font-weight: 700;
     color: rgba(100, 116, 139, 0.68);
   }
+  .demo-badge {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 45;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(39, 31, 59, 0.72);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+    backdrop-filter: blur(6px);
+  }
   .hidden { display: none !important; }
 
   /* Built-in OBS Interact ("対話（操作）") Quick Control Drawer — completely invisible on stream unless hovered/opened! */
@@ -480,6 +495,7 @@
     <div class="watermark ">UtaStage / ruby-tools</div>
   </div>
 </div>
+<div class="demo-badge " id="demoBadge">WEB PREVIEW DEMO｜OBS導入ZIPはBOOTHから</div>
 
 <!-- OBS Interact ("対話（操作）") Built-in Quick Panel (auto-hidden when not hovering!) -->
 <button class="dock-fab" id="qpToggle" type="button">⚙ 操作パネル</button>
@@ -756,7 +772,8 @@
 <script>
 (function () {
   'use strict';
-  const IS_PRO = false;
+  const IS_PRO = true;
+  const IS_DEMO = true;
   const Core = window.UtaStageCore;
 
   let state = loadState();
@@ -820,7 +837,7 @@
     document.getElementById('hdrIcon').textContent = skin.id === 'night' ? '🌙' : (skin.id === 'phone' ? '🎧' : '♪');
     document.getElementById('hdrTitle').textContent = state.title || '今日の歌枠セットリスト';
 
-    const songs = (state.songs || []).slice(0, IS_PRO ? 50 : 5);
+    const songs = (state.songs || []).slice(0, 50);
     const nowIdx = Math.max(0, Math.min(songs.length - 1, state.currentIndex || 0));
     const cur = songs[nowIdx] || { title: '曲を追加してください', artist: '' };
     document.getElementById('nowTitle').textContent = cur.title;
@@ -1235,7 +1252,7 @@
     function addQuickSong() {
       const t = q('qpAddTitle').value.trim();
       if (!t) return;
-      if (!IS_PRO && state.songs.length >= 5) { setMsg('無料版は最大5曲までです。'); return; }
+      if (state.songs.length >= 50) { setMsg('最大50曲まで登録できます。'); return; }
       state.songs.push({ id: 's_' + Date.now(), title: t, artist: q('qpAddArtist').value.trim(), status: 'queue', timestampSec: null });
       q('qpAddTitle').value = ''; q('qpAddArtist').value = '';
       commit(`「${t}」を追加しました`);
@@ -1277,6 +1294,7 @@
       commit('配信開始00:00:00で打刻＆タイムスタンプ初期化しました');
     };
     q('qpCopyTs').onclick = async () => {
+      if (IS_DEMO) { setMsg('Web試着デモです！タイムスタンプ出力はBOOTH製品版で解放されます✨'); return; }
       if (!IS_PRO) { setMsg('タイムスタンプ出力は製品版限定です。'); return; }
       const txt = Core.buildYoutubeTimestamps(state);
       let ok = false;

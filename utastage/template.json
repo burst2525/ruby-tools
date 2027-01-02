@@ -1,9 +1,9 @@
 {
-  "name": "UtaStage Free (歌枠セトリ無料版)",
+  "name": "UtaStage Free (歌枠セトリ無料版・曲数無制限)",
   "author": "ruby-tools",
-  "link": "https://ruby-tools.booth.pm/",
-  "description": "歌枠セットリスト＆わんコメ連動ライブ演出 無料お試し版",
-  "version": "1.0.0",
+  "link": "https://ruby-tools.booth.pm/items/9597087",
+  "description": "曲数無制限で1回の歌枠をそのまま完走できる歌枠セットリスト＆ライブ演出 無料版",
+  "version": "1.0.1",
   "width": 1920,
   "height": 1080
 }

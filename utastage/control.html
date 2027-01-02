@@ -99,23 +99,23 @@
     border: 2px solid var(--line);
     background: linear-gradient(135deg, #fce7f3 0%, #e0e7ff 50%, #ccfbf1 100%);
     position: relative;
-    height: 620px;
+    height: 500px;
   }
   .preview-frame-box iframe {
     width: 100%; height: 100%; border: 0; display: block;
   }
 
-  .skin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .skin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
   .skin-btn {
-    border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 6px;
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 6px;
     background: #fff; cursor: pointer; text-align: center; font-size: 11px; font-weight: 800;
   }
   .skin-btn.active { border-color: var(--primary); background: #fdf2f8; color: #be185d; }
   .skin-btn.locked { opacity: 0.55; }
 
-  .palette-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-bottom: 10px; }
+  .palette-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-bottom: 10px; }
   .pal-dot {
-    height: 26px; border-radius: 8px; border: 2px solid #fff;
+    height: 22px; border-radius: 7px; border: 2px solid #fff;
     box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; position: relative;
   }
   .pal-dot.active { box-shadow: 0 0 0 2.5px var(--text); transform: scale(1.08); }
@@ -137,10 +137,10 @@
   <div class="brand">
     <div class="logo">♪</div>
     <h1>UtaStage コントローラー｜歌枠セトリ＆ライブ演出</h1>
-    <span class="pill pill-free">無料版（3色・最大5曲・動作確認OK）</span>
+    <span class="pill pill-pro">Web試着デモ（全4スキン×20色を今すぐ体験！）</span>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <a class="btn btn-sm btn-main " href="https://ruby-tools.booth.pm/items/9597087" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">✨ 製品版（発売記念¥500）を見る</a>
+    <a class="btn btn-sm btn-main " href="https://ruby-tools.booth.pm/items/9597087" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🎁 無料版¥0（曲数無制限）＆製品版¥500をBOOTHで見る</a>
     <button class="btn btn-sm" id="btnStartTimer">⏱ 配信スタート打刻</button>
     <button class="btn btn-sm btn-main" id="btnCopyTs">📋 YouTubeタイムスタンプをコピー</button>
   </div>
@@ -175,16 +175,28 @@
     <hr class="sep">
     <div class="sec-title"><span>3. YouTube概要欄用 タイムスタンプ出力</span></div>
     <textarea id="tsPreview" rows="5" readonly></textarea>
-    <div class="status-bar" id="statusBar">OBSドックで開くと配信画面とリアルタイム同期します（v1.0.2）。</div>
+    <div class="status-bar" id="statusBar">OBSドックで開くと配信画面とリアルタイム同期します（v1.0.1）。</div>
   </section>
 
-  <!-- RIGHT: LIVE PREVIEW & PASTEL DESIGN CUSTOMIZER -->
+  <!-- RIGHT: PASTEL DESIGN CUSTOMIZER & LIVE PREVIEW (ABOVE THE FOLD!) -->
   <section class="panel">
-    <div class="sec-title">
+    <div class="sec-title" style="margin-bottom:6px;">
+      <span>デザインスキン（全4種）＆ 推しカラー（全20色）</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;cursor:pointer;" title="推しカラー自由指定（製品版）">
+          🎨 <input type="color" id="inCustomColor" value="#f472b6" style="width:22px;height:22px;border:1px solid #cbd5e1;border-radius:6px;padding:0;cursor:pointer;">
+        </label>
+        <select id="selFont" style="width:168px;padding:3px 7px;font-size:11px;"></select>
+      </div>
+    </div>
+    <div class="skin-grid" id="skinGrid"></div>
+    <div class="palette-grid" id="paletteGrid"></div>
+
+    <div class="sec-title" style="margin-bottom:6px;">
       <span>ライブプレビュー（OBS背景透過イメージ）</span>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--text);">
-          サイズ <input type="range" id="inScale" min="60" max="160" step="5" value="100" style="width:92px;accent-color:var(--primary);">
+          サイズ <input type="range" id="inScale" min="60" max="160" step="5" value="100" style="width:88px;accent-color:var(--primary);">
           <span id="lblScale" style="min-width:34px;color:var(--primary);">100%</span>
         </label>
         <button class="btn btn-sm" id="btnPosLeft">左配置</button>
@@ -207,20 +219,6 @@
         <input type="checkbox" id="chkReq" checked> リクエスト表示
       </label>
     </div>
-
-    <hr class="sep">
-    <div class="sec-title"><span>デザインスキン（全4種）</span></div>
-    <div class="skin-grid" id="skinGrid"></div>
-
-    <div class="sec-title"><span>カラーパレット（全20色＋推しカラー自由指定）</span>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;cursor:pointer;" title="推しカラー自由指定（製品版）">
-          🎨 <input type="color" id="inCustomColor" value="#f472b6" style="width:24px;height:24px;border:1px solid #cbd5e1;border-radius:6px;padding:0;cursor:pointer;">
-        </label>
-        <select id="selFont" style="width:180px;padding:4px 8px;font-size:11.5px;"></select>
-      </div>
-    </div>
-    <div class="palette-grid" id="paletteGrid"></div>
   </section>
 </main>
 
@@ -448,7 +446,8 @@
 <script>
 (function () {
   'use strict';
-  const IS_PRO = false;
+  const IS_PRO = true;
+  const IS_DEMO = true;
   const Core = window.UtaStageCore;
   const $ = (id) => document.getElementById(id);
 
@@ -551,8 +550,8 @@
       });
       rEl.querySelectorAll('[data-addreq]').forEach((b) => {
         b.onclick = () => {
-          if (!IS_PRO && state.songs.length >= 5) {
-            $('statusBar').textContent = '無料版は最大5曲までです（不要な曲を×で消すか製品版をご利用ください）。';
+          if (state.songs.length >= 50) {
+            $('statusBar').textContent = '最大50曲まで登録できます（不要な曲を×で消してください）。';
             return;
           }
           const i = Number(b.dataset.addreq);
@@ -571,9 +570,11 @@
     }
 
     // Timestamps
-    $('tsPreview').value = IS_PRO
-      ? Core.buildYoutubeTimestamps(state)
-      : '【無料版】YouTube概要欄用タイムスタンプ自動生成は製品版で解放されます。';
+    $('tsPreview').value = IS_DEMO
+      ? '【Web試着デモ・出力イメージ（コピー機能はBOOTH製品版で解放）】\n' + Core.buildYoutubeTimestamps(state)
+      : (IS_PRO
+        ? Core.buildYoutubeTimestamps(state)
+        : '【無料版】YouTube概要欄用タイムスタンプ自動生成は製品版で解放されます。');
 
     // Skins
     const sg = $('skinGrid');
@@ -638,8 +639,8 @@
   function addSongFromInputs() {
     const t = $('addTitle').value.trim();
     if (!t) return;
-    if (!IS_PRO && state.songs.length >= 5) {
-      $('statusBar').textContent = '無料版は最大5曲までです（製品版は無制限）。';
+    if (state.songs.length >= 50) {
+      $('statusBar').textContent = '最大50曲まで登録できます。';
       return;
     }
     state.songs.push({ id: 's_' + Date.now(), title: t, artist: $('addArtist').value.trim(), status: 'queue', timestampSec: null });
@@ -667,6 +668,7 @@
     pushState('配信スタート時刻を00:00:00で打刻＆タイムスタンプを初期化しました！曲切替ごとに自動記録します。');
   };
   $('btnCopyTs').onclick = async () => {
+    if (IS_DEMO) { $('statusBar').textContent = 'Web試着デモです！タイムスタンプ1クリックコピー＆OBS導入用ZIPはBOOTH製品版（発売記念¥500）で解放されます✨'; return; }
     if (!IS_PRO) { $('statusBar').textContent = 'YouTubeタイムスタンプ自動生成は製品版限定です。'; return; }
     const txt = Core.buildYoutubeTimestamps(state);
     let ok = false;
