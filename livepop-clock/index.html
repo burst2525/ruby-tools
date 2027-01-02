@@ -361,6 +361,7 @@
 
   const STORAGE_KEY = 'livepop_clock_state_v1';
   const FX_STORAGE_KEY = 'livepop_clock_fx_v1';
+  const ALIVE_KEY = 'livepop_obs_alive_v1';
   const CHANNEL_NAME = 'livepop_clock_sync_v1';
 
   // ALL 20 palettes unlocked in BOTH Free & Pro! (Zero CSS editing needed)
@@ -433,6 +434,7 @@
     // Countdown timer (epoch-based zero drift; supports both HH:MM target & duration)
     countdownRunning: false,
     countdownTargetEpochMs: null,
+    countdownPausedRemMs: null,
     countdownDurationMs: 5 * 60 * 1000,
     countdownTargetHHMM: '21:00',
     countdownRunId: 0,
@@ -522,12 +524,26 @@
   function computeCountdown(state, nowMs) {
     const now = nowMs || Date.now();
     const dur = Math.max(1000, Number(state.countdownDurationMs) || 300000);
-    if (!state.countdownRunning || !state.countdownTargetEpochMs) {
-      return { remainingMs: dur, text: formatDurationMs(dur, false), progress: 1, reachedZero: false };
+    if (!state.countdownRunning) {
+      if (state.countdownPausedRemMs != null && Number(state.countdownPausedRemMs) >= 0) {
+        const remP = Math.max(0, Number(state.countdownPausedRemMs));
+        const ceilP = remP === 0 ? 0 : Math.ceil(remP / 1000) * 1000;
+        return {
+          remainingMs: remP,
+          text: remP === 0 ? '00:00' : formatDurationMs(ceilP, ceilP >= 3600000),
+          progress: Math.max(0, Math.min(1, remP / dur)),
+          reachedZero: remP === 0,
+          paused: true,
+        };
+      }
+      return { remainingMs: dur, text: formatDurationMs(dur, dur >= 3600000), progress: 1, reachedZero: false, paused: false };
+    }
+    if (!state.countdownTargetEpochMs) {
+      return { remainingMs: dur, text: formatDurationMs(dur, dur >= 3600000), progress: 1, reachedZero: false, paused: false };
     }
     const rem = Number(state.countdownTargetEpochMs) - now;
     if (rem <= 0) {
-      return { remainingMs: 0, text: '00:00', progress: 0, reachedZero: true };
+      return { remainingMs: 0, text: '00:00', progress: 0, reachedZero: true, paused: false };
     }
     // Ceil seconds so "00:03" shows cleanly right when a 3s countdown starts
     const ceilMs = Math.ceil(rem / 1000) * 1000;
@@ -536,6 +552,7 @@
       text: formatDurationMs(ceilMs, ceilMs >= 3600000),
       progress: Math.max(0, Math.min(1, rem / dur)),
       reachedZero: false,
+      paused: false,
     };
   }
 
@@ -604,6 +621,7 @@
   const api = {
     STORAGE_KEY,
     FX_STORAGE_KEY,
+    ALIVE_KEY,
     CHANNEL_NAME,
     PALETTES,
     SKINS,
@@ -640,9 +658,16 @@
   'use strict';
   const IS_PRO = true;
   const IS_DEMO = true;
+  const IS_PREVIEW = location.search.includes('preview=1') || (window.self !== window.top && !location.search.includes('allowpanel=1'));
   const Core = window.LivePopClockCore;
 
   let state = loadState();
+  if (IS_PREVIEW) {
+    const fab = document.getElementById('qpToggle');
+    const pnl = document.getElementById('qpPanel');
+    if (fab) fab.classList.add('hidden');
+    if (pnl) pnl.classList.add('hidden');
+  }
   if (!state.elapsedStartEpochMs) {
     state.elapsedStartEpochMs = Date.now();
   }
@@ -663,6 +688,7 @@
   }
 
   function saveState(st) {
+    if (IS_PREVIEW) return;
     try { localStorage.setItem(Core.STORAGE_KEY, JSON.stringify(st)); } catch (_) {}
   }
 
@@ -788,8 +814,8 @@
       timeMain.textContent = cd.text;
       timeSec.textContent = '';
       timeSec.classList.add('hidden');
-      subText.textContent = cd.reachedZero ? 'START! まもなく開始✨' : `現在 ${clk.hm}｜開始待機中`;
-      subPill.textContent = cd.reachedZero ? 'START!' : (state.countdownRunning ? 'COUNTDOWN' : 'READY');
+      subText.textContent = cd.reachedZero ? 'START! まもなく開始✨' : (cd.paused ? `一時停止中｜現在 ${clk.hm}` : `現在 ${clk.hm}｜開始待機中`);
+      subPill.textContent = cd.reachedZero ? 'START!' : (cd.paused ? 'PAUSE' : (state.countdownRunning ? 'COUNTDOWN' : 'READY'));
       progTrack.classList.remove('hidden');
       progFill.style.width = `${Math.round(cd.progress * 100)}%`;
 
@@ -991,6 +1017,10 @@
   let lastAppliedFxId = '';
   function handleIncomingState(nextState) {
     if (!nextState) return;
+    if (autoSwitchTimer && (nextState.mode !== 'countdown' || !nextState.countdownRunning)) {
+      clearTimeout(autoSwitchTimer);
+      autoSwitchTimer = null;
+    }
     state = Object.assign(JSON.parse(JSON.stringify(Core.DEFAULT_STATE)), nextState);
     if (state.lastFx && state.lastFx.id && state.lastFx.id !== lastAppliedFxId) {
       lastAppliedFxId = state.lastFx.id;
@@ -1227,10 +1257,17 @@
     handleComment: handleIncomingComment,
   };
 
+  function emitObsHeartbeat() {
+    if (IS_PREVIEW || IS_DEMO) return;
+    try { localStorage.setItem(Core.ALIVE_KEY, String(Date.now())); } catch (_) {}
+  }
+
   applyLayoutAndTheme();
   renderTick();
+  emitObsHeartbeat();
   setInterval(renderTick, 250);
   setInterval(pollSync, 200);
+  setInterval(emitObsHeartbeat, 1000);
   connectOneComme();
 })();
 </script>

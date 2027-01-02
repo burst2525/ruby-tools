@@ -102,6 +102,13 @@
 
   .fx-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 9px; align-items: center; }
   .status-bar { margin-top: 8px; font-size: 11.5px; font-weight: 800; color: var(--primary2); min-height: 18px; }
+  .sync-box {
+    margin-bottom: 10px; padding: 8px 10px; border-radius: 12px;
+    font-size: 11px; font-weight: 800; line-height: 1.45;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .sync-ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+  .sync-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
   .cross-box {
     margin-top: 10px; padding: 9px 11px; border-radius: 12px;
     background: #fdf2f8; border: 1px solid #fbcfe8;
@@ -127,6 +134,10 @@
 <main class="grid">
   <!-- LEFT: MODE, TIMER & CELEBRATION CONTROLS -->
   <section class="panel">
+    <div class="sync-box sync-warn hidden" id="syncBanner">
+      <span id="syncBannerText">⚠️ OBS本体と未連動：OBSソースの「ローカルファイル」をOFFにしてURLを貼付</span>
+      <button class="btn btn-sm" id="btnCopySourceUrl" type="button">📋 OBSソースURLコピー</button>
+    </div>
     <div class="sec-title"><span>1. 表示モード切替</span><span id="liveClockMini" style="color:var(--primary);">--:--:--</span></div>
     <div class="mode-tabs">
       <button class="btn btn-sm" id="btnModeClock" type="button">🕐 現在時刻</button>
@@ -219,7 +230,7 @@
     </div>
 
     <div class="preview-frame-box">
-      <iframe id="previewFrame" src="index.html"></iframe>
+      <iframe id="previewFrame" src="index.html?preview=1"></iframe>
     </div>
 
     <div class="fx-row">
@@ -243,6 +254,7 @@
 
   const STORAGE_KEY = 'livepop_clock_state_v1';
   const FX_STORAGE_KEY = 'livepop_clock_fx_v1';
+  const ALIVE_KEY = 'livepop_obs_alive_v1';
   const CHANNEL_NAME = 'livepop_clock_sync_v1';
 
   // ALL 20 palettes unlocked in BOTH Free & Pro! (Zero CSS editing needed)
@@ -315,6 +327,7 @@
     // Countdown timer (epoch-based zero drift; supports both HH:MM target & duration)
     countdownRunning: false,
     countdownTargetEpochMs: null,
+    countdownPausedRemMs: null,
     countdownDurationMs: 5 * 60 * 1000,
     countdownTargetHHMM: '21:00',
     countdownRunId: 0,
@@ -404,12 +417,26 @@
   function computeCountdown(state, nowMs) {
     const now = nowMs || Date.now();
     const dur = Math.max(1000, Number(state.countdownDurationMs) || 300000);
-    if (!state.countdownRunning || !state.countdownTargetEpochMs) {
-      return { remainingMs: dur, text: formatDurationMs(dur, false), progress: 1, reachedZero: false };
+    if (!state.countdownRunning) {
+      if (state.countdownPausedRemMs != null && Number(state.countdownPausedRemMs) >= 0) {
+        const remP = Math.max(0, Number(state.countdownPausedRemMs));
+        const ceilP = remP === 0 ? 0 : Math.ceil(remP / 1000) * 1000;
+        return {
+          remainingMs: remP,
+          text: remP === 0 ? '00:00' : formatDurationMs(ceilP, ceilP >= 3600000),
+          progress: Math.max(0, Math.min(1, remP / dur)),
+          reachedZero: remP === 0,
+          paused: true,
+        };
+      }
+      return { remainingMs: dur, text: formatDurationMs(dur, dur >= 3600000), progress: 1, reachedZero: false, paused: false };
+    }
+    if (!state.countdownTargetEpochMs) {
+      return { remainingMs: dur, text: formatDurationMs(dur, dur >= 3600000), progress: 1, reachedZero: false, paused: false };
     }
     const rem = Number(state.countdownTargetEpochMs) - now;
     if (rem <= 0) {
-      return { remainingMs: 0, text: '00:00', progress: 0, reachedZero: true };
+      return { remainingMs: 0, text: '00:00', progress: 0, reachedZero: true, paused: false };
     }
     // Ceil seconds so "00:03" shows cleanly right when a 3s countdown starts
     const ceilMs = Math.ceil(rem / 1000) * 1000;
@@ -418,6 +445,7 @@
       text: formatDurationMs(ceilMs, ceilMs >= 3600000),
       progress: Math.max(0, Math.min(1, rem / dur)),
       reachedZero: false,
+      paused: false,
     };
   }
 
@@ -486,6 +514,7 @@
   const api = {
     STORAGE_KEY,
     FX_STORAGE_KEY,
+    ALIVE_KEY,
     CHANNEL_NAME,
     PALETTES,
     SKINS,
@@ -596,6 +625,21 @@
     $('btnModeElapsed').classList.toggle('active', state.mode === 'elapsed');
     $('btnModeCd').classList.toggle('active', state.mode === 'countdown');
 
+    // Mode-aware Timer Pause/Resume & Reset button labels (never dead buttons!)
+    if (state.mode === 'countdown') {
+      $('btnElToggle').textContent = state.countdownRunning ? '⏸ カウントダウン一時停止' : '▶ カウントダウン再開';
+      $('btnElToggle').classList.toggle('active', !state.countdownRunning && state.countdownPausedRemMs != null);
+      $('btnElReset').textContent = '↺ カウントダウン リセット';
+    } else if (state.mode === 'elapsed') {
+      $('btnElToggle').textContent = state.elapsedRunning ? '⏸ 経過 一時停止' : '▶ 経過 再開';
+      $('btnElToggle').classList.toggle('active', !state.elapsedRunning);
+      $('btnElReset').textContent = '↺ 経過 00:00:00リセット';
+    } else {
+      $('btnElToggle').textContent = '▶ 経過タイマー開始';
+      $('btnElToggle').classList.remove('active');
+      $('btnElReset').textContent = '↺ 経過 00:00:00リセット';
+    }
+
     if (document.activeElement !== $('inLabel')) $('inLabel').value = state.labelText || '';
     if (document.activeElement !== $('inCdLabel')) $('inCdLabel').value = state.countdownLabel || '';
     if (document.activeElement !== $('inTargetTime')) $('inTargetTime').value = state.countdownTargetHHMM || '21:00';
@@ -675,6 +719,7 @@
     state.mode = 'countdown';
     state.countdownDurationMs = ms;
     state.countdownTargetEpochMs = Date.now() + ms;
+    state.countdownPausedRemMs = null;
     state.countdownRunning = true;
     state.countdownRunId = Date.now();
     pushState(msg);
@@ -704,6 +749,7 @@
     state.mode = 'countdown';
     state.countdownDurationMs = dur;
     state.countdownTargetEpochMs = targetMs;
+    state.countdownPausedRemMs = null;
     state.countdownRunning = true;
     state.countdownRunId = Date.now();
     pushState(`${val} 開始までのカウントダウンを開始しました！`);
@@ -714,6 +760,32 @@
 
   $('btnElToggle').onclick = () => {
     const now = Date.now();
+    if (state.mode === 'countdown') {
+      if (state.countdownRunning) {
+        const cd = Core.computeCountdown(state, now);
+        state.countdownPausedRemMs = cd.remainingMs;
+        state.countdownRunning = false;
+        state.countdownTargetEpochMs = null;
+        pushState('カウントダウンを一時停止しました。');
+      } else {
+        const rem = (state.countdownPausedRemMs != null && state.countdownPausedRemMs > 0)
+          ? Number(state.countdownPausedRemMs)
+          : Math.max(1000, Number(state.countdownDurationMs) || 300000);
+        state.countdownTargetEpochMs = now + rem;
+        state.countdownPausedRemMs = null;
+        state.countdownRunning = true;
+        state.countdownRunId = now;
+        pushState('カウントダウンを再開しました！');
+      }
+      return;
+    }
+    if (state.mode !== 'elapsed') {
+      state.mode = 'elapsed';
+      state.elapsedStartEpochMs = now;
+      state.elapsedRunning = true;
+      pushState('経過時間モードへ切り替えて開始しました！');
+      return;
+    }
     if (state.elapsedRunning) {
       const cur = Core.computeElapsed(state, now);
       state.elapsedAccumMs = cur.elapsedMs;
@@ -723,14 +795,23 @@
     } else {
       state.elapsedStartEpochMs = now;
       state.elapsedRunning = true;
-      pushState('経過時間を再開しました。');
+      pushState('経過時間を再開しました！');
     }
   };
   $('btnElReset').onclick = () => {
+    const now = Date.now();
+    if (state.mode === 'countdown') {
+      state.countdownRunning = false;
+      state.countdownPausedRemMs = null;
+      state.countdownTargetEpochMs = null;
+      pushState('カウントダウンを初期時間にリセットしました。');
+      return;
+    }
+    state.mode = 'elapsed';
     state.elapsedAccumMs = 0;
-    state.elapsedStartEpochMs = Date.now();
+    state.elapsedStartEpochMs = now;
     state.elapsedRunning = true;
-    pushState('経過時間を 00:00:00 にリセットしました。');
+    pushState('経過時間を 00:00:00 にリセットしました！');
   };
 
   $('inLabel').oninput = (e) => { state.labelText = e.target.value; pushState(); };
@@ -798,6 +879,26 @@
       : 'このコントロール画面のURLをコピーしました（OBSカスタムブラウザドックへ貼付OK）！';
   };
 
+  $('btnCopySourceUrl').onclick = async () => {
+    const idxUrl = location.href.replace(/control\.html.*$/, 'index.html');
+    await copyWithFallback(idxUrl);
+    $('statusBar').textContent = 'OBSソース用URL（index.html）をコピーしました！OBSブラウザソースの「ローカルファイル」をOFFにしてURL欄へ貼ってください。';
+  };
+
+  function checkObsSync() {
+    const box = $('syncBanner');
+    if (IS_DEMO) { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    let aliveAt = 0;
+    try { aliveAt = Number(localStorage.getItem(Core.ALIVE_KEY) || 0); } catch (_) {}
+    const linked = aliveAt > 0 && (Date.now() - aliveAt) < 3500;
+    box.className = 'sync-box ' + (linked ? 'sync-ok' : 'sync-warn');
+    $('syncBannerText').textContent = linked
+      ? '🟢 OBS本体とリアルタイム連動中！'
+      : '⚠️ OBS本体と未連動：OBSソースの「ローカルファイル」をOFFにしてURL欄へ index.html を貼ってください';
+    $('btnCopySourceUrl').classList.toggle('hidden', linked);
+  }
+
   // External sync polling (keeps focused inputs untouched!)
   function pullExternal() {
     try {
@@ -809,8 +910,13 @@
       }
     } catch (_) {}
   }
-  window.addEventListener('storage', (e) => { if (e.key === Core.STORAGE_KEY) pullExternal(); });
+  window.addEventListener('storage', (e) => {
+    if (e.key === Core.STORAGE_KEY) pullExternal();
+    if (e.key === Core.ALIVE_KEY) checkObsSync();
+  });
   setInterval(pullExternal, 350);
+  setInterval(checkObsSync, 1000);
+  checkObsSync();
 
   $('previewFrame').addEventListener('load', () => {
     try {
