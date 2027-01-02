@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>LivePop Clock コントローラー｜OBS配信時計＆カウントダウン＆お祝いクラッカー</title>
+<style>
+  :root {
+    --bg: #f8f7fc;
+    --card: #ffffff;
+    --line: #e9e5f5;
+    --text: #271f3b;
+    --muted: #6b6382;
+    --primary: #ec4899;
+    --primary2: #8b5cf6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+  .topbar {
+    background: #fff; border-bottom: 1px solid var(--line);
+    padding: 9px 16px; display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .logo {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary2));
+    color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 15px;
+  }
+  .brand h1 { margin: 0; font-size: 14.5px; font-weight: 900; }
+  .pill { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+  .pill-pro { background: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8; }
+  .pill-free { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+
+  .grid {
+    max-width: 1340px; margin: 12px auto; padding: 0 12px 24px;
+    display: grid; grid-template-columns: minmax(320px, 430px) 1fr; gap: 14px;
+  }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 14px;
+    box-shadow: 0 2px 10px rgba(139, 92, 246, 0.05);
+  }
+  .sec-title {
+    font-size: 12px; font-weight: 900; color: var(--muted);
+    margin: 0 0 7px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .sep { border: 0; border-top: 1px solid var(--line); margin: 11px 0; }
+  input[type="text"], input[type="time"], select {
+    width: 100%; border: 1.5px solid #e2dcf0; border-radius: 10px;
+    padding: 6px 9px; font-size: 12.5px; font-family: inherit; color: var(--text); background: #fff;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+  .btn {
+    border: 1.5px solid #e2dcf0; background: #fff; color: var(--text);
+    border-radius: 10px; padding: 6px 11px; font-size: 11.5px; font-weight: 800;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    text-decoration: none;
+  }
+  .btn:hover { background: #fdf2f8; border-color: #f9a8d4; }
+  .btn.active { border-color: var(--primary); background: #fdf2f8; color: #be185d; }
+  .btn-main { background: linear-gradient(90deg, var(--primary), var(--primary2)); border-color: transparent; color: #fff; }
+  .btn-main:hover { opacity: 0.92; color: #fff; }
+  .btn-sm { padding: 5px 9px; font-size: 11px; }
+  .btn.locked { opacity: 0.52; }
+
+  .mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  .preview-frame-box {
+    border-radius: 16px; overflow: hidden; border: 2px solid var(--line);
+    background: linear-gradient(135deg, #fce7f3 0%, #e0e7ff 50%, #ccfbf1 100%);
+    position: relative; height: 420px;
+  }
+  .preview-frame-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+  .skin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+  @media (max-width: 520px) { .skin-grid { grid-template-columns: repeat(2, 1fr); } }
+  .skin-btn {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 5px;
+    background: #fff; cursor: pointer; text-align: center; font-size: 11px; font-weight: 800;
+  }
+  .skin-btn.active { border-color: var(--primary); background: #fdf2f8; color: #be185d; }
+  .skin-btn.locked { opacity: 0.54; }
+
+  .palette-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-bottom: 10px; }
+  .pal-dot {
+    height: 22px; border-radius: 7px; border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; position: relative;
+  }
+  .pal-dot.active { box-shadow: 0 0 0 2.5px var(--text); transform: scale(1.08); }
+
+  .fx-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 9px; align-items: center; }
+  .status-bar { margin-top: 8px; font-size: 11.5px; font-weight: 800; color: var(--primary2); min-height: 18px; }
+  .cross-box {
+    margin-top: 10px; padding: 9px 11px; border-radius: 12px;
+    background: #fdf2f8; border: 1px solid #fbcfe8;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    font-size: 11px; font-weight: 800; color: #831843;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">⏱</div>
+    <h1>LivePop Clock｜OBS配信時計＆カウントダウン＆お祝い演出</h1>
+    <span class="pill pill-pro">Web試着デモ（全4スキン×20色＋3秒開幕デモ体験！）</span>
+  </div>
+  <div class="row">
+    <a class="btn btn-sm btn-main " href="https://ruby-tools.booth.pm/" target="_blank" rel="noopener noreferrer">🎁 完全無料版¥0＆製品版¥300をBOOTHで見る</a>
+    <button class="btn btn-sm btn-main" id="btnDemo3sTop" type="button">🎉 3秒カウントダウン開幕テスト</button>
+  </div>
+</header>
+
+<main class="grid">
+  <!-- LEFT: MODE, TIMER & CELEBRATION CONTROLS -->
+  <section class="panel">
+    <div class="sec-title"><span>1. 表示モード切替</span><span id="liveClockMini" style="color:var(--primary);">--:--:--</span></div>
+    <div class="mode-tabs">
+      <button class="btn btn-sm" id="btnModeClock" type="button">🕐 現在時刻</button>
+      <button class="btn btn-sm" id="btnModeElapsed" type="button">🔴 経過時間</button>
+      <button class="btn btn-sm" id="btnModeCd" type="button">⏳ カウントダウン</button>
+    </div>
+
+    <div class="row" style="margin-bottom:8px;">
+      <label style="flex:1;min-width:140px;font-size:11px;font-weight:800;color:var(--muted);">バッジ見出し
+        <input type="text" id="inLabel" placeholder="LIVE STREAM" style="margin-top:3px;">
+      </label>
+      <label style="flex:1;min-width:140px;font-size:11px;font-weight:800;color:var(--muted);">待機カウントダウン見出し
+        <input type="text" id="inCdLabel" placeholder="配信開始まで" style="margin-top:3px;">
+      </label>
+    </div>
+
+    <div class="row" style="margin-bottom:8px;font-size:11.5px;font-weight:700;">
+      <label><input type="checkbox" id="chk24h" checked> 24時間表記</label>
+      <label><input type="checkbox" id="chkSec" checked> 秒を表示</label>
+      <label><input type="checkbox" id="chkDate" checked> 日付・曜日</label>
+      <label><input type="checkbox" id="chkDayIcon" checked> 朝昼夜☀️/🌙</label>
+    </div>
+
+    <hr class="sep">
+    <div class="sec-title"><span>2. 待機カウントダウン（時刻指定＆分数）</span></div>
+    <div class="row" style="margin-bottom:7px;">
+      <input type="time" id="inTargetTime" value="21:00" style="width:118px;">
+      <button class="btn btn-sm btn-main" id="btnStartTarget" type="button">指定時刻まで開始</button>
+      <button class="btn btn-sm" id="btnCd3m" type="button">3分</button>
+      <button class="btn btn-sm" id="btnCd5m" type="button">5分</button>
+      <button class="btn btn-sm" id="btnCd10m" type="button">10分</button>
+    </div>
+    <div class="row" style="margin-bottom:6px;">
+      <button class="btn btn-sm" id="btnElToggle" type="button">⏯ 経過 一時停止/再開</button>
+      <button class="btn btn-sm" id="btnElReset" type="button">↺ 経過 00:00:00リセット</button>
+    </div>
+    <div class="row" style="font-size:11.5px;font-weight:700;">
+      <label><input type="checkbox" id="chkAutoSwitch" checked> 0秒開幕クラッカー→自動で経過時間へ切替（製品版）</label>
+      <label><input type="checkbox" id="chkHourly" checked> ちょうど00分の時報プチお祝い（製品版）</label>
+    </div>
+
+    <hr class="sep">
+    <div class="sec-title"><span>3. お祝い演出・コメント連動カスタム（製品版）</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <label style="font-size:11px;font-weight:800;color:var(--muted);">0秒開幕お祝いバナー文字（製品版）
+        <input type="text" id="inOpenBanner" placeholder="🎉 配信スタート！よろしくね！ 🎉" style="margin-top:3px;">
+      </label>
+      <label style="font-size:11px;font-weight:800;color:var(--muted);">反応キーワード（カンマ区切り・製品版）
+        <input type="text" id="inKeywords" placeholder="888,👏,おめでとう,🎉" style="margin-top:3px;">
+      </label>
+    </div>
+
+    <div class="status-bar" id="statusBar">OBSドックで開くと配信画面とリアルタイム同期します（v1.0）。</div>
+
+    <div class="cross-box">
+      <span>🎤 歌枠配信なら『UtaStage（無料版・曲数無制限）』も！</span>
+      <a class="btn btn-sm" href="https://ruby-tools.booth.pm/items/9597087" target="_blank" rel="noopener noreferrer">UtaStageを見る</a>
+    </div>
+  </section>
+
+  <!-- RIGHT: ABOVE-THE-FOLD 4 SKINS x 20 COLORS + LIVE PREVIEW -->
+  <section class="panel">
+    <div class="sec-title">
+      <span>デザインスキン（全4種）＆ 形状・全20色（無料解放）</span>
+      <div class="row">
+        <button class="btn btn-sm" id="btnLayCard" type="button">カード型</button>
+        <button class="btn btn-sm" id="btnLaySlim" type="button">横長スリム</button>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;cursor:pointer;" title="推しカラー自由指定（製品版）">
+          🎨 <input type="color" id="inCustomColor" value="#f472b6" style="width:22px;height:22px;border:1px solid #cbd5e1;border-radius:6px;padding:0;cursor:pointer;">
+        </label>
+        <select id="selFont" style="width:155px;padding:3px 6px;font-size:11px;"></select>
+      </div>
+    </div>
+    <div class="skin-grid" id="skinGrid"></div>
+    <div class="palette-grid" id="paletteGrid"></div>
+
+    <div class="sec-title">
+      <span>ライブプレビュー（OBS背景透過イメージ）</span>
+      <div class="row">
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;">
+          サイズ <input type="range" id="inScale" min="60" max="180" step="5" value="100" style="width:82px;accent-color:var(--primary);">
+          <span id="lblScale" style="min-width:34px;color:var(--primary);">100%</span>
+        </label>
+        <button class="btn btn-sm" data-pos="top-left" type="button">左上</button>
+        <button class="btn btn-sm" data-pos="top-right" type="button">右上</button>
+        <button class="btn btn-sm" data-pos="bottom-left" type="button">左下</button>
+        <button class="btn btn-sm" data-pos="bottom-right" type="button">右下</button>
+        <button class="btn btn-sm" data-pos="center" type="button">中央</button>
+      </div>
+    </div>
+
+    <div class="preview-frame-box">
+      <iframe id="previewFrame" src="index.html"></iframe>
+    </div>
+
+    <div class="fx-row">
+      <button class="btn btn-sm" id="btnTestCracker" type="button">🎉 クラッカーテスト（8888）</button>
+      <button class="btn btn-sm btn-main" id="btnTestFireworks" type="button">🎆 スパチャ豪華花火テスト</button>
+      <button class="btn btn-sm" id="btnCopyUrlHint" type="button">📋 OBSドックURLをコピー</button>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;margin-left:auto;">
+        <input type="checkbox" id="chkFx" checked> 演出ON
+      </label>
+    </div>
+  </section>
+</main>
+
+<script>
+/**
+ * LivePop Clock v1.0 Core Logic (Pure JS — shared by overlay, dock, and unit tests)
+ * OBS Studio + OneComme (わんコメ) 3-protocol compatible, zero-drift epoch timers.
+ */
+(function (root) {
+  'use strict';
+
+  const STORAGE_KEY = 'livepop_clock_state_v1';
+  const FX_STORAGE_KEY = 'livepop_clock_fx_v1';
+  const CHANNEL_NAME = 'livepop_clock_sync_v1';
+
+  // ALL 20 palettes unlocked in BOTH Free & Pro! (Zero CSS editing needed)
+  const PALETTES = [
+    { id: 'sakura',    name: 'さくらミルク',     accent: '#f472b6', accent2: '#fb7185', soft: '#fdf2f8', text: '#3b2438' },
+    { id: 'mint',      name: 'ミントソーダ',     accent: '#2dd4bf', accent2: '#38bdf8', soft: '#f0fdfa', text: '#16383a' },
+    { id: 'lavender',  name: 'ラベンダー雲',     accent: '#a78bfa', accent2: '#f472b6', soft: '#f5f3ff', text: '#2e2348' },
+    { id: 'peach',     name: 'ピーチクリーム',   accent: '#fb923c', accent2: '#f472b6', soft: '#fff7ed', text: '#42271d' },
+    { id: 'lemon',     name: 'レモンハニー',     accent: '#eab308', accent2: '#fb923c', soft: '#fefce8', text: '#423612' },
+    { id: 'soda',      name: 'そらいろサイダー', accent: '#38bdf8', accent2: '#818cf8', soft: '#f0f9ff', text: '#17324a' },
+    { id: 'strawberry',name: 'いちごショート',   accent: '#fb7185', accent2: '#f43f5e', soft: '#fff1f2', text: '#451a24' },
+    { id: 'matcha',    name: 'まっちゃラテ',     accent: '#4ade80', accent2: '#2dd4bf', soft: '#f0fdf4', text: '#1a3a26' },
+    { id: 'berry',     name: 'ベリーカシス',     accent: '#c084fc', accent2: '#e879f9', soft: '#faf5ff', text: '#3a1d4a' },
+    { id: 'coral',     name: 'コーラルサンセット',accent: '#f97316', accent2: '#ec4899', soft: '#fff7ed', text: '#432018' },
+    { id: 'ice',       name: 'アイスブルー',     accent: '#60a5fa', accent2: '#67e8f9', soft: '#eff6ff', text: '#182f4c' },
+    { id: 'rose',      name: 'アンティークローズ',accent: '#e11d48', accent2: '#fb7185', soft: '#fff1f2', text: '#441724' },
+    { id: 'lilac',     name: 'ライラックミスト', accent: '#818cf8', accent2: '#c084fc', soft: '#eef2ff', text: '#24234a' },
+    { id: 'emerald',   name: 'エメラルド宝石',   accent: '#10b981', accent2: '#06b6d4', soft: '#ecfdf5', text: '#133a2d' },
+    { id: 'mango',     name: 'マンゴープリン',   accent: '#f59e0b', accent2: '#f97316', soft: '#fffbeb', text: '#422c10' },
+    { id: 'starlight', name: 'スターライト紫',   accent: '#8b5cf6', accent2: '#38bdf8', soft: '#f5f3ff', text: '#231c42' },
+    { id: 'aqua',      name: 'アクアマリン',     accent: '#06b6d4', accent2: '#3b82f6', soft: '#ecfeff', text: '#123642' },
+    { id: 'cocoa',     name: 'ミルクココア',     accent: '#b45309', accent2: '#d97706', soft: '#fffbeb', text: '#3f2718' },
+    { id: 'cherry',    name: 'チェリーポップ',   accent: '#ec4899', accent2: '#8b5cf6', soft: '#fdf2f8', text: '#3f1a33' },
+    { id: 'mono',      name: 'モノトーンシック', accent: '#475569', accent2: '#94a3b8', soft: '#f8fafc', text: '#1e293b' },
+  ];
+
+  const SKINS = [
+    { id: 'glass',   name: 'パステルガラス',     proOnly: false },
+    { id: 'crystal', name: '透けるクリスタル水面', proOnly: true },
+    { id: 'retro',   name: 'レトロ8bitドット',   proOnly: true },
+    { id: 'night',   name: '月と星・夜空フロスト', proOnly: true },
+  ];
+
+  const FONTS = [
+    { id: 'maru',    name: '丸ゴシック（かわいい）', css: '"Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Yu Gothic", sans-serif', proOnly: false },
+    { id: 'gothic',  name: 'モダンゴシック',         css: '"Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif', proOnly: true },
+    { id: 'mincho',  name: '明朝体（おしとやか）',   css: '"Hiragino Mincho ProN", "Yu Mincho", serif', proOnly: true },
+    { id: 'digital', name: 'おしゃれ英語デジタル',   css: '"Avenir Next", "DIN Alternate", "Hiragino Maru Gothic ProN", sans-serif', proOnly: true },
+  ];
+
+  const POSITIONS = [
+    { id: 'top-left',     name: '左上' },
+    { id: 'top-right',    name: '右上' },
+    { id: 'bottom-left',  name: '左下' },
+    { id: 'bottom-right', name: '右下' },
+    { id: 'center',       name: '中央（待機用）' },
+  ];
+
+  const DEFAULT_CELEBRATE_KEYWORDS = '888,８８８,👏,おめでとう,おめ,🎉,🎊,ナイス,すごい,神';
+
+  const DEFAULT_STATE = {
+    mode: 'clock',              // clock | elapsed | countdown
+    skin: 'glass',
+    layout: 'card',             // card | slim (Pro)
+    palette: 'sakura',
+    customAccent: '',
+    font: 'maru',
+    position: 'top-left',       // top-left | top-right | bottom-left | bottom-right | center
+    scale: 100,                 // 60..180 (%)
+    opacity: 94,                // 50..100 (%)
+    use24h: true,
+    showSeconds: true,
+    showDate: true,
+    showDayIcon: true,
+    labelText: 'LIVE STREAM',
+    // Elapsed timer (epoch-based zero drift)
+    elapsedRunning: true,
+    elapsedStartEpochMs: null,
+    elapsedAccumMs: 0,
+    // Countdown timer (epoch-based zero drift; supports both HH:MM target & duration)
+    countdownRunning: false,
+    countdownTargetEpochMs: null,
+    countdownDurationMs: 5 * 60 * 1000,
+    countdownTargetHHMM: '21:00',
+    countdownRunId: 0,
+    countdownLabel: '配信開始まで',
+    // Pro celebration & automation
+    autoSwitchOnZero: true,
+    openBannerText: '🎉 配信スタート！よろしくね！ 🎉',
+    giftBannerTemplate: '✨ {user} 応援ありがとう！ ✨',
+    hourlyChimeFx: true,
+    fxEnabled: true,
+    fxKeywordsCelebrate: DEFAULT_CELEBRATE_KEYWORDS,
+    lastFx: null,
+  };
+
+  function pad2(n) {
+    return String(Math.max(0, Math.floor(n))).padStart(2, '0');
+  }
+
+  function getDayPhase(dateObj) {
+    const h = (dateObj instanceof Date ? dateObj : new Date()).getHours();
+    if (h >= 5 && h < 12) return { id: 'morning', icon: '☀️', label: 'MORNING' };
+    if (h >= 12 && h < 17) return { id: 'day', icon: '🌤', label: 'DAYTIME' };
+    return { id: 'night', icon: '🌙', label: 'NIGHT' };
+  }
+
+  function formatClock(dateObj, use24h, showSeconds) {
+    const d = dateObj instanceof Date ? dateObj : new Date();
+    let h = d.getHours();
+    let ampm = '';
+    if (!use24h) {
+      ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+    }
+    const mm = pad2(d.getMinutes());
+    const ss = pad2(d.getSeconds());
+    const hh = use24h ? pad2(h) : String(h);
+    const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const daysJa = ['日', '月', '火', '水', '木', '金', '土'];
+    return {
+      hm: `${hh}:${mm}`,
+      sec: showSeconds ? ss : '',
+      ampm,
+      dateText: `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())} (${days[d.getDay()]})`,
+      dateJa: `${d.getMonth() + 1}/${d.getDate()}（${daysJa[d.getDay()]}）`,
+      hourKey: `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}-${d.getHours()}`,
+      isOnTheHour: d.getMinutes() === 0 && d.getSeconds() <= 2,
+    };
+  }
+
+  function formatDurationMs(ms, alwaysHours) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const hh = Math.floor(totalSec / 3600);
+    const mm = Math.floor((totalSec % 3600) / 60);
+    const ss = totalSec % 60;
+    if (alwaysHours || hh > 0) return `${pad2(hh)}:${pad2(mm)}:${pad2(ss)}`;
+    return `${pad2(mm)}:${pad2(ss)}`;
+  }
+
+  /**
+   * Resolve HH:MM to next future epoch ms (midnight-safe: 23:50 -> "00:00" resolves to tomorrow 00:00!).
+   */
+  function resolveTargetEpochMs(hhmm, nowMs) {
+    const m = String(hhmm || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return null;
+    const hh = Number(m[1]);
+    const mm = Number(m[2]);
+    if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+    const now = new Date(nowMs || Date.now());
+    const target = new Date(now.getTime());
+    target.setHours(hh, mm, 0, 0);
+    if (target.getTime() <= now.getTime() + 500) {
+      target.setDate(target.getDate() + 1);
+    }
+    return target.getTime();
+  }
+
+  function computeElapsed(state, nowMs) {
+    const now = nowMs || Date.now();
+    const base = Number(state.elapsedAccumMs) || 0;
+    const delta = (state.elapsedRunning && state.elapsedStartEpochMs)
+      ? Math.max(0, now - Number(state.elapsedStartEpochMs))
+      : 0;
+    const totalMs = base + delta;
+    return { elapsedMs: totalMs, text: formatDurationMs(totalMs, true) };
+  }
+
+  function computeCountdown(state, nowMs) {
+    const now = nowMs || Date.now();
+    const dur = Math.max(1000, Number(state.countdownDurationMs) || 300000);
+    if (!state.countdownRunning || !state.countdownTargetEpochMs) {
+      return { remainingMs: dur, text: formatDurationMs(dur, false), progress: 1, reachedZero: false };
+    }
+    const rem = Number(state.countdownTargetEpochMs) - now;
+    if (rem <= 0) {
+      return { remainingMs: 0, text: '00:00', progress: 0, reachedZero: true };
+    }
+    // Ceil seconds so "00:03" shows cleanly right when a 3s countdown starts
+    const ceilMs = Math.ceil(rem / 1000) * 1000;
+    return {
+      remainingMs: rem,
+      text: formatDurationMs(ceilMs, ceilMs >= 3600000),
+      progress: Math.max(0, Math.min(1, rem / dur)),
+      reachedZero: false,
+    };
+  }
+
+  function stripCommentHtml(raw) {
+    return String(raw || '')
+      .replace(/<img[^>]*alt=["']([^"']+)["'][^>]*>/gi, '$1')
+      .replace(/<[^>]+>/g, '')
+      .trim();
+  }
+
+  function parseCsvList(str) {
+    return String(str || '')
+      .split(/[,、\n]/)
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+  }
+
+  function classifyComment(commentText, hasGift, state, isPro) {
+    const txt = stripCommentHtml(commentText);
+    const low = txt.toLowerCase();
+    if (hasGift) {
+      return { fx: isPro ? 'fireworks' : 'cracker' };
+    }
+    const kwStr = isPro ? (state.fxKeywordsCelebrate || DEFAULT_CELEBRATE_KEYWORDS) : DEFAULT_CELEBRATE_KEYWORDS;
+    const list = parseCsvList(kwStr);
+    if (list.some((k) => low.includes(k))) {
+      return { fx: 'cracker' };
+    }
+    return { fx: null };
+  }
+
+  function getPalette(state, isPro) {
+    const found = PALETTES.find((p) => p.id === state.palette) || PALETTES[0];
+    if (isPro && state.customAccent && /^#[0-9a-fA-F]{6}$/.test(state.customAccent)) {
+      return Object.assign({}, found, { accent: state.customAccent });
+    }
+    return found;
+  }
+
+  function getSkin(state, isPro) {
+    const found = SKINS.find((s) => s.id === state.skin) || SKINS[0];
+    return (!isPro && found.proOnly) ? SKINS[0] : found;
+  }
+
+  function getLayout(state, isPro) {
+    if (!isPro) return 'card';
+    return state.layout === 'slim' ? 'slim' : 'card';
+  }
+
+  function getFont(state, isPro) {
+    const found = FONTS.find((f) => f.id === state.font) || FONTS[0];
+    return (!isPro && found.proOnly) ? FONTS[0] : found;
+  }
+
+  function getPosition(state) {
+    const ok = POSITIONS.some((p) => p.id === state.position);
+    return ok ? state.position : 'top-left';
+  }
+
+  function formatGiftBanner(template, userName) {
+    const tpl = String(template || '✨ {user} 応援ありがとう！ ✨');
+    const safeUser = String(userName || 'リスナーさん').trim().slice(0, 24) || 'リスナーさん';
+    return tpl.replace(/\{user\}/g, safeUser);
+  }
+
+  const api = {
+    STORAGE_KEY,
+    FX_STORAGE_KEY,
+    CHANNEL_NAME,
+    PALETTES,
+    SKINS,
+    FONTS,
+    POSITIONS,
+    DEFAULT_CELEBRATE_KEYWORDS,
+    DEFAULT_STATE,
+    getDayPhase,
+    formatClock,
+    formatDurationMs,
+    resolveTargetEpochMs,
+    computeElapsed,
+    computeCountdown,
+    stripCommentHtml,
+    classifyComment,
+    getPalette,
+    getSkin,
+    getLayout,
+    getFont,
+    getPosition,
+    formatGiftBanner,
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  } else {
+    root.LivePopClockCore = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const IS_PRO = true;
+  const IS_DEMO = true;
+  const Core = window.LivePopClockCore;
+  const $ = (id) => document.getElementById(id);
+
+  let state = loadState();
+  if (!state.elapsedStartEpochMs) state.elapsedStartEpochMs = Date.now();
+  let lastSavedRaw = '';
+  try { lastSavedRaw = localStorage.getItem(Core.STORAGE_KEY) || ''; } catch (_) {}
+  let bc = null;
+  try { bc = new BroadcastChannel(Core.CHANNEL_NAME); } catch (_) {}
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(Core.STORAGE_KEY);
+      if (raw) return Object.assign(JSON.parse(JSON.stringify(Core.DEFAULT_STATE)), JSON.parse(raw));
+    } catch (_) {}
+    return JSON.parse(JSON.stringify(Core.DEFAULT_STATE));
+  }
+
+  function pushState(msg) {
+    try {
+      const raw = JSON.stringify(state);
+      localStorage.setItem(Core.STORAGE_KEY, raw);
+      lastSavedRaw = raw;
+    } catch (_) {}
+    try { if (bc) bc.postMessage({ type: 'state', state }); } catch (_) {}
+    try {
+      const win = $('previewFrame').contentWindow;
+      if (win) win.postMessage({ source: 'livepop_control', type: 'state', state }, '*');
+    } catch (_) {}
+    renderAll();
+    if (msg) $('statusBar').textContent = msg;
+  }
+
+  function sendFx(fx, label, msg) {
+    const id = 'fx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const payload = { id, fx, label: label || '' };
+    state.lastFx = payload;
+    try {
+      localStorage.setItem(Core.FX_STORAGE_KEY, JSON.stringify(payload));
+      const raw = JSON.stringify(state);
+      localStorage.setItem(Core.STORAGE_KEY, raw);
+      lastSavedRaw = raw;
+    } catch (_) {}
+    try { if (bc) bc.postMessage({ type: 'fx', id, fx, label: label || '' }); } catch (_) {}
+    try {
+      const win = $('previewFrame').contentWindow;
+      if (win) win.postMessage({ source: 'livepop_control', type: 'fx', fx, label: label || '' }, '*');
+    } catch (_) {}
+    if (msg) $('statusBar').textContent = msg;
+  }
+
+  function copyWithFallback(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(() => fallbackExecCopy(text));
+    }
+    return Promise.resolve(fallbackExecCopy(text));
+  }
+  function fallbackExecCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+
+  function renderAll() {
+    $('btnModeClock').classList.toggle('active', state.mode === 'clock');
+    $('btnModeElapsed').classList.toggle('active', state.mode === 'elapsed');
+    $('btnModeCd').classList.toggle('active', state.mode === 'countdown');
+
+    if (document.activeElement !== $('inLabel')) $('inLabel').value = state.labelText || '';
+    if (document.activeElement !== $('inCdLabel')) $('inCdLabel').value = state.countdownLabel || '';
+    if (document.activeElement !== $('inTargetTime')) $('inTargetTime').value = state.countdownTargetHHMM || '21:00';
+    if (document.activeElement !== $('inOpenBanner')) $('inOpenBanner').value = state.openBannerText || '';
+    if (document.activeElement !== $('inKeywords')) $('inKeywords').value = state.fxKeywordsCelebrate || '';
+
+    $('chk24h').checked = state.use24h !== false;
+    $('chkSec').checked = state.showSeconds !== false;
+    $('chkDate').checked = state.showDate !== false;
+    $('chkDayIcon').checked = state.showDayIcon !== false;
+    $('chkAutoSwitch').checked = state.autoSwitchOnZero !== false;
+    $('chkHourly').checked = state.hourlyChimeFx !== false;
+    $('chkFx').checked = state.fxEnabled !== false;
+
+    const lay = Core.getLayout(state, IS_PRO);
+    $('btnLayCard').classList.toggle('active', lay === 'card');
+    $('btnLaySlim').classList.toggle('active', lay === 'slim');
+    $('btnLaySlim').classList.toggle('locked', !IS_PRO);
+    $('btnLaySlim').textContent = (!IS_PRO ? '🔒 ' : '') + '横長スリム';
+
+    $('inScale').value = state.scale || 100;
+    $('lblScale').textContent = `${state.scale || 100}%`;
+    document.querySelectorAll('[data-pos]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.pos === Core.getPosition(state));
+    });
+
+    // Skins
+    const sg = $('skinGrid');
+    sg.innerHTML = '';
+    Core.SKINS.forEach((sk) => {
+      const locked = !IS_PRO && sk.proOnly;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'skin-btn' + (state.skin === sk.id ? ' active' : '') + (locked ? ' locked' : '');
+      b.textContent = (locked ? '🔒 ' : '') + sk.name;
+      b.onclick = () => {
+        if (locked) { $('statusBar').textContent = `「${sk.name}」は製品版（発売記念¥300）で解放されます。`; return; }
+        state.skin = sk.id;
+        pushState(`スキンを「${sk.name}」へ変更しました。`);
+      };
+      sg.appendChild(b);
+    });
+
+    // All 20 Palettes (unlocked in Free & Pro!)
+    const pg = $('paletteGrid');
+    pg.innerHTML = '';
+    Core.PALETTES.forEach((p) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pal-dot' + (state.palette === p.id ? ' active' : '');
+      b.style.background = `linear-gradient(135deg,${p.accent},${p.accent2})`;
+      b.title = p.name;
+      b.onclick = () => {
+        state.palette = p.id;
+        state.customAccent = '';
+        pushState(`カラーを「${p.name}」へ変更しました。`);
+      };
+      pg.appendChild(b);
+    });
+
+    // Fonts
+    const sf = $('selFont');
+    if (!sf.options.length) {
+      Core.FONTS.forEach((f) => {
+        const op = document.createElement('option');
+        op.value = f.id;
+        op.textContent = (!IS_PRO && f.proOnly ? '🔒 ' : '') + f.name;
+        sf.appendChild(op);
+      });
+    }
+    sf.value = Core.getFont(state, IS_PRO).id;
+    const curPal = Core.getPalette(state, IS_PRO);
+    if (curPal && /^#[0-9a-fA-F]{6}$/.test(curPal.accent)) $('inCustomColor').value = curPal.accent;
+  }
+
+  function startCountdownDuration(ms, msg) {
+    state.mode = 'countdown';
+    state.countdownDurationMs = ms;
+    state.countdownTargetEpochMs = Date.now() + ms;
+    state.countdownRunning = true;
+    state.countdownRunId = Date.now();
+    pushState(msg);
+  }
+
+  // Event bindings (with IME protection on Enter!)
+  $('btnModeClock').onclick = () => { state.mode = 'clock'; pushState('現在時刻モードにしました。'); };
+  $('btnModeElapsed').onclick = () => {
+    state.mode = 'elapsed';
+    if (!state.elapsedStartEpochMs) state.elapsedStartEpochMs = Date.now();
+    state.elapsedRunning = true;
+    pushState('配信経過時間モードにしました。');
+  };
+  $('btnModeCd').onclick = () => { state.mode = 'countdown'; pushState('待機カウントダウンモードにしました。'); };
+
+  $('btnDemo3sTop').onclick = () => {
+    state.position = 'center';
+    startCountdownDuration(3000, '3秒カウントダウン開幕テストを開始！（0秒でクラッカー＆時計自動切替）');
+  };
+
+  $('btnStartTarget').onclick = () => {
+    const val = $('inTargetTime').value || '21:00';
+    state.countdownTargetHHMM = val;
+    const targetMs = Core.resolveTargetEpochMs(val, Date.now());
+    if (!targetMs) { $('statusBar').textContent = '時刻は HH:MM 形式で入力してください。'; return; }
+    const dur = Math.max(1000, targetMs - Date.now());
+    state.mode = 'countdown';
+    state.countdownDurationMs = dur;
+    state.countdownTargetEpochMs = targetMs;
+    state.countdownRunning = true;
+    state.countdownRunId = Date.now();
+    pushState(`${val} 開始までのカウントダウンを開始しました！`);
+  };
+  $('btnCd3m').onclick = () => startCountdownDuration(3 * 60 * 1000, '3分カウントダウンを開始しました。');
+  $('btnCd5m').onclick = () => startCountdownDuration(5 * 60 * 1000, '5分カウントダウンを開始しました。');
+  $('btnCd10m').onclick = () => startCountdownDuration(10 * 60 * 1000, '10分カウントダウンを開始しました。');
+
+  $('btnElToggle').onclick = () => {
+    const now = Date.now();
+    if (state.elapsedRunning) {
+      const cur = Core.computeElapsed(state, now);
+      state.elapsedAccumMs = cur.elapsedMs;
+      state.elapsedRunning = false;
+      state.elapsedStartEpochMs = null;
+      pushState('経過時間を一時停止しました。');
+    } else {
+      state.elapsedStartEpochMs = now;
+      state.elapsedRunning = true;
+      pushState('経過時間を再開しました。');
+    }
+  };
+  $('btnElReset').onclick = () => {
+    state.elapsedAccumMs = 0;
+    state.elapsedStartEpochMs = Date.now();
+    state.elapsedRunning = true;
+    pushState('経過時間を 00:00:00 にリセットしました。');
+  };
+
+  $('inLabel').oninput = (e) => { state.labelText = e.target.value; pushState(); };
+  $('inLabel').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); $('inCdLabel').focus(); } };
+  $('inCdLabel').oninput = (e) => { state.countdownLabel = e.target.value; pushState(); };
+  $('inCdLabel').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); e.target.blur(); } };
+  $('inOpenBanner').oninput = (e) => {
+    if (!IS_PRO) { $('statusBar').textContent = '開幕バナー文言の自由編集は製品版（¥300）限定です。'; renderAll(); return; }
+    state.openBannerText = e.target.value; pushState();
+  };
+  $('inOpenBanner').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); $('inKeywords').focus(); } };
+  $('inKeywords').oninput = (e) => {
+    if (!IS_PRO) { $('statusBar').textContent = '反応キーワードの自由編集は製品版（¥300）限定です。'; renderAll(); return; }
+    state.fxKeywordsCelebrate = e.target.value; pushState();
+  };
+  $('inKeywords').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); e.target.blur(); } };
+
+  $('chk24h').onchange = (e) => { state.use24h = e.target.checked; pushState(); };
+  $('chkSec').onchange = (e) => { state.showSeconds = e.target.checked; pushState(); };
+  $('chkDate').onchange = (e) => { state.showDate = e.target.checked; pushState(); };
+  $('chkDayIcon').onchange = (e) => { state.showDayIcon = e.target.checked; pushState(); };
+  $('chkAutoSwitch').onchange = (e) => {
+    if (!IS_PRO) { $('statusBar').textContent = '0秒自動開幕＆時計切替は製品版（¥300）限定です。'; renderAll(); return; }
+    state.autoSwitchOnZero = e.target.checked; pushState();
+  };
+  $('chkHourly').onchange = (e) => {
+    if (!IS_PRO) { $('statusBar').textContent = '00分時報プチお祝いは製品版（¥300）限定です。'; renderAll(); return; }
+    state.hourlyChimeFx = e.target.checked; pushState();
+  };
+  $('chkFx').onchange = (e) => { state.fxEnabled = e.target.checked; pushState(); };
+
+  $('btnLayCard').onclick = () => { state.layout = 'card'; pushState('カード型レイアウトにしました。'); };
+  $('btnLaySlim').onclick = () => {
+    if (!IS_PRO) { $('statusBar').textContent = '横長スリムバーは製品版（発売記念¥300）で解放されます。'; return; }
+    state.layout = 'slim'; pushState('ゲーム枠向け・横長スリムバーにしました。');
+  };
+  $('inScale').oninput = (e) => { state.scale = Number(e.target.value) || 100; pushState(`サイズを ${state.scale}% にしました。`); };
+  document.querySelectorAll('[data-pos]').forEach((b) => {
+    b.onclick = () => { state.position = b.dataset.pos; pushState(`配置を「${b.textContent}」にしました。`); };
+  });
+  $('selFont').onchange = (e) => {
+    const f = Core.FONTS.find((x) => x.id === e.target.value);
+    if (!IS_PRO && f && f.proOnly) { $('statusBar').textContent = 'フォント切替は製品版（全4書体）で解放されます。'; renderAll(); return; }
+    state.font = e.target.value;
+    pushState(`書体を「${f ? f.name : ''}」へ変更しました。`);
+  };
+  $('inCustomColor').oninput = (e) => {
+    if (!IS_PRO) { $('statusBar').textContent = '推しカラー自由指定は製品版（¥300）で解放されます。'; return; }
+    state.customAccent = e.target.value;
+    pushState(`推しカラーを ${state.customAccent} に設定しました。`);
+  };
+
+  $('btnTestCracker').onclick = () => sendFx('cracker', '', 'お祝いクラッカー＆紙吹雪テストを発動しました！');
+  $('btnTestFireworks').onclick = () => {
+    if (!IS_PRO) { $('statusBar').textContent = 'スパチャ豪華花火＆お祝いバナーは製品版（¥300）限定です。'; return; }
+    sendFx('fireworks', 'みかんさん', 'スパチャ豪華花火テストを発動しました！');
+  };
+  $('btnCopyUrlHint').onclick = async () => {
+    const url = IS_DEMO
+      ? 'https://ruby-tools.booth.pm/'
+      : location.href;
+    await copyWithFallback(url);
+    $('statusBar').textContent = IS_DEMO
+      ? 'Web試着デモです！BOOTHショップURLをコピーしました✨'
+      : 'このコントロール画面のURLをコピーしました（OBSカスタムブラウザドックへ貼付OK）！';
+  };
+
+  // External sync polling (keeps focused inputs untouched!)
+  function pullExternal() {
+    try {
+      const raw = localStorage.getItem(Core.STORAGE_KEY) || '';
+      if (raw && raw !== lastSavedRaw) {
+        lastSavedRaw = raw;
+        state = Object.assign(JSON.parse(JSON.stringify(Core.DEFAULT_STATE)), JSON.parse(raw));
+        renderAll();
+      }
+    } catch (_) {}
+  }
+  window.addEventListener('storage', (e) => { if (e.key === Core.STORAGE_KEY) pullExternal(); });
+  setInterval(pullExternal, 350);
+
+  $('previewFrame').addEventListener('load', () => {
+    try {
+      const win = $('previewFrame').contentWindow;
+      if (win) win.postMessage({ source: 'livepop_control', type: 'state', state }, '*');
+    } catch (_) {}
+  });
+
+  setInterval(() => {
+    const c = Core.formatClock(new Date(), true, true);
+    $('liveClockMini').textContent = `${c.hm}:${c.sec}`;
+  }, 500);
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
